@@ -19,3 +19,10 @@ with a published capability table.
 - The compiler's capability table records per-feature support by version and
   renderer; unsupported features become lint warnings with the applied fallback.
 - CI matrix: supported versions × Forward+ and Mobile.
+
+## Note from spike (b), 2026-12-04
+
+Forward+, Mobile and Compatibility all render `GPUParticles3D` effects
+deterministically on macOS, but differ visibly: Mobile has lower HDR headroom and
+weaker glow, Compatibility shows background colors brighter and delays particles by
+one frame. The first published capability table entries come from these findings.

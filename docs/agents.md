@@ -38,7 +38,8 @@ errors or the operation was rejected, 2 bad usage.
 
 The render returns a sheet (the first row is the first 100 ms, then even steps) and:
 `peak_brightness_time`, `peak_coverage_time`, `last_visible_time`, `max_extent_m`,
-`peak_coverage`, `peak_clipped`. Render on several stage presets
+`peak_coverage`, `peak_clipped`, the timing shape `attack_s`, `half_life_s` and
+`linger_s`, and `area_fill` when the effect declares its gameplay `area`. Render on several stage presets
 (`--camera`, `--background`) before calling an effect done.
 
 ## MCP
@@ -61,6 +62,14 @@ confined to `--root`. Details: [tools/mcp/README.md](../tools/mcp/README.md).
 standard agent skill folder: `SKILL.md` with the edit loop, timing table, budgets
 and checklist, plus the full [design guide](design-guide/) under `references/`.
 Copy it into your agent's skills directory (for Claude Code, `~/.claude/skills/`).
+
+## Readability
+
+Effects are judged by the readability rules of the design guide, which follow Riot's
+public League of Legends VFX guide (ADR 0018). Give the agent the gameplay facts in
+the brief (what, where, how big, when, how important): it records them as
+`importance`, `area` and layer `role`, and lint and render check the result against
+them.
 
 ## How well it works
 

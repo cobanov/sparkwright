@@ -1,5 +1,37 @@
 # 2. Timing
 
+How an effect changes over its life tells the player what it does. Most one-shot
+effects have three beats; design them separately, then check that they hand over
+cleanly.
+
+1. **Anticipation** (0–300 ms; skip it for instant events such as bullet hits). A
+   build-up that says something is coming: a gathering glow, an outline drawing the
+   area, value rising toward the hit.
+2. **Main beat** (one to a few frames at peak). The brightest, largest, simplest
+   moment. It lands *on* the gameplay event. Ease it out: fast start, long settle.
+3. **Dissipation** (the long tail). Smoke, embers, a fading scorch. It is a
+   secondary: lower in value, saturation and opacity than the main beat, and it gets
+   out of the way of the next event.
+
+The guide's barrel explosion is a good reference shape (measured from its video):
+about 0.27 s of anticipation with value climbing, a main burst of about 0.15 s, then
+about 1 s of dark, desaturated smoke and embers, and a scorch that fades by about 2 s.
+Short rising ramp, very short peak, long quiet tail.
+
+**Dynamic versus linear.** The same burst animated with an ease-out (the guide's
+"dynamic timing") peaks on its first frame and is gone in about 0.27 s; animated
+linearly it ramps for 0.25 s and fades for 0.55 s, and feels soft. Use `out_quad`,
+`out_cubic` or `out_expo` for scale, width and speed of the main beat; lint flags
+linear growth.
+
+**Timers.** A charge-up can show its progress: an outline that draws the exact area,
+then shifts hue from cool to hot as the charge completes, then releases over exactly
+that area.
+
+`render` measures the shape: `attack_s` (first visible to peak energy), `half_life_s`
+(peak to half energy) and `linger_s` (peak to last visible pixel). For hits and
+bursts aim for `half_life_s` under about 0.2 s.
+
 Times are from the effect's start. "Peak" is the frame of highest brightness; "end"
 is when the last pixel is gone. Ranges, not exact values: shorter for frequent or
 small effects, longer for rare or large ones.

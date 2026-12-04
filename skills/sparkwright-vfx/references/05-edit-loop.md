@@ -6,6 +6,11 @@ How an agent (or a person) turns a brief into a finished effect.
 
 Before touching a file, write down a structured target:
 
+- **gameplay sentence** — what, where, how big, when (chapter 1); set `area` when it
+  stands for an area;
+- **importance** — `ambient` to `ultimate`; set it in the file;
+- **primary** — the one element that carries the sentence; every other layer is
+  `role: secondary`;
 - **class** — which row of the timing table (chapter 2) it belongs to;
 - **beats** — anticipation, impact, dissipation: what each looks like;
 - **peak time** and **end time** in seconds;
@@ -25,7 +30,9 @@ the effect from it (`sparkwright new <id> --archetype <name> --params '{...}'`, 
 
 Render (`sparkwright render <file>`, or `vfx_render`). Look at the contact sheet and
 the metrics: `peak_brightness_time`, `peak_coverage_time`, `last_visible_time`,
-`max_extent_m`, `peak_coverage`. Compare them with the target.
+`max_extent_m`, `peak_coverage`, the timing shape `attack_s` (to peak energy),
+`half_life_s` (peak to half) and `linger_s` (peak to gone), and `area_fill` when the
+effect declares an `area`. Compare them with the target.
 `peak_brightness_time` is the brightest frame on average, so a large gray smoke
 cloud can move it late; read the flash from the sheet's first row in that case.
 `peak_coverage_time` is when the effect fills the most screen.

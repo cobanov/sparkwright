@@ -16,6 +16,11 @@ and judge them by rendering. The design rules are in the references below; read
 
 Before touching a file, write down a structured target:
 
+- **gameplay sentence** — what, where, how big, when (chapter 1); set `area` when it
+  stands for an area;
+- **importance** — `ambient` to `ultimate`; set it in the file;
+- **primary** — the one element that carries the sentence; every other layer is
+  `role: secondary`;
 - **class** — which row of the timing table (chapter 2) it belongs to;
 - **beats** — anticipation, impact, dissipation: what each looks like;
 - **peak time** and **end time** in seconds;
@@ -31,7 +36,9 @@ the effect from it (`sparkwright new <id> --archetype <name> --params '{...}'`, 
 
 Render (`sparkwright render <file>`, or `vfx_render`). Look at the contact sheet and
 the metrics: `peak_brightness_time`, `peak_coverage_time`, `last_visible_time`,
-`max_extent_m`, `peak_coverage`. Compare them with the target.
+`max_extent_m`, `peak_coverage`, the timing shape `attack_s` (to peak energy),
+`half_life_s` (peak to half) and `linger_s` (peak to gone), and `area_fill` when the
+effect declares an `area`. Compare them with the target.
 `peak_brightness_time` is the brightest frame on average, so a large gray smoke
 cloud can move it late; read the flash from the sheet's first row in that case.
 `peak_coverage_time` is when the effect fills the most screen.
@@ -113,6 +120,14 @@ Patch operations: `set` and `remove` (JSON pointer `path`, layers addressable by
 
 Go through this on every render. Report the single worst failure first.
 
+**Gameplay**
+- [ ] The gameplay sentence (what, where, how big, when) reads in under a second.
+- [ ] One `primary` layer carries it; no secondary of similar size outshines it.
+- [ ] Areas are drawn at their true size at ground level (`area_fill` 0.8–1.35).
+- [ ] Loudness matches `importance`: a basic hit is small, a defensive effect is
+      quieter than a damage effect, only an ultimate is the loudest on every axis.
+- [ ] It would still read with four other effects on screen.
+
 **Read**
 - [ ] The effect's class is obvious from the sheet without the brief.
 - [ ] The impact frame is the brightest and lands within the target peak time
@@ -128,12 +143,17 @@ Go through this on every render. Report the single worst failure first.
 
 **Color**
 - [ ] One dominant hue plus white core and at most one accent.
+- [ ] No two strong complementary hues; a complement is a quiet secondary.
+- [ ] No pure black fields, no fully saturated or pure white areas; team colors free.
 - [ ] No saturated color blown to white (lint: intensity warnings).
 
 **Timing**
 - [ ] Peak and end times match the target (metrics: `peak_brightness_time`,
       `peak_coverage_time`, `last_visible_time`).
+- [ ] Anticipation (where it fits), an eased main beat, a quieter dissipation.
 - [ ] Nothing pops: alpha fades rather than cuts, lifetimes vary.
+- [ ] Short linger: `half_life_s` small for hits; large lasting layers keep some
+      transparency at their peak.
 - [ ] Loops have no visible seam.
 
 **Cost and hygiene**

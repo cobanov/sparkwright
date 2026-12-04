@@ -80,6 +80,9 @@ func render(job: Dictionary) -> Dictionary:
 		"size": [size.x, size.y],
 		"camera": camera,
 		"background": background,
+		"rendering_method": RenderingServer.get_current_rendering_method(),
+		"rendering_driver": RenderingServer.get_current_rendering_driver_name(),
+		"adapter": RenderingServer.get_video_adapter_name(),
 	}
 	if job.get("sheet", true):
 		var times := sheet_times(n_frames, fps)

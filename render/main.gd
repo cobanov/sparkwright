@@ -38,7 +38,14 @@ func _ready() -> void:
 	var f := FileAccess.open(out_json, FileAccess.WRITE)
 	f.store_string(JSON.stringify(res, "  "))
 	f.close()
-	print("SPARKWRIGHT_RESULT ", out_json, " ms_total=", res.get("ms_total", -1))
+	print("SPARKWRIGHT_RESULT ", out_json, " ms_total=", res.get("ms_total", -1),
+		" driver=", res.get("rendering_driver"), " method=", res.get("rendering_method"), " adapter=", res.get("adapter"))
+	# Fail loudly instead of rendering on a fallback driver (Godot silently falls
+	# back from Vulkan to OpenGL when no Vulkan device is found).
+	if args.has("expect-driver") and res.get("rendering_driver") != args["expect-driver"]:
+		printerr("expected rendering driver %s, got %s" % [args["expect-driver"], res.get("rendering_driver")])
+		get_tree().quit(3)
+		return
 	get_tree().quit(0 if not res.has("error") else 1)
 
 

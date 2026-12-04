@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-godot
         with:
           version: ${{ env.GODOT_VERSION }}
@@ -28,8 +28,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: node tools/ci/check-library.mjs
@@ -39,10 +39,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
-      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.json
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install lavapipe and a virtual display
         run: |
           sudo apt-get update -q
@@ -59,13 +59,14 @@ jobs:
             for run in a b; do
               xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver vulkan --rendering-method $m \
                 --path render --fixed-fps 60 --resolution 320x180 -- \
-                --effect res://fixtures/determinism_burst.tscn --out "$PWD/out/$m-$run" --duration 0.8 --size 256x256
+                --effect res://fixtures/determinism_burst.tscn --out "$PWD/out/$m-$run" --duration 0.8 --size 256x256 \
+                --expect-driver vulkan
             done
             a=$(cat out/$m-a/frame_*.png | sha256sum); b=$(cat out/$m-b/frame_*.png | sha256sum)
             echo "$m: $a / $b"
             test "$a" = "$b"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: render-smoke

@@ -39,6 +39,11 @@ const presets = o.presets === "default"
   ? [["three_quarter", "dark"]]
   : CAMERAS.flatMap((c) => BACKGROUNDS.map((b) => [c, b]));
 
+// Effects that only read while moving (trails) are rendered flying across the stage.
+const MOTION = {
+  comet: { position: [-1.6, 0.6, 0.4], move_to: [1.6, 0.9, -0.4] },
+};
+
 const jobs = [];
 for (const id of ids) {
   for (const [camera, background] of presets) {
@@ -50,6 +55,7 @@ for (const id of ids) {
       size: preview ? "256x256" : "160x160",
       frames: preview,
       label: `${id}  ${camera} ${background}`,
+      ...(MOTION[id] ?? {}),
       _id: id,
     });
   }

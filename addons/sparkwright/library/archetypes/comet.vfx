@@ -1,0 +1,179 @@
+{
+  "format": 0,
+  "id": "comet",
+  "description": "A comet or magic missile: a hot head with a long ribbon trail and sparks that shed and burst into embers. Attach it to a moving node.",
+  "duration": 2.0,
+  "loop": true,
+  "bounds_radius": 2.0,
+  "tags": [
+    "projectile",
+    "trail",
+    "magic"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#5ab8ff",
+      "description": "Main color"
+    }
+  },
+  "layers": [
+    {
+      "id": "head",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 0.5,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:energy_orb",
+        "color": "$tint",
+        "intensity": 3.0
+      }
+    },
+    {
+      "id": "ribbon",
+      "type": "trail",
+      "lifetime": 0.6,
+      "width": 0.45,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:trail_soft",
+        "color": "$tint",
+        "intensity": 2.5
+      }
+    },
+    {
+      "id": "shed",
+      "type": "particles",
+      "space": "world",
+      "emit": {
+        "rate": 40,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.12
+        }
+      },
+      "lifetime": {
+        "min": 0.3,
+        "max": 0.5
+      },
+      "motion": {
+        "speed": {
+          "min": 0.2,
+          "max": 0.6
+        },
+        "drag": 1
+      },
+      "size": {
+        "base": {
+          "min": 0.06,
+          "max": 0.1
+        },
+        "over_life": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#ffffff",
+            1
+          ],
+          [
+            0.4,
+            "$tint",
+            1
+          ],
+          [
+            1,
+            "$tint",
+            0
+          ]
+        ],
+        "intensity": 3
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:spark_dot"
+      },
+      "sub_emitter": {
+        "layer": "embers",
+        "on": "end",
+        "amount": 2
+      }
+    },
+    {
+      "id": "embers",
+      "type": "particles",
+      "space": "world",
+      "emit": {
+        "burst": 60
+      },
+      "lifetime": {
+        "min": 0.3,
+        "max": 0.5
+      },
+      "motion": {
+        "speed": {
+          "min": 0.5,
+          "max": 1.2
+        },
+        "gravity": [
+          0,
+          -2,
+          0
+        ]
+      },
+      "size": {
+        "base": 0.03,
+        "over_life": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "$tint",
+            1
+          ],
+          [
+            1,
+            "$tint",
+            0
+          ]
+        ],
+        "intensity": 2
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:spark_dot"
+      },
+      "min_quality": "high"
+    },
+    {
+      "id": "glow",
+      "type": "light",
+      "color": "$tint",
+      "range": 2.5,
+      "energy": 1.5,
+      "min_quality": "medium"
+    }
+  ]
+}

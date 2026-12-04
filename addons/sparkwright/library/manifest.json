@@ -1569,6 +1569,73 @@
         "license": "CC0-1.0",
         "date": "2026-12-04"
       }
+    },
+    {
+      "id": "laser_beam",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/laser_beam.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/laser_beam.png",
+      "description": "A laser shot: a hot beam that snaps on and thins out, a flickering glow sheath, sparks and a light where it hits.",
+      "tags": [
+        "beam",
+        "laser",
+        "scifi"
+      ],
+      "params": [
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "ground_slam",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/ground_slam.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/ground_slam.png",
+      "description": "A heavy ground slam: a cracked scorch decal that glows and fades, a dust ring, flying debris, a camera shake and an impact cue for sound.",
+      "tags": [
+        "impact",
+        "ground",
+        "slam",
+        "decal"
+      ],
+      "params": [
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "comet",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/comet.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/comet.png",
+      "description": "A comet or magic missile: a hot head with a long ribbon trail and sparks that shed and burst into embers. Attach it to a moving node.",
+      "tags": [
+        "projectile",
+        "trail",
+        "magic"
+      ],
+      "params": [
+        "tint"
+      ],
+      "loop": true,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
     }
   ]
 }

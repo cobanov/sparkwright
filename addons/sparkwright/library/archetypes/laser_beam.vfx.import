@@ -1,0 +1,14 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1003
+type="PackedScene"
+uid="uid://dy2jnua1r4mjc"
+valid=false
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/laser_beam.vfx"
+
+[params]
+

@@ -1,0 +1,275 @@
+{
+  "format": 0,
+  "id": "laser_beam",
+  "description": "A laser shot: a hot beam that snaps on and thins out, a flickering glow sheath, sparks and a light where it hits.",
+  "duration": 0.75,
+  "bounds_radius": 2.6,
+  "tags": [
+    "beam",
+    "laser",
+    "scifi"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#ff3a5a",
+      "description": "Beam color"
+    }
+  },
+  "layers": [
+    {
+      "id": "core",
+      "type": "beam",
+      "duration": 0.5,
+      "from": [
+        -2.0,
+        0.6,
+        0
+      ],
+      "to": [
+        1.6,
+        0.6,
+        0
+      ],
+      "width": 0.1,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:beam_core",
+        "color": "$tint",
+        "intensity": 4.0
+      },
+      "animate": {
+        "width": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.04,
+              1.6
+            ],
+            [
+              0.12,
+              1.0
+            ],
+            [
+              0.5,
+              0.0
+            ]
+          ],
+          "ease": "out_quad"
+        }
+      }
+    },
+    {
+      "id": "sheath",
+      "type": "beam",
+      "duration": 0.45,
+      "from": [
+        -2.0,
+        0.6,
+        0
+      ],
+      "to": [
+        1.6,
+        0.6,
+        0
+      ],
+      "width": 0.45,
+      "material": {
+        "shader": "scroll_distort",
+        "texture": "lib:beam_noise",
+        "color": "$tint",
+        "intensity": 1.5,
+        "scroll": [
+          0.0,
+          -3.0
+        ]
+      },
+      "animate": {
+        "alpha": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.03,
+              0.9
+            ],
+            [
+              0.45,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "hit_sparks",
+      "type": "particles",
+      "transform": {
+        "position": [
+          1.6,
+          0.6,
+          0
+        ]
+      },
+      "emit": {
+        "burst": {
+          "count": 30,
+          "over": 0.3
+        },
+        "shape": {
+          "type": "sphere",
+          "radius": 0.05
+        },
+        "direction": [
+          -1,
+          0.4,
+          0
+        ],
+        "spread": 60
+      },
+      "lifetime": {
+        "min": 0.2,
+        "max": 0.4
+      },
+      "motion": {
+        "speed": {
+          "min": 2,
+          "max": 5
+        },
+        "gravity": [
+          0,
+          -9,
+          0
+        ],
+        "drag": 2,
+        "align": "velocity",
+        "stretch": 4
+      },
+      "size": {
+        "base": {
+          "min": 0.03,
+          "max": 0.06
+        },
+        "over_life": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#ffffff",
+            1
+          ],
+          [
+            0.3,
+            "$tint",
+            1
+          ],
+          [
+            1,
+            "#401010",
+            0
+          ]
+        ],
+        "intensity": 3.0
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:spark_streak"
+      },
+      "space": "world"
+    },
+    {
+      "id": "hit_glow",
+      "type": "mesh",
+      "duration": 0.45,
+      "transform": {
+        "position": [
+          1.6,
+          0.6,
+          0
+        ]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 0.7,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_soft",
+        "color": "$tint",
+        "intensity": 3.0
+      },
+      "animate": {
+        "alpha": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.45,
+              0
+            ]
+          ]
+        },
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.4
+            ],
+            [
+              0.05,
+              1.2
+            ],
+            [
+              0.45,
+              0.8
+            ]
+          ],
+          "ease": "out_quad"
+        }
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "duration": 0.4,
+      "transform": {
+        "position": [
+          1.4,
+          0.7,
+          0
+        ]
+      },
+      "color": "$tint",
+      "range": 3.0,
+      "energy": {
+        "keys": [
+          [
+            0,
+            4
+          ],
+          [
+            0.4,
+            0
+          ]
+        ]
+      },
+      "min_quality": "medium"
+    }
+  ]
+}

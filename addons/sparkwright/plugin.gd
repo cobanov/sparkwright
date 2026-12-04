@@ -2,6 +2,7 @@
 extends EditorPlugin
 
 const VfxImportPlugin := preload("res://addons/sparkwright/import/vfx_import_plugin.gd")
+const AUTOLOAD_PATH := "res://addons/sparkwright/runtime/sparkwright.gd"
 
 var _importer: EditorImportPlugin
 var _dock: Control
@@ -15,6 +16,13 @@ func _enter_tree() -> void:
 	add_control_to_dock(DOCK_SLOT_RIGHT_UL, _dock)
 	EditorInterface.get_file_system_dock().selection_changed.connect(_on_selection_changed)
 	add_tool_menu_item("Sparkwright: Reimport all effects", _reimport_all)
+	# _enable_plugin only runs when the plugin is switched on in Project Settings;
+	# a project that lists it as enabled in project.godot would get no autoload.
+	# add_autoload_singleton does nothing this early (checked on 4.7.2), so write the
+	# setting directly; games read it from project.godot at launch.
+	if not ProjectSettings.has_setting("autoload/Sparkwright"):
+		ProjectSettings.set_setting("autoload/Sparkwright", "*" + AUTOLOAD_PATH)
+		ProjectSettings.save()
 	# Godot does not reimport plugin-imported files when the importer's format
 	# version changes (checked on 4.7.2), so do it ourselves once the scan is done.
 	var fs := EditorInterface.get_resource_filesystem()
@@ -25,7 +33,7 @@ func _enter_tree() -> void:
 
 
 func _enable_plugin() -> void:
-	add_autoload_singleton("Sparkwright", "res://addons/sparkwright/runtime/sparkwright.gd")
+	add_autoload_singleton("Sparkwright", AUTOLOAD_PATH)
 
 
 func _disable_plugin() -> void:

@@ -27,7 +27,9 @@ images and numbers so an agent can see and measure what it made.
    menus, scrub the timeline and change `tint` on the **Params** tab; **Save as
    defaults** writes your values into the file.
 4. Drag `res://fx/impact_spark.vfx` into a 3D scene that has a `Camera3D` looking at
-   the origin, and press **F6**. The effect plays when the scene starts.
+   the origin, and press **F6**. The effect plays when the scene starts. Effects are
+   made for a dark scene with glow: add a `WorldEnvironment` with a dark background
+   and **Glow** enabled to see them as in the previews.
 5. From code, spawn it anywhere (it is pooled and recycled for you):
 
    ```gdscript

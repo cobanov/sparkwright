@@ -7,8 +7,64 @@ and an agent can both edit. It compiles to plain Godot nodes (`GPUParticles3D`,
 `MeshInstance3D`, `OmniLight3D`, `AnimationPlayer`), and a render service turns it into
 images and numbers so an agent can see and measure what it made.
 
-> **Status:** early development (pre-0.1). The format is version 0 and may change
-> with a migration. See [PLAN.md](PLAN.md) for scope and the roadmap.
+> **Status:** 0.1, the first public release. The format is version 0 and may change,
+> always with a migration. Tested on Godot 4.7 (Forward+ and Mobile).
+> See the [documentation](docs/index.md) and [PLAN.md](PLAN.md) for scope and roadmap.
+
+![Archetype previews](docs/images/archetypes.png)
+
+## Quickstart (Godot editor, about five minutes)
+
+1. Download `sparkwright-addon-0.1.0.zip` from the
+   [latest release](https://github.com/cobanov/sparkwright/releases/latest) and unzip
+   it into your project's root folder. You now have `res://addons/sparkwright/`.
+2. Open the project in Godot 4.7, then **Project → Project Settings → Plugins** and
+   enable **Sparkwright**. This adds the `Sparkwright` autoload and the Sparkwright
+   preview dock (top right).
+3. In the FileSystem dock, open `addons/sparkwright/library/archetypes/`, right-click
+   `impact_spark.vfx`, choose **Copy**, then paste it into a new folder `res://fx/`.
+   Select the copy: the Sparkwright dock plays it. Try the camera and background
+   menus, scrub the timeline and change `tint` on the **Params** tab; **Save as
+   defaults** writes your values into the file.
+4. Drag `res://fx/impact_spark.vfx` into a 3D scene that has a `Camera3D` looking at
+   the origin, and press **F6**. The effect plays when the scene starts.
+5. From code, spawn it anywhere (it is pooled and recycled for you):
+
+   ```gdscript
+   func _unhandled_input(event: InputEvent) -> void:
+       if event is InputEventMouseButton and event.pressed:
+           Sparkwright.spawn(&"impact_spark", Transform3D(Basis(), Vector3(0, 0.5, 0)), {tint = Color.CYAN})
+   ```
+
+   Effects are found by file name: `res://**/impact_spark.vfx` has id `impact_spark`.
+
+Fifteen archetypes ship in the library: campfire, dissolve_out, explosion_small,
+heal_aura, impact_dust, impact_spark, lightning_strike, magic_burst, muzzle_flash,
+pickup_sparkle, portal_swirl, projectile_orb, shield_bubble, smoke_plume and
+sword_slash. The [demo project](examples/) (`sparkwright-examples-0.1.0.zip`) is a
+small shooting gallery built only on the public API.
+
+## With an agent
+
+Sparkwright is built so an agent can make and tune effects from a text brief:
+
+- **CLI** (`tools/cli/`): `new`, `get`, `patch`, `validate`, `lint`, `stats`,
+  `render` (labeled contact sheet plus metrics), `catalog`, `export`, `migrate`.
+  Needs Node 22.18+ and Godot on `PATH` (or `GODOT=/path/to/godot`).
+
+  ```bash
+  node tools/cli/src/cli.ts new my_spark --archetype impact_spark --dir fx --project .
+  node tools/cli/src/cli.ts render fx/my_spark.vfx --project .
+  ```
+
+- **MCP server** (`tools/mcp/`): the same operations as MCP tools; `vfx_render`
+  returns the sheet image to the agent.
+- **Skill** (`skills/sparkwright-vfx/`, or `sparkwright-skill-0.1.0.zip`): the edit
+  loop, timing tables, budgets and checklist, generated from the
+  [design guide](docs/design-guide/).
+
+The [eval suite](evals/) records how well an agent does with only these: the
+baseline run passed 13 of 20 briefs.
 
 ## Why
 
@@ -16,26 +72,27 @@ Game VFX is usually authored in visual editors that agents cannot drive, and sto
 engine-specific files that agents cannot safely edit. Sparkwright makes an effect:
 
 - **one text file** that is the only source of truth,
-- **compiled to native Godot** — works with Godot's lighting, post processing,
+- **compiled to native Godot**: works with Godot's lighting, post processing,
   culling and profiler, no custom renderer,
-- **intent, not engine properties** — "burst of 24, cone of 35 degrees, fades to red",
-- **measurable** — every render returns metrics next to the images.
+- **intent, not engine properties**: "burst of 24, cone of 35 degrees, fades to red",
+- **measurable**: every render returns metrics next to the images.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `spec/` | Normative schema, semantics, conformance corpus, changelog |
-| `addons/sparkwright/` | Compiler, runtime, import plugin, editor plugin, shaders |
-| `library/` | CC0 textures, meshes, archetypes with provenance |
+| `spec/` | Normative schema, semantics, conformance corpus, format changelog |
+| `addons/sparkwright/` | Compiler, runtime, import plugin, editor dock, shaders, library |
+| `library/` | Generators and tools for the CC0 library assets |
 | `render/` | Godot render project and daemon |
 | `tools/cli/`, `tools/mcp/` | TypeScript CLI and MCP server |
-| `skills/` | Agent skill |
+| `skills/` | Agent skill (generated from `docs/design-guide/`) |
 | `evals/` | Agent evaluation briefs and recorded results |
 | `examples/` | Demo project with the reference effects |
-| `docs/` | Design guide, ADRs, RFCs |
+| `docs/` | Documentation, design guide, ADRs, RFCs, spike results |
 | `tests/` | Unit, conformance and golden-image tests |
 
 ## License
 
-Code: [MIT](LICENSE). Library assets: CC0, each with a provenance record.
+Code: [MIT](LICENSE). Library assets: CC0, each with a provenance record in
+`addons/sparkwright/library/manifest.json`.

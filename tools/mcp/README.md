@@ -1,4 +1,4 @@
-# sparkwright-mcp
+# sparkwright-godot-mcp
 
 MCP server for [Sparkwright](../../README.md). It exposes eight tools, each a thin
 wrapper over the `sparkwright` CLI package:
@@ -19,24 +19,32 @@ wrapper over the `sparkwright` CLI package:
 Requirements: Node 22.18+, Godot 4.7 on `PATH` (or `SPARKWRIGHT_GODOT`), and a Godot
 project with `addons/sparkwright` installed.
 
+The packages are not on the npm registry yet. Install both from the
+[latest release](https://github.com/cobanov/sparkwright/releases/latest):
+
+```bash
+npm install -g https://github.com/cobanov/sparkwright/releases/download/v0.1.0/sparkwright-godot-0.1.0.tgz https://github.com/cobanov/sparkwright/releases/download/v0.1.0/sparkwright-godot-mcp-0.1.0.tgz
+```
+
+Then point your MCP client at it:
+
 ```json
 {
   "mcpServers": {
     "sparkwright": {
-      "command": "npx",
-      "args": ["sparkwright-mcp", "--root", "/path/to/your/godot/project"]
+      "command": "sparkwright-mcp",
+      "args": ["--root", "/path/to/your/godot/project"]
     }
   }
 }
 ```
 
-From a clone of this repository, use `node tools/mcp/dist/server.js` after
-`npm install && npm run build`, or run the TypeScript source directly with
-`node --conditions=development tools/mcp/src/server.ts`.
+For Claude Code: `claude mcp add sparkwright -- sparkwright-mcp --root .`
 
-For Claude Code: `claude mcp add sparkwright -- npx sparkwright-mcp --root .`
+From a clone of this repository, run the TypeScript source directly:
+`node --conditions=development tools/mcp/src/server.ts --root <project>`.
 
-Renders are much faster with the daemon running: `npx sparkwright daemon start`.
+Renders are much faster with the daemon running: `sparkwright daemon start`.
 
 ## Safety
 

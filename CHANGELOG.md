@@ -1,0 +1,30 @@
+# Changelog
+
+Releases of the addon, CLI, MCP server and skill. The `.vfx` format has its own
+changelog in [spec/CHANGELOG.md](spec/CHANGELOG.md).
+
+## 0.1.0 — 2026-12-04
+
+First public release. Godot 4.7, Forward+ and Mobile.
+
+- **Format 0**: schema, semantics, conformance corpus; `particles`, `mesh` and
+  `light` layers; parameters; timeline tracks; migrations framework.
+- **Compiler and import plugin**: `.vfx` imports as a `PackedScene` of native nodes.
+- **Runtime**: `Sparkwright` autoload with spawn, attached spawn, pooling, soft and
+  hard stop, prewarm, budget and quality levels.
+- **Editor**: preview dock with stage presets, transport, scrub, layer mute and solo,
+  parameter editing with save, lint and stats.
+- **Render service**: deterministic offscreen render, stage presets, contact sheets,
+  metrics, daemon (warm renders in about 1-2 s).
+- **CLI** (`sparkwright`): validate, lint, stats, render, patch, get, migrate,
+  catalog, new, export, schema, daemon.
+- **MCP server** (`sparkwright-mcp`): eight `vfx_*` tools.
+- **Library**: 55 textures, 12 meshes, 7 shader templates, 15 archetypes, all CC0
+  with provenance.
+- **Agent skill** and design guide; **eval suite** of 20 briefs with a recorded
+  baseline (13/20 passed).
+- **CI**: unit and conformance tests, render smoke test, golden images (Forward+ and
+  Mobile on lavapipe), every archetype on every stage preset.
+
+Not done in this release: the npm registry packages and the Godot Asset Library
+listing (both need maintainer accounts); install from the GitHub release instead.

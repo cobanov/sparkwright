@@ -1,5 +1,5 @@
 {
-  "name": "sparkwright",
+  "name": "sparkwright-godot",
   "version": "0.1.0",
   "description": "Command-line tools for Sparkwright, the agent-native VFX toolkit for Godot 4: validate, lint, patch, render, stats, migrate, catalog, new, export.",
   "license": "MIT",

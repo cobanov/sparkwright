@@ -1,0 +1,22 @@
+# GitHub Pages (Jekyll) settings: the site is built from the repository root, so the
+# README is the home page and docs/, spec/ and PLAN.md render as linked pages.
+title: Sparkwright
+description: Agent-native VFX toolkit for Godot 4
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
+exclude:
+  - node_modules
+  - addons
+  - render
+  - examples
+  - tests
+  - tools
+  - evals/workspace
+  - evals/results
+  - library/generators
+  - package.json
+  - package-lock.json

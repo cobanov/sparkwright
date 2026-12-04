@@ -76,6 +76,18 @@ static func run(data: Dictionary, source_path: String = "") -> Array[Dictionary]
 			"light":
 				if L.energy is Dictionary:
 					_check_keys(L.energy["keys"], lp + "/energy/keys", lid, float(L.get("duration", duration - start)), out)
+	var drawn := 0
+	var additive := 0
+	for L in layers:
+		if L.get("type") in ["particles", "mesh"] and L.has("material") and String(L.material.get("shader", "")) != "custom":
+			drawn += 1
+			var shader := String(L.material.get("shader", "unlit_additive"))
+			var blend := String(L.material.get("blend", "alpha" if shader == "unlit_alpha" else "add"))
+			if shader == "unlit_additive" or blend == "add":
+				additive += 1
+	if drawn > 0 and additive == drawn:
+		out.append(_m("info", "", "/layers", "every layer is additive; additive light washes out on bright backgrounds and can vanish there",
+			"if the effect must read on bright scenes, add an alpha-blended layer (smoke, dust, a dark core) and check with --background bright"))
 	for pname in params:
 		if not used_params.has(pname):
 			out.append(_m("info", "", "/params/%s" % pname, "parameter '%s' is declared but not used" % pname, "bind it with \"$%s\" or remove it" % pname))
@@ -132,6 +144,10 @@ static func _check_mesh(L: Dictionary, lp: String, lid: String, out: Array[Dicti
 	var shader: String = L.material.get("shader", "")
 	if anim.has("progress") and not shader in ["dissolve", "sweep", "flipbook"]:
 		out.append(_m("warning", lid, lp + "/animate/progress", "layer '%s' animates progress but shader '%s' does not use it" % [lid, shader], "use dissolve, sweep or flipbook, or remove the track"))
+	var bb: String = L.get("billboard", "none")
+	if bb != "none" and String(L.get("mesh", "")) == "lib:plane":
+		out.append(_m("warning", lid, lp + "/billboard", "layer '%s': lib:plane lies flat, so billboard '%s' turns it edge-on to the camera" % [lid, bb],
+			"use lib:quad for a camera-facing card, or remove billboard for a ground decal"))
 	var inten = L.material.get("intensity", 1.0)
 	if not SwValues.is_param(inten) and float(inten) > 8.0:
 		out.append(_m("warning", lid, lp + "/material/intensity", "layer '%s' intensity %s is very high; expect a white blown-out shape" % [lid, _n(float(inten))], "try 2-6"))

@@ -190,7 +190,7 @@ export const TOOLS: Tool[] = [
   {
     name: "vfx_render",
     description:
-      "Render an effect on a stage preset and return a labeled contact sheet (or the peak frame) plus metrics: peak_brightness_time, last_visible_time, max_extent_m, peak_coverage. compare_rev adds a before/after sheet.",
+      "Render an effect on a stage preset and return a labeled contact sheet (or the peak frame) plus metrics: peak_brightness_time, peak_coverage_time, last_visible_time, max_extent_m, peak_coverage. compare_rev adds a before/after sheet.",
     inputSchema: {
       type: "object",
       properties: {

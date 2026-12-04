@@ -55,12 +55,14 @@ export function catalog(kind?: Kind, query?: string, project?: string): Entry[] 
       });
     }
   }
-  const q = query?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
-  return entries.filter(
-    (e) =>
-      (!kind || e.kind === kind) &&
-      q.every((w) => e.id.includes(w) || e.description.toLowerCase().includes(w) || e.tags.some((t) => t.includes(w))),
-  );
+  // Any word may match (id, description or tags); entries matching more words come
+  // first. A trailing "s" is ignored so "droplets" finds "droplet".
+  const q = (query?.toLowerCase().split(/[\s,]+/).filter(Boolean) ?? []).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
+  const hits = (e: Entry) =>
+    q.filter((w) => e.id.includes(w) || e.description.toLowerCase().includes(w) || e.tags.some((t) => t.includes(w))).length;
+  const scored = entries.filter((e) => !kind || e.kind === kind).map((e) => ({ e, n: hits(e) }));
+  if (q.length === 0) return scored.map((s) => s.e);
+  return scored.filter((s) => s.n > 0).sort((a, b) => b.n - a.n).map((s) => s.e);
 }
 
 /** Nearest ids by edit distance, for "did you mean" answers. */

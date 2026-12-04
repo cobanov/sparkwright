@@ -60,6 +60,15 @@ with alpha keys (1, 0.2, 1, 0.3, 0.9, 0) and a matching strobing light.
 **Dissolve.** The object as a mesh with `dissolve`, `edge_color` hot, `progress`
 0 → 1 with `in_quad`; ash particles from `sphere_surface` drifting up.
 
+**Gathering (charge-up, teleport-in).** Spawn on a sphere or ring shape and set
+`motion.radial_speed` negative (for example -2) with little or no launch speed, so
+particles pull toward the center; keep lifetime close to radius / speed so they
+arrive and vanish. There is no orbit or swirl motion yet: fake a swirl with a
+rotating `lib:plane` sigil or a spinning mesh layer.
+
+**Ground decals.** `lib:plane` lies flat on the ground. Do not give it a `billboard`
+(that turns it edge-on to the camera); use `lib:quad` for camera-facing cards.
+
 ## Parameters
 
 Expose what a game designer will want to change: usually `tint` (color) and

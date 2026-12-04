@@ -33,20 +33,29 @@ Global options
   --json          machine-readable output
 `;
 
-const { values: o, positionals: pos } = parseArgs({
-  allowPositionals: true,
-  options: {
-    json: { type: "boolean" }, project: { type: "string" }, help: { type: "boolean", short: "h" },
-    series: { type: "boolean" }, write: { type: "boolean" }, layers: { type: "string" },
-    "base-rev": { type: "string" }, ops: { type: "string" }, "ops-file": { type: "string" }, "no-lint": { type: "boolean" },
-    camera: { type: "string" }, background: { type: "string" }, size: { type: "string" }, duration: { type: "string" },
-    out: { type: "string" }, frames: { type: "boolean" }, params: { type: "string" }, solo: { type: "string" },
-    mute: { type: "string" }, position: { type: "string" }, "move-to": { type: "string" }, yaw: { type: "string" },
-    "compare-rev": { type: "string" }, "no-daemon": { type: "boolean" },
-    query: { type: "string" }, archetype: { type: "string" }, dir: { type: "string" },
-    to: { type: "string" }, "dry-run": { type: "boolean" }, port: { type: "string" },
-  },
-});
+const OPTIONS = {
+  json: { type: "boolean" }, project: { type: "string" }, help: { type: "boolean", short: "h" },
+  series: { type: "boolean" }, write: { type: "boolean" }, layers: { type: "string" },
+  "base-rev": { type: "string" }, ops: { type: "string" }, "ops-file": { type: "string" }, "no-lint": { type: "boolean" },
+  camera: { type: "string" }, background: { type: "string" }, size: { type: "string" }, duration: { type: "string" },
+  out: { type: "string" }, frames: { type: "boolean" }, params: { type: "string" }, solo: { type: "string" },
+  mute: { type: "string" }, position: { type: "string" }, "move-to": { type: "string" }, yaw: { type: "string" },
+  "compare-rev": { type: "string" }, "no-daemon": { type: "boolean" },
+  query: { type: "string" }, archetype: { type: "string" }, dir: { type: "string" },
+  to: { type: "string" }, "dry-run": { type: "boolean" }, port: { type: "string" },
+} as const;
+
+// parseArgs refuses "--position -2,0,0" (a value that starts with "-"), so join
+// string options with their value first: "--position=-2,0,0".
+const argv: string[] = [];
+for (let i = 2; i < process.argv.length; i++) {
+  const a = process.argv[i];
+  const opt = (OPTIONS as Record<string, { type: string }>)[a.slice(2)];
+  if (a.startsWith("--") && opt?.type === "string" && i + 1 < process.argv.length) argv.push(`${a}=${process.argv[++i]}`);
+  else argv.push(a);
+}
+
+const { values: o, positionals: pos } = parseArgs({ args: argv, allowPositionals: true, options: OPTIONS });
 
 function out(data: any, human: () => string): void {
   console.log(o.json ? JSON.stringify(data, null, 2) : human());

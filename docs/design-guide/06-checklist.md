@@ -21,7 +21,7 @@ Go through this on every render. Report the single worst failure first.
 
 **Timing**
 - [ ] Peak and end times match the target (metrics: `peak_brightness_time`,
-      `last_visible_time`).
+      `peak_coverage_time`, `last_visible_time`).
 - [ ] Nothing pops: alpha fades rather than cuts, lifetimes vary.
 - [ ] Loops have no visible seam.
 

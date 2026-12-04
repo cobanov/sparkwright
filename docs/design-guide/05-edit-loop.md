@@ -24,8 +24,17 @@ the effect from it (`sparkwright new <id> --archetype <name> --params '{...}'`, 
 ## 3. Render and look
 
 Render (`sparkwright render <file>`, or `vfx_render`). Look at the contact sheet and
-the metrics: `peak_brightness_time`, `last_visible_time`, `max_extent_m`,
-`peak_coverage`. Compare them with the target.
+the metrics: `peak_brightness_time`, `peak_coverage_time`, `last_visible_time`,
+`max_extent_m`, `peak_coverage`. Compare them with the target.
+`peak_brightness_time` is the brightest frame on average, so a large gray smoke
+cloud can move it late; read the flash from the sheet's first row in that case.
+`peak_coverage_time` is when the effect fills the most screen.
+
+The sheet frames the effect automatically, so read absolute size from `max_extent_m`
+(the 1 m capsule gives scale). Effects that leave world-space trails (projectiles,
+thrown debris) only show them when the emitter moves: render with
+`--position x,y,z --move-to x,y,z`. To judge one layer, use `--solo <layer>`; renders
+with different options go to different folders.
 
 ## 4. Critique
 
@@ -38,7 +47,23 @@ the single biggest problem.
 Fix that one problem with one patch (`sparkwright patch`, or `vfx_patch`, at most
 8 operations, addressed by layer id: `/layers/sparks/lifetime`). Always pass the
 `base_rev` you last read; a stale revision is rejected so you never overwrite someone
-else's change. One change per iteration, so you can tell what each change did.
+else's change. One change per iteration, so you can tell what each change did. A
+change may take several operations (scaling a layer means size, speed and bounds);
+what matters is that they all serve one visible fix.
+
+Paths are JSON Pointers with layers addressed by id:
+
+| Want | Path |
+|---|---|
+| A layer field | `/layers/sparks/lifetime`, `/layers/flash/start` |
+| A nested field | `/layers/sparks/motion/speed`, `/layers/flash/material/color` |
+| An animated track's keys | `/layers/flash/animate/scale/keys` (an array of `[time, value]`, time 0-1 of the layer) |
+| A param default | `/params/tint/default` |
+| Effect fields | `/duration`, `/bounds_radius`, `/description` |
+
+`sparkwright get <file> --json` prints `rev` and the effect; pass that `rev` as
+`--base-rev`. Patches that leave warnings still apply: read the printed lint and fix
+them in the next patch.
 
 ## 6. Compare
 

@@ -3,6 +3,7 @@
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import { catalog, nearest, type Kind } from "./catalog.ts";
 import {
   applyOps, formatEffect, historyFile, loadEffect, PatchError, revOf, saveHistory, writeEffect, type PatchOp,
@@ -137,14 +138,19 @@ export async function render(file: string, o: RenderOptions = {}): Promise<any> 
   if (!v.ok) return { ok: false, diagnostics: v.diagnostics };
   const project = findProject(o.project, file);
   const id = loadEffect(file).doc.id;
-  const out = resolve(o.out ?? join(tmpdir(), "sparkwright", id, revOf(readFileSync(file, "utf8"))));
-  mkdirSync(out, { recursive: true });
-  const job: Record<string, unknown> = {
-    effect: resolve(file), out, camera: o.camera, background: o.background, size: o.size,
-    duration: o.duration, frames: o.frames ?? false, params: o.params, solo: o.solo,
+  const opts: Record<string, unknown> = {
+    camera: o.camera, background: o.background, size: o.size,
+    duration: o.duration, frames: o.frames || undefined, params: o.params, solo: o.solo,
     mute: o.mute?.join(","), position: o.position, move_to: o.move_to, yaw: o.yaw,
   };
-  for (const k of Object.keys(job)) if (job[k] === undefined) delete job[k];
+  for (const k of Object.keys(opts)) if (opts[k] === undefined) delete opts[k];
+  // One folder per revision and option set, so renders with other options never
+  // overwrite each other: <rev> for defaults, <rev>-<hash of options> otherwise.
+  const rev = revOf(readFileSync(file, "utf8"));
+  const tag = Object.keys(opts).length ? `${rev}-${createHash("sha1").update(JSON.stringify(opts)).digest("hex").slice(0, 8)}` : rev;
+  const out = resolve(o.out ?? join(tmpdir(), "sparkwright", id, tag));
+  mkdirSync(out, { recursive: true });
+  const job: Record<string, unknown> = { effect: resolve(file), out, frames: false, ...opts };
   const t0 = Date.now();
   let result: any;
   let via = "daemon";
@@ -175,13 +181,16 @@ export function summarize(r: any): any {
   if (!m.length) return {};
   let peak = m[0];
   for (const x of m) if (x.mean_luminance > peak.mean_luminance) peak = x;
+  let widest = m[0];
+  for (const x of m) if (x.coverage > widest.coverage) widest = x;
   const visible = m.filter((x) => x.coverage > 0.0005);
   const last = visible.length ? visible[visible.length - 1].t : 0;
   const maxExtent = m.reduce((a, x) => [Math.max(a[0], x.extent_m?.[0] ?? 0), Math.max(a[1], x.extent_m?.[1] ?? 0)], [0, 0]);
   return {
     peak_brightness_time: Number(peak.t.toFixed(3)),
     peak_mean_luminance: peak.mean_luminance,
-    peak_coverage: Math.max(...m.map((x) => x.coverage)),
+    peak_coverage: widest.coverage,
+    peak_coverage_time: Number(widest.t.toFixed(3)),
     peak_clipped: Math.max(0, ...m.map((x) => x.clipped ?? 0)),
     last_visible_time: Number(last.toFixed(3)),
     max_extent_m: maxExtent,
@@ -203,6 +212,8 @@ export function create(id: string, archetype: string, dest: string, params: Reco
   if (existsSync(path)) return { ok: false, error: `${path} already exists` };
   const doc = readJson(a.ref);
   doc.id = id;
+  // The archetype's description no longer fits once the effect is edited.
+  doc.description = `Made from the ${archetype} archetype. Describe what this effect is for (patch /description).`;
   for (const [k, v] of Object.entries(params)) {
     if (!doc.params?.[k]) return { ok: false, error: `archetype '${archetype}' has no parameter '${k}'; it has ${Object.keys(doc.params ?? {}).join(", ") || "none"}` };
     doc.params[k].default = v;

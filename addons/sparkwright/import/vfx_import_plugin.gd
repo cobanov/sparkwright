@@ -2,7 +2,8 @@
 extends EditorImportPlugin
 ## Imports `.vfx` effect files (JSON) as PackedScene resources.
 
-const IMPORTER_VERSION := 1
+## Includes the compiler version so a compiler change reimports every effect.
+const IMPORTER_VERSION := 1000 + SwCompiler.VERSION
 
 
 func _get_importer_name() -> String:
@@ -64,24 +65,14 @@ func _import(source_file: String, save_path: String, _options: Dictionary,
 	if text.is_empty() and FileAccess.get_open_error() != OK:
 		push_error("Sparkwright: cannot read %s" % source_file)
 		return FileAccess.get_open_error()
-	var json := JSON.new()
-	if json.parse(text) != OK:
-		push_error("Sparkwright: %s:%d: %s" % [source_file, json.get_error_line(), json.get_error_message()])
+	var result := SwCompiler.compile_text(text, source_file)
+	for w in result.warnings:
+		push_warning("Sparkwright: " + w)
+	if not result.errors.is_empty():
+		for e in result.errors:
+			push_error("Sparkwright: " + e)
 		return ERR_PARSE_ERROR
-	var data: Variant = json.data
-	if typeof(data) != TYPE_DICTIONARY:
-		push_error("Sparkwright: %s: top level must be an object" % source_file)
-		return ERR_PARSE_ERROR
-
-	# Spike: build a placeholder tree, one child per layer. M1 replaces this with the compiler.
-	var root := Node3D.new()
-	root.name = String(data.get("id", source_file.get_file().get_basename()))
-	for layer in data.get("layers", []):
-		var child := Node3D.new()
-		child.name = String(layer.get("id", "layer"))
-		child.set_meta("sparkwright_type", layer.get("type", ""))
-		root.add_child(child)
-		child.owner = root
+	var root: Node = result.root
 	var scene := PackedScene.new()
 	var err := scene.pack(root)
 	root.free()

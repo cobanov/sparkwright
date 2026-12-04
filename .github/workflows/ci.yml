@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  unit:
+    name: GDScript unit tests (headless)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+      - name: Import test project
+        run: godot --headless --path tests --import
+      - name: Run unit tests
+        run: godot --headless --path tests -s res://runner/run_tests.gd
+
+  library:
+    name: Library provenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/ci/check-library.mjs
+
+  render-smoke:
+    name: Render smoke test (lavapipe)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lavapipe and a virtual display
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mesa-vulkan-drivers libvulkan1 vulkan-tools xvfb libgl1 libxi6 libxrandr2 libxinerama1 libxcursor1
+          ls /usr/share/vulkan/icd.d/
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+      - name: Import render project
+        run: godot --headless --path render --import
+      - name: Render twice and compare
+        run: |
+          for m in forward_plus mobile; do
+            for run in a b; do
+              xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver vulkan --rendering-method $m \
+                --path render --fixed-fps 60 --resolution 320x180 -- \
+                --effect res://fixtures/determinism_burst.tscn --out "$PWD/out/$m-$run" --duration 0.8 --size 256x256
+            done
+            a=$(cat out/$m-a/frame_*.png | sha256sum); b=$(cat out/$m-b/frame_*.png | sha256sum)
+            echo "$m: $a / $b"
+            test "$a" = "$b"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-smoke
+          path: out/*/sheet.png

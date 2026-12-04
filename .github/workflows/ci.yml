@@ -41,6 +41,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - name: Skill is generated from the design guide
+        run: node tools/skills/build.mjs --check
 
   library:
     name: Library provenance

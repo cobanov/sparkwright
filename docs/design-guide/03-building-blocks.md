@@ -1,0 +1,75 @@
+# 3. Building blocks
+
+Sparkwright effects are a list of layers. Each layer is one element with one job.
+
+## Layer types
+
+| Layer | Use it for | Notes |
+|---|---|---|
+| `particles` | Sparks, embers, smoke, debris, motes, flames | Burst (`emit.burst`) for one-shots, `emit.rate` for loops |
+| `mesh` | Flashes, rings, shockwaves, slashes, shells, sigils, beams | Animate `scale`, `alpha`, `rotation`, `progress`, `color` |
+| `light` | The light pulse of an impact, the glow of a fire | Short; `energy` as a track |
+
+## Shader templates
+
+| Template | Look | Typical textures |
+|---|---|---|
+| `unlit_additive` | Glowing, adds light | glows, flares, sparks, rings |
+| `unlit_alpha` | Solid, covers what is behind | smoke, dust, debris, scorch, cracks |
+| `flipbook` | Animated sheet; `flipbook.mode` = `over_life`, `random`, `fixed` | smoke_billow_4x4, fire_4x4, wisp_2x2, debris_2x2 |
+| `dissolve` | Burns away by a noise threshold with a colored edge; animate `progress` 0→1 | noise_fbm, noise_cells |
+| `scroll_distort` | Scrolling, wobbling surface | noise_caustic, hex_grid, beam_noise |
+| `fresnel` | Bright rim, clear center; shields, orbs | (no texture needed) |
+| `sweep` | Head-first reveal along UV; slashes and swipes; animate `progress` 0→1+tail | noise_streaks, noise_perlin |
+
+Blend for `flipbook`, `dissolve`, `scroll_distort`, `fresnel` and `sweep` is set with
+`material.blend` (`add` by default).
+
+## Recipes
+
+**Impact flash.** A camera-facing quad (`billboard: "camera"`) with `glow_soft`,
+`star_flare` or `flare_6pt`; scale from 0.2 to 1.2 in 30 ms with `out_quad`, alpha to
+0 by 80 ms. Pair with a `light` of the same length.
+
+**Sparks.** Burst of 10–40, `motion.align: "velocity"` with `stretch` 3–6 so they read
+as streaks, gravity pulling down, drag 2–4 so they slow. Color white → tint → dark red
+over life with alpha fading at the end. Texture `spark_streak`.
+
+**Smoke.** `flipbook` or `unlit_alpha` with `smoke_billow_4x4` or `smoke_puff_2x2`,
+random rotation, size growing to 1.5–2.5×, alpha rising quickly and falling slowly,
+dark gray rather than black. A little upward gravity and high drag.
+
+**Fireball.** Additive `flipbook` with `smoke_billow_4x4` tinted hot: white → orange →
+deep red → transparent over life; large and short (0.4–0.8 s).
+
+**Shockwave.** A flat `lib:plane` just above the ground with `shockwave` or
+`ring_soft`; scale from 0.4 to 4–5 with `out_cubic`, alpha to 0.
+
+**Slash.** `lib:slash_arc` with the `sweep` shader; animate `progress` from 0 to about
+1 + `tail` with `out_quad`; a second, wider and dimmer arc lagging 20–40 ms behind
+gives weight.
+
+**Shield or orb.** `lib:sphere` with `fresnel`; add a second sphere slightly larger
+with `scroll_distort` and `hex_grid` for a pattern.
+
+**Ground sigil.** `lib:plane` with `sigil_ring`, slow `rotation` track, additive.
+
+**Lightning.** A tall quad with `billboard: "y_axis"` and `lightning_bolt`; flicker
+with alpha keys (1, 0.2, 1, 0.3, 0.9, 0) and a matching strobing light.
+
+**Dissolve.** The object as a mesh with `dissolve`, `edge_color` hot, `progress`
+0 → 1 with `in_quad`; ash particles from `sphere_surface` drifting up.
+
+## Parameters
+
+Expose what a game designer will want to change: usually `tint` (color) and
+`power` (float, for intensity or light energy). Reference them as `"$tint"` in
+material colors, particle colors and gradients, intensities and light energy/range.
+Archetypes already expose these; keep the names consistent across effects.
+
+## Library references
+
+- `lib:<id>` refers to a library texture or mesh; `sparkwright catalog texture` lists
+  them (with previews), `--query` filters.
+- `proc:<name>` generates a texture or mesh at compile time.
+- `res://...` uses a project asset; only Texture2D, Mesh and Shader resources.

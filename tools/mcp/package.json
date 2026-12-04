@@ -1,0 +1,25 @@
+{
+  "name": "sparkwright-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Sparkwright: eight vfx_* tools that let an agent create, patch, validate, render and export Godot VFX.",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/cobanov/sparkwright.git", "directory": "tools/mcp" },
+  "keywords": ["godot", "vfx", "mcp", "agent"],
+  "bin": { "sparkwright-mcp": "dist/server.js" },
+  "main": "dist/server.js",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "node --conditions=development --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "engines": { "node": ">=22.18" },
+  "dependencies": {
+    "sparkwright": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -4,7 +4,7 @@
   "description": "Workspace root for the Sparkwright CLI and MCP server. The Godot addon lives in addons/sparkwright.",
   "license": "MIT",
   "type": "module",
-  "workspaces": ["tools/cli"],
+  "workspaces": ["tools/cli", "tools/mcp"],
   "scripts": {
     "build": "npm run build --workspaces",
     "test": "npm test --workspaces",

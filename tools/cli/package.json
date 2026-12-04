@@ -9,8 +9,8 @@
   "bin": { "sparkwright": "dist/cli.js" },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "files": ["dist", "assets"],
+  "exports": { ".": { "development": "./src/index.ts", "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "src", "assets"],
   "scripts": {
     "build": "tsc -p . && node scripts/copy-assets.mjs",
     "test": "node --test test/*.test.mjs",

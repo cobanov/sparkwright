@@ -27,8 +27,8 @@
     "mobile": {
       "max_rmse": 0.02,
       "max_changed": 0.006,
-      "max_tile": 0.03
+      "max_tile": 0.25
     }
   },
-  "thresholds_note": "Forward+ on lavapipe is bit-identical run to run. Mobile is not: velocity-aligned sparks differ by up to rmse 0.01 / 0.25% pixels between identical runs, so its threshold is wider. A real regression (a changed color, size or timing) moves rmse well above 0.05."
+  "thresholds_note": "Forward+ on lavapipe is nearly bit-identical run to run and is the regression gate: a recolored hit_spark gives max_tile 0.046 there (limit 0.015). Mobile is not deterministic on lavapipe: velocity-aligned sparks move between identical runs (rmse up to 0.01, max_tile up to 0.13), so its limits only catch large breakage such as a missing layer or a wrong size; small color changes pass on Mobile."
 }

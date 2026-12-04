@@ -20,3 +20,15 @@ Mesa llvmpipe), never on a developer machine: GPUs and drivers differ.
    (Actions → CI → Run workflow).
 2. Download the `goldens` artifact, replace the files in this directory, review
    the diff images in the artifact, and commit them with the change that caused it.
+
+## Does it catch regressions?
+
+Checked on 2026-12-04 with a throwaway branch that changed only the spark tint of
+`hit_spark` (orange to a slightly greener orange, a small part of the frame). CI run
+[47260211681](https://github.com/cobanov/sparkwright/actions/runs/47260211681)
+failed the golden job on Forward+ with
+`hit_spark rmse=0.00276 changed=0.00019 max_tile=0.04622` (limit 0.015), while the
+four untouched effects compared exactly (`rmse=0`). The whole-frame RMSE alone would
+have passed; the per-tile limit is what catches small, local changes. Mobile on
+lavapipe is not deterministic between runs, so its limits only catch large breakage
+(see `thresholds_note` in `golden.json`).

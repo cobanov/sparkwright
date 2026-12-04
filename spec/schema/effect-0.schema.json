@@ -597,7 +597,8 @@
           "description": "Degrees per second around the view axis."
         },
         "radial_speed": {
-          "$ref": "#/$defs/scalar"
+          "$ref": "#/$defs/scalar",
+          "description": "Meters per second away from the emitter's center, added to the launch velocity. Negative values pull particles inward (gathering, charge-up)."
         },
         "inherit_velocity": {
           "type": "number",

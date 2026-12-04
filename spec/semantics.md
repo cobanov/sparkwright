@@ -108,7 +108,7 @@ draw shader.
   engine default of −9.8 is never applied implicitly.
 - `motion.drag`: linear damping in m/s² (speed decreases by `drag` per second
   until it reaches zero), Godot's `damping`.
-- `motion.radial_speed`: speed away from the emitter origin.
+- `motion.radial_speed`: meters per second away from the emitter origin, added to the launch velocity; negative values pull particles inward.
 - `motion.spin`: angular velocity of the billboard, degrees per second.
 - `motion.inherit_velocity`: fraction of the emitter's velocity given to new
   particles (only meaningful with `space: world`).

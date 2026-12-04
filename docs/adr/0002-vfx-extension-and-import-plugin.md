@@ -27,4 +27,31 @@ result as a `PackedScene` (`.scn`) in the import cache.
 
 ## Spike (a): import plugin result
 
-_Pending._
+Run on 2026-12-04 with Godot 4.7.2 stable (macOS, Apple M4 Pro). Code:
+`addons/sparkwright/import/vfx_import_plugin.gd`, `addons/sparkwright/plugin.gd`.
+
+**Held.** Findings:
+
+1. An `EditorImportPlugin` with `_get_recognized_extensions() == ["vfx"]`,
+   `_get_resource_type() == "PackedScene"` and save extension `scn` is picked up by
+   `godot --headless --path <project> --import` on a fresh clone (no `.godot/`
+   folder): the plugin is enabled in `project.godot`, so it is registered before the
+   first-scan imports run. The `.vfx.import` file records `importer="sparkwright.vfx"`
+   and a stable `uid`.
+2. `load("res://fx/x.vfx")` returns a `PackedScene` at runtime and instantiates.
+3. Editing the source file and running `--import` again reimports it.
+4. A JSON syntax error fails the import with our message (`file:line: message`) and
+   Godot's `Error importing` line; the editor keeps running.
+5. **Gap found:** raising `_get_format_version()` does **not** trigger a reimport of
+   already imported files, neither with `--import` nor in a full editor session. The
+   `.import` file keeps the old `importer_version`. Workaround implemented in
+   `plugin.gd`: after the first filesystem scan, the plugin compares each `.vfx`
+   file's recorded `importer_version` with the importer's and calls
+   `EditorFileSystem.reimport_files()` for stale ones; a Tools menu item reimports all
+   effects. Verified: bumping the version reimports the file on the next `--import`.
+6. Headless `--import` of one small file takes about 1.6 s wall time, dominated by
+   editor startup.
+
+Consequences for later milestones: the compiler version must be folded into
+`IMPORTER_VERSION`, and `.vfx.import` files are committed like any other Godot import
+file.

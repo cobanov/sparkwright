@@ -1,0 +1,10 @@
+{
+  "format": 0,
+  "id": "spike_hit",
+  "duration": 0.6,
+  "layers": [
+    { "id": "flash", "type": "mesh" },
+    { "id": "sparks", "type": "particles" },
+    { "id": "light2", "type": "light" }
+  ]
+}

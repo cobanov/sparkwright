@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: Render new golden images and upload them as an artifact
+        type: boolean
+        default: false
 
 env:
   GODOT_VERSION: 4.7.2
@@ -22,6 +28,19 @@ jobs:
         run: godot --headless --path tests --import
       - name: Run unit tests
         run: godot --headless --path tests -s res://runner/run_tests.gd
+
+  cli:
+    name: CLI and MCP (Node)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
 
   library:
     name: Library provenance
@@ -60,7 +79,7 @@ jobs:
           for m in forward_plus mobile; do
             for run in a b; do
               xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver vulkan --rendering-method $m \
-                --path render --fixed-fps 60 --resolution 320x180 -- \
+                --path render --fixed-fps 60 --resolution 320x180 res://addons/sparkwright/render/render_main.tscn -- \
                 --effect res://fixtures/determinism_burst.tscn --out "$PWD/out/$m-$run" --duration 0.8 --size 256x256 \
                 --expect-driver vulkan
             done
@@ -73,3 +92,48 @@ jobs:
         with:
           name: render-smoke
           path: out/*/sheet.png
+
+  golden:
+    name: Golden images (lavapipe)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.json
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install lavapipe and a virtual display
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mesa-vulkan-drivers libvulkan1 xvfb libgl1 libxi6 libxrandr2 libxinerama1 libxcursor1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+      - name: Import render project
+        run: godot --headless --path render --import
+      - name: Render and compare
+        run: |
+          update=""
+          if [ "${{ github.event.inputs.update_goldens }}" = "true" ]; then update="--update"; fi
+          status=0
+          for m in forward_plus mobile; do
+            xvfb-run -a -s "-screen 0 1280x720x24" node tools/ci/golden.mjs --renderer $m --out out/golden \
+              --expect-driver vulkan $update || status=1
+          done
+          exit $status
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: golden-results
+          path: |
+            out/golden/*/*/sheet.png
+            out/golden/*/*/diff.png
+            out/golden/*/report.json
+      - uses: actions/upload-artifact@v6
+        if: github.event.inputs.update_goldens == 'true'
+        with:
+          name: goldens
+          path: out/golden/goldens

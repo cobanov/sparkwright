@@ -6,7 +6,7 @@ extends RefCounted
 ## A compile is a pure function of the file, the library and the engine version.
 
 ## Bump when compiled output changes, so the editor reimports effects.
-const VERSION := 2
+const VERSION := 3
 const SCHEMA_PATH := "res://addons/sparkwright/spec/effect-0.schema.json"
 const EFFECT_SCRIPT := "res://addons/sparkwright/runtime/sw_effect.gd"
 

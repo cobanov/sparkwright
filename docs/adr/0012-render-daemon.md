@@ -83,3 +83,24 @@ Result (GitHub run 47247273286, 2026-12-04, ubuntu-24.04, Mesa llvmpipe LLVM 20.
 - Cost: first render 6.6 s (Forward+) / 5.4 s (Mobile) including shader
   compilation; a second run with the shader cache warm takes 2.1 s / 1.3 s for a
   1 s effect at 256×256. Golden-image tests on CI are affordable.
+
+## M2 follow-up: particle seeds and determinism (2026-12-04)
+
+Compiled effects first rendered differently on every run while the hand-built
+references were bit-identical. Cause, checked on Godot 4.7.2: a `GPUParticles3D`
+that is *loaded* with `use_fixed_seed = false` draws a fresh random seed, and
+setting `use_fixed_seed = true` afterwards (as the render service did) does not
+bring the stored seed back. Also, `restart()` draws a new seed unless called as
+`restart(true)`.
+
+Decision: the compiler always saves `use_fixed_seed = true` with a stable seed
+derived from `effect id / layer id`. Variety between spawns in a game comes from
+`SwEffect.vary_seed` (default on), which assigns a random seed before
+`restart(true)`. The render service sets `vary_seed = false`. After the change,
+two renders of every reference effect are bit-identical (golden RMSE 0).
+
+The render core moved into the addon (`addons/sparkwright/render/`) so it runs in
+any game project with its own `res://` assets; `render/` is now a thin project
+whose main scene is `render_main.tscn`. A daemon mode (`--serve`, loopback TCP,
+newline-delimited JSON) keeps shaders warm: a contact sheet of a 0.65 s effect
+takes about 0.5 s warm versus 1.2 s for a new process on the M4 Pro.

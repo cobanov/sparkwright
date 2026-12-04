@@ -16,12 +16,19 @@ const COVERAGE_THRESHOLD := 0.03
 ## save_frames (bool), sheet (bool), label (String).
 func render(job: Dictionary) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
+	var loaded := load_effect(job.effect)
+	if loaded.has("error"):
+		return loaded
+	var scene: PackedScene = loaded.scene
+	var fx: Node = scene.instantiate()
 	var fps: int = job.get("fps", 60)
-	var duration: float = job.get("duration", 1.0)
+	# Defaults come from the compiled effect: capture until it is finished, frame
+	# its bounds.
+	var duration: float = job.get("duration", _effect_duration(fx))
+	var radius: float = job.get("radius", float(fx.get("bounds_radius")) if fx.get("bounds_radius") != null else 1.5)
 	var size: Vector2i = _vec2i(job.get("size", [512, 512]))
 	var camera: String = job.get("camera", "three_quarter")
 	var background: String = job.get("background", "dark")
-	var radius: float = job.get("radius", 1.5)
 	var out_dir: String = job.get("out_dir", "user://out")
 	var save_frames: bool = job.get("save_frames", true)
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -41,13 +48,12 @@ func render(job: Dictionary) -> Dictionary:
 		await _next_frame()
 	var baseline := _metric_image(vp.get_texture().get_image())
 
-	var loaded := load_effect(job.effect)
-	if loaded.has("error"):
-		vp.queue_free()
-		return loaded
-	var scene: PackedScene = loaded.scene
-	var fx: Node = scene.instantiate()
 	_make_deterministic(fx, fps)
+	_solo_mute(fx, job)
+	if "autoplay" in fx:
+		fx.autoplay = false  # played once below, with the job's params
+	if "vary_seed" in fx:
+		fx.vary_seed = false
 	if fx is Node3D:
 		var pos = job.get("position", [0, 0, 0])
 		fx.position = Vector3(pos[0], pos[1], pos[2])
@@ -75,6 +81,11 @@ func render(job: Dictionary) -> Dictionary:
 		images.append(img)
 		var m := _metrics(_metric_image(img), baseline, mpp * float(size.x) / METRIC_WIDTH)
 		m["t"] = float(k) / fps
+		if loaded.has("series"):
+			# Analytic estimates (SwStats) sampled at 60 Hz.
+			var si := clampi(int(round(m.t * 60.0)), 0, loaded.series.size() - 1)
+			m["particles_est"] = loaded.series[si].particles
+			m["overdraw_est"] = loaded.series[si].overdraw
 		metrics.append(m)
 		if save_frames:
 			var p := out_dir.path_join("frame_%04d.png" % k)
@@ -92,7 +103,13 @@ func render(job: Dictionary) -> Dictionary:
 		"rendering_method": RenderingServer.get_current_rendering_method(),
 		"rendering_driver": RenderingServer.get_current_rendering_driver_name(),
 		"adapter": RenderingServer.get_video_adapter_name(),
+		"duration": duration,
+		"radius": radius,
 	}
+	if loaded.has("stats"):
+		result["stats"] = loaded.stats
+	if loaded.has("warnings"):
+		result["warnings"] = loaded.warnings
 	if job.get("sheet", true):
 		var times := sheet_times(n_frames, fps)
 		var label: String = job.get("label", str(job.effect))
@@ -245,12 +262,59 @@ func _contact_sheet(images: Array[Image], frames: PackedInt32Array, fps: int, ti
 
 ## Loads an effect for rendering. A `.vfx` path (res:// or absolute) is compiled
 ## directly, so unimported or out-of-project files render too.
+static func _effect_duration(fx: Node) -> float:
+	if fx.get("finish_time") == null:
+		return 1.0
+	if fx.get("loop"):
+		return float(fx.duration)
+	return float(fx.finish_time) + 0.05
+
+
+## Hides layers for solo/mute. Layer nodes are the effect root's direct children.
+static func _solo_mute(fx: Node, job: Dictionary) -> void:
+	var solo := String(job.get("solo", ""))
+	var mute: Array = job.get("mute", [])
+	if solo == "" and mute.is_empty():
+		return
+	var hidden: Array[String] = []
+	for c in fx.get_children():
+		if not c is Node3D:
+			continue
+		var n := String(c.name)
+		if (solo != "" and n != solo) or n in mute:
+			c.visible = false
+			if c is GPUParticles3D:
+				c.amount_ratio = 0.0
+			hidden.append(n)
+	# Drop the hidden layers' tracks so the timeline cannot show them again.
+	var ap := fx.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if ap == null or not ap.has_animation(&"play"):
+		return
+	var anim := ap.get_animation(&"play").duplicate() as Animation
+	for i in range(anim.get_track_count() - 1, -1, -1):
+		var path := String(anim.track_get_path(i))
+		if hidden.any(func(h): return path == h or path.begins_with(h + "/") or path.begins_with(h + ":")):
+			anim.remove_track(i)
+	var lib := AnimationLibrary.new()
+	lib.add_animation(&"play", anim)
+	ap.remove_animation_library(&"")
+	ap.add_animation_library(&"", lib)
+
+
 static func load_effect(effect: Variant) -> Dictionary:
 	if effect is PackedScene:
 		return {"scene": effect}
 	var path := String(effect)
 	if path.get_extension() == "vfx":
-		return SwCompiler.load_vfx(path)
+		var r := SwCompiler.load_vfx(path)
+		if r.has("scene"):
+			var c := SwCompiler.check_text(FileAccess.get_file_as_string(path), path)
+			if c.data != null:
+				var st := SwStats.analyze(c.data, 1.0 / 60.0)
+				r["series"] = st.series
+				st.erase("series")
+				r["stats"] = st
+		return r
 	var scene = load(path)
 	if scene == null:
 		return {"error": "cannot load effect %s" % path}

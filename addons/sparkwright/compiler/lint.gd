@@ -94,7 +94,7 @@ static func _check_particles(L: Dictionary, lp: String, lid: String, duration: f
 	var lt := SwValues.range_of(L.lifetime)
 	if lt.x > lt.y:
 		out.append(_m("error", lid, lp + "/lifetime", "layer '%s' lifetime min > max" % lid, "swap min and max"))
-	var start := float(L.get("start", 0.0))
+	var start := float(L.get("start", 0.0)) + float(em.get("emit_time", 0.0))
 	if not loop and start + lt.y > duration + 0.0001:
 		out.append(_m("warning", lid, lp + "/lifetime", "layer '%s': lifetime exceeds effect duration (particles live until %ss, effect ends at %ss)" % [lid, _n(start + lt.y), _n(duration)],
 			"shorten lifetime to %ss or raise duration; the effect only reports finished after the last particle dies" % _n(maxf(duration - start, 0.01))))

@@ -34,7 +34,10 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 	p.one_shot = em.one_shot
 	p.explosiveness = em.explosiveness
 	p.emitting = false
-	p.use_fixed_seed = false
+	# The seed must be pinned in the saved scene: a GPUParticles3D loaded with
+	# use_fixed_seed = false draws a new seed that setting the flag later does not undo
+	# (checked on 4.7.2). The runtime varies seeds per spawn instead (SwEffect.vary_seed).
+	p.use_fixed_seed = true
 	p.seed = int(layer.get("seed", SwValues.stable_seed("%s/%s" % [ctx.effect.id, layer.id])))
 	p.fixed_fps = 0
 	p.interpolate = false

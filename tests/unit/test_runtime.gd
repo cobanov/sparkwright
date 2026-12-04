@@ -136,3 +136,13 @@ func test_spawn_attached_follows_and_survives_parent_free() -> void:
 	holder.queue_free()
 	await frames(2)
 	assert_eq(sw.live_count(), 0, "forgotten when parent is freed")
+
+
+func test_spawns_vary_particle_seeds() -> void:
+	sw.register(&"t", _scene({}))
+	var a = sw.spawn(&"t")
+	var sa: int = a.get_node("sparks").seed
+	var b = sw.spawn(&"t")
+	var sb: int = b.get_node("sparks").seed
+	assert_true(a.get_node("sparks").use_fixed_seed, "seed pinned in the scene")
+	assert_ne(sa, sb, "each spawn draws its own seed")

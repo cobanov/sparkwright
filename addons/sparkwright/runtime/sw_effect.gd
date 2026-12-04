@@ -25,6 +25,9 @@ const SOFT_FADE := 0.15
 @export var compiler_version := 0
 ## Play automatically when added to the tree (off for pooled instances).
 @export var autoplay := true
+## Draw new particle seeds on every play() so repeated spawns differ. The render
+## service turns this off; the compiled seeds then make frames reproducible.
+@export var vary_seed := true
 
 ## Quality multiplier for particle counts, set by the runtime (0-1).
 var amount_ratio := 1.0:
@@ -34,6 +37,7 @@ var amount_ratio := 1.0:
 			p.amount_ratio = amount_ratio
 
 var _time := 0.0
+var _rng := RandomNumberGenerator.new()
 var _playing := false
 var _stopping := false
 var _stop_time := 0.0
@@ -87,7 +91,12 @@ func play(params: Dictionary = {}) -> void:
 	for l in _lights:
 		l.light_energy = _initial[l]
 	for p in _particles:
-		p.restart()
+		# restart() draws a new random seed unless keep_seed is true (Godot 4.4+):
+		# keep it when the emitter is pinned (render service, golden tests), vary it
+		# per spawn otherwise so repeated hits do not look identical.
+		if vary_seed:
+			p.seed = _rng.randi()
+		p.restart(true)
 		p.emitting = false
 	_time = 0.0
 	_playing = true

@@ -1,0 +1,14 @@
+{
+  "name": "sparkwright-monorepo",
+  "private": true,
+  "description": "Workspace root for the Sparkwright CLI and MCP server. The Godot addon lives in addons/sparkwright.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": ["tools/cli"],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm test --workspaces",
+    "check:library": "node tools/ci/check-library.mjs"
+  },
+  "engines": { "node": ">=22.18" }
+}

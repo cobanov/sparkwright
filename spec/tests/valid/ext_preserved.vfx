@@ -1,0 +1,30 @@
+{
+  "format": 0,
+  "id": "ext_preserved",
+  "duration": 0.5,
+  "ext": {
+    "acme": {
+      "anything": [
+        1,
+        {
+          "goes": true
+        }
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "m",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "material": {
+        "shader": "unlit_additive"
+      },
+      "ext": {
+        "acme": {
+          "note": "kept"
+        }
+      }
+    }
+  ]
+}

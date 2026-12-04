@@ -19,6 +19,7 @@ var max_live_effects := 256
 var quality := QUALITY_HIGH
 
 var _paths := {}
+var _scenes := {}
 var _scanned := false
 var _pools := {}
 var _live: Array[SwEffect] = []
@@ -36,13 +37,16 @@ func _ready() -> void:
 	add_child(_pool_root)
 
 
-## Maps an effect id to a .vfx (or compiled .scn/.tscn) path explicitly.
-func register(id: StringName, path: String) -> void:
-	_paths[id] = path
+## Maps an effect id to a .vfx path, a compiled .scn/.tscn path or a PackedScene.
+## Imported .vfx files are found automatically; register is for everything else.
+func register(id: StringName, source: Variant) -> void:
+	_paths[id] = source
+	_scenes.erase(id)
 
 
 func has_effect(id: StringName) -> bool:
-	return _path_for(id) != ""
+	var src = _path_for(id)
+	return src is PackedScene or String(src) != ""
 
 
 ## Spawns an effect at `xform` (world space). Returns null if the effect is unknown or
@@ -139,17 +143,12 @@ func _take(id: StringName) -> SwEffect:
 
 
 func _instantiate(id: StringName) -> SwEffect:
-	var path := _path_for(id)
-	if path == "":
-		push_error("Sparkwright: unknown effect '%s'. Known: %s" % [id, ", ".join(_known_ids())])
-		return null
-	var scene := load(path) as PackedScene
+	var scene := _scene_for(id)
 	if scene == null:
-		push_error("Sparkwright: %s did not load as a scene" % path)
 		return null
 	var fx := scene.instantiate() as SwEffect
 	if fx == null:
-		push_error("Sparkwright: %s is not a compiled Sparkwright effect" % path)
+		push_error("Sparkwright: effect '%s' is not a compiled Sparkwright effect" % id)
 		return null
 	fx.autoplay = false
 	fx.finished.connect(_on_finished.bind(fx))
@@ -202,7 +201,35 @@ func _on_exiting(fx: SwEffect) -> void:
 		_live.erase(fx)
 
 
-func _path_for(id: StringName) -> String:
+func _scene_for(id: StringName) -> PackedScene:
+	if _scenes.has(id):
+		return _scenes[id]
+	var src = _path_for(id)
+	if src is PackedScene:
+		_scenes[id] = src
+		return src
+	var path := String(src)
+	if path == "":
+		push_error("Sparkwright: unknown effect '%s'. Known: %s" % [id, ", ".join(_known_ids())])
+		return null
+	var scene: PackedScene = null
+	if path.get_extension() == "vfx" and not ResourceLoader.exists(path):
+		# Not imported (absolute path, tool, test): compile from source.
+		var r := SwCompiler.load_vfx(path)
+		if r.has("error"):
+			push_error("Sparkwright: %s" % r.error)
+			return null
+		scene = r.scene
+	else:
+		scene = load(path) as PackedScene
+	if scene == null:
+		push_error("Sparkwright: %s did not load as a scene" % path)
+		return null
+	_scenes[id] = scene
+	return scene
+
+
+func _path_for(id: StringName) -> Variant:
 	if _paths.has(id):
 		return _paths[id]
 	if not _scanned:

@@ -1,0 +1,15 @@
+{
+  "format": 0,
+  "id": "format_0",
+  "duration": 0.6,
+  "layers": [
+    {
+      "id": "flash",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "material": {
+        "shader": "unlit_additive"
+      }
+    }
+  ]
+}

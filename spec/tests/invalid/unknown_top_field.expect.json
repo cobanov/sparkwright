@@ -1,0 +1,8 @@
+{
+  "errors": [
+    {
+      "pointer": "/colour",
+      "keyword": "additionalProperties"
+    }
+  ]
+}

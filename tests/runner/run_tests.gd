@@ -3,7 +3,9 @@ extends SceneTree
 ## and exits with status 1 if anything failed.
 ##   godot --headless --path tests -s res://runner/run_tests.gd [-- --filter name]
 
-func _init() -> void:
+func _initialize() -> void:
+	# Wait one frame so the main loop (and autoloads, if any) are running.
+	await process_frame
 	var filter := ""
 	var args := OS.get_cmdline_user_args()
 	var fi := args.find("--filter")
@@ -30,8 +32,9 @@ func _init() -> void:
 				continue
 			var tc: SwTestCase = script.new()
 			tc._current = "%s::%s" % [path.get_file(), name]
+			tc.tree = self
 			tc.before_each()
-			tc.call(name)
+			await tc.call(name)
 			tc.after_each()
 			for e in capture.take():
 				if not tc.expected_errors.any(func(x): return x in e):

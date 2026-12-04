@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1002
+type="PackedScene"
+uid="uid://e0q5gji7ppps"
+path="res://.godot/imported/explosion.vfx-2f477a2b2933127fd2fa1dc9f26286dc.scn"
+
+[deps]
+
+source_file="res://fx/explosion.vfx"
+dest_files=["res://.godot/imported/explosion.vfx-2f477a2b2933127fd2fa1dc9f26286dc.scn"]
+
+[params]
+

@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1002
+type="PackedScene"
+uid="uid://dptrce8vliyax"
+path="res://.godot/imported/muzzle_flash.vfx-868df0cd5b65d13feb721e5d8c663bf2.scn"
+
+[deps]
+
+source_file="res://fx/muzzle_flash.vfx"
+dest_files=["res://.godot/imported/muzzle_flash.vfx-868df0cd5b65d13feb721e5d8c663bf2.scn"]
+
+[params]
+

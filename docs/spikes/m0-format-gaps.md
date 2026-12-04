@@ -75,3 +75,16 @@ This list does not decide the syntax; that is M1's schema work.
 - Camera shake for the explosion (`shake` layer).
 - A ribbon trail (`trail` layer) would read better than the particle stream for the
   projectile; the particle stream was enough for M0.
+
+## Found in M1 (re-expressing the reference effects and the demo)
+
+- **Linear intensity.** `intensity` multiplies linear color. The hand-built
+  references used `StandardMaterial3D` with an over-range sRGB albedo, which Godot
+  converts to linear after the multiplication, so their flashes are hotter at the
+  same number. The `.vfx` versions are slightly dimmer; this is the intended
+  semantics (spec/semantics.md §1), not a bug.
+- **Fast world-space trails bead.** In the demo, a bolt at 14 m/s leaves a
+  dotted trail: GPU particles are emitted at the emitter's position once per
+  frame. The `trail` layer (M7) should be a ribbon, not particles.
+- **Preview motion lives in the render job,** not in the effect: `--position` and
+  `--move-to` carry an effect along a line for the sheet (projectile trail).

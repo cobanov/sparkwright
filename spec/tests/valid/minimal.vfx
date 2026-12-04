@@ -1,0 +1,12 @@
+{
+  "format": 0,
+  "id": "minimal",
+  "duration": 0.5,
+  "layers": [
+    {
+      "id": "light",
+      "type": "light",
+      "energy": 1
+    }
+  ]
+}

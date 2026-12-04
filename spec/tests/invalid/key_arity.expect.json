@@ -1,0 +1,8 @@
+{
+  "errors": [
+    {
+      "pointer": "/layers/0/animate/alpha/keys/0",
+      "keyword": "maxItems"
+    }
+  ]
+}

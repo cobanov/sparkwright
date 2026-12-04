@@ -7,6 +7,8 @@ var failures: Array[String] = []
 ## Substrings of engine errors this test provokes on purpose.
 var expected_errors: Array[String] = []
 var _current := ""
+## The running SceneTree, for tests that need frames or nodes in the tree.
+var tree: SceneTree
 
 
 func before_each() -> void:
@@ -71,3 +73,14 @@ static func _equal(a: Variant, b: Variant) -> bool:
 				return false
 		return true
 	return a == b
+
+
+## Waits `n` process frames.
+func frames(n: int = 1) -> void:
+	for i in n:
+		await tree.process_frame
+
+
+## Waits `seconds` of game time.
+func seconds(t: float) -> void:
+	await tree.create_timer(t).timeout

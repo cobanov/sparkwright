@@ -1,0 +1,26 @@
+# Format changelog
+
+Every change to the `.vfx` format is listed here, newest first, with the
+migration that upgrades older files. Tools read every past version and write only
+the current one.
+
+## Format 0 — 2026-12-04 (pre-1.0)
+
+First published version. Before 1.0 the format stays at version 0 and may change
+incompatibly; each such change bumps nothing but is listed here with a migration
+note. At 1.0 the format becomes version 1 and the forever-readable promise starts.
+
+- Top level: `format`, `id`, `description`, `space` (`3d`), `duration`, `loop`,
+  `bounds_radius`, `priority`, `tags`, `params`, `layers`, `ext`.
+- Layer types: `particles`, `mesh`, `light`; `vendor:type` layers from registries.
+- Shader templates: `unlit_additive`, `unlit_alpha`, `flipbook`, `dissolve`,
+  `scroll_distort`, `fresnel`, `sweep`, and `custom`.
+- Additions over the example in PLAN.md §6, found by the M0 reference effects
+  (docs/spikes/m0-format-gaps.md): layer `transform`, emission `direction` and
+  `spread`, emission shapes `sphere`, `sphere_surface`, `box`, `ring`, `cone`,
+  burst spread over time (`burst.over`), particle `space`, random `rotation`,
+  `motion.stretch`, `motion.spin`, `motion.radial_speed`,
+  `motion.inherit_velocity`, flipbook metadata, mesh `billboard` modes,
+  procedural meshes (`{"proc": ...}`), mesh `size` per axis, `animate.progress`,
+  `animate.rotation`, `animate.color`, `material.noise`, layer `sort`.
+- Gravity defaults to zero (no implicit engine gravity).

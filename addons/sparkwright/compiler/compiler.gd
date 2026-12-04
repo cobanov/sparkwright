@@ -48,7 +48,9 @@ static func check(data: Variant, source_path: String = "") -> Dictionary:
 		e["severity"] = "error"
 		diags.append(e)
 	if diags.is_empty():
-		diags.append_array(SwLint.run(doc, source_path))
+		for d in SwLint.run(doc, source_path):
+			d["keyword"] = "lint"
+			diags.append(d)
 	return _finish(doc, diags, source_path)
 
 
@@ -105,6 +107,7 @@ static func _build(c: Dictionary, source_path: String) -> Dictionary:
 	ctx.resolve_bindings()
 	for item in built:
 		item[2].timeline(item[0], item[1], ctx)
+	ctx.resolve_bindings()
 	var ap := AnimationPlayer.new()
 	ap.name = "AnimationPlayer"
 	var lib := AnimationLibrary.new()
@@ -128,6 +131,22 @@ static func _build(c: Dictionary, source_path: String) -> Dictionary:
 	root.format_version = SwMigrations.CURRENT
 	root.compiler_version = VERSION
 	return {"root": root, "errors": [], "warnings": warnings, "diagnostics": c.diagnostics}
+
+
+## Compiles a .vfx file (res:// or absolute path) into a PackedScene without going
+## through the import pipeline. Returns {scene, warnings} or {error}.
+static func load_vfx(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {"error": "%s: file not found" % path}
+	var r := compile_text(FileAccess.get_file_as_string(path), path)
+	if r.root == null:
+		return {"error": "\n".join(r.errors)}
+	var ps := PackedScene.new()
+	var err := ps.pack(r.root)
+	r.root.free()
+	if err != OK:
+		return {"error": "%s: could not pack scene (%s)" % [path, error_string(err)]}
+	return {"scene": ps, "warnings": r.warnings}
 
 
 static func _own(node: Node, owner_node: Node) -> void:

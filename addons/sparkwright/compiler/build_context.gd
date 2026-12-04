@@ -45,6 +45,8 @@ func bind(param: String, node: Node, kind: String, target: Variant, extra: Dicti
 ## Replaces node references in bindings with paths relative to root.
 func resolve_bindings() -> void:
 	for b in bindings:
+		if not b.has("_node"):
+			continue
 		var node: Node = b._node
 		b.path = "." if node == root else String(root.get_path_to(node))
 		b.erase("_node")

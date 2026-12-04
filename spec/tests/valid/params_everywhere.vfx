@@ -1,0 +1,69 @@
+{
+  "format": 0,
+  "id": "params_everywhere",
+  "duration": 1.0,
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#40a0ff"
+    },
+    "power": {
+      "type": "float",
+      "default": 2.0,
+      "min": 0.0,
+      "max": 8.0
+    },
+    "reach": {
+      "type": "float",
+      "default": 3.0
+    }
+  },
+  "layers": [
+    {
+      "id": "glow",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "material": {
+        "shader": "unlit_additive",
+        "color": "$tint",
+        "intensity": "$power"
+      }
+    },
+    {
+      "id": "motes",
+      "type": "particles",
+      "emit": {
+        "rate": 20,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.3
+        }
+      },
+      "lifetime": 0.5,
+      "color": {
+        "base": "$tint",
+        "over_life": [
+          [
+            0,
+            "#ffffff",
+            1
+          ],
+          [
+            1,
+            "$tint",
+            0
+          ]
+        ],
+        "intensity": "$power"
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "color": "$tint",
+      "range": "$reach",
+      "energy": "$power"
+    }
+  ]
+}

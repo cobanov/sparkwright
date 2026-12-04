@@ -250,16 +250,7 @@ static func load_effect(effect: Variant) -> Dictionary:
 		return {"scene": effect}
 	var path := String(effect)
 	if path.get_extension() == "vfx":
-		var text := FileAccess.get_file_as_string(path)
-		if text == "":
-			return {"error": "cannot read %s" % path}
-		var r := SwCompiler.compile_text(text, path)
-		if r.root == null:
-			return {"error": "\n".join(r.errors)}
-		var ps := PackedScene.new()
-		ps.pack(r.root)
-		r.root.free()
-		return {"scene": ps, "warnings": r.warnings}
+		return SwCompiler.load_vfx(path)
 	var scene = load(path)
 	if scene == null:
 		return {"error": "cannot load effect %s" % path}

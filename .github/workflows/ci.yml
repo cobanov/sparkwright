@@ -33,6 +33,8 @@ jobs:
         with:
           node-version: 22
       - run: node tools/ci/check-library.mjs
+      - name: Addon schema copy matches spec
+        run: cmp spec/schema/effect-0.schema.json addons/sparkwright/spec/effect-0.schema.json
 
   render-smoke:
     name: Render smoke test (lavapipe)

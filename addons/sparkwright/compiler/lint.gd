@@ -64,6 +64,10 @@ static func run(data: Dictionary, source_path: String = "") -> Array[Dictionary]
 			continue
 		if L.has("material"):
 			_check_material(L.material, lp + "/material", lid, out)
+		if L.has("mesh") and not (L.mesh is Dictionary):
+			var mr := SwLibrary.mesh(L.mesh)
+			if mr.resource == null:
+				out.append(_m("error", lid, lp + "/mesh", "layer '%s': %s" % [lid, mr.error], "pick an id from the catalog"))
 		match type:
 			"particles":
 				_check_particles(L, lp, lid, duration, loop, radius, out)

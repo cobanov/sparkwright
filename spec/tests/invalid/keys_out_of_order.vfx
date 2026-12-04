@@ -1,0 +1,29 @@
+{
+  "format": 0,
+  "id": "case",
+  "duration": 1.0,
+  "layers": [
+    {
+      "id": "m",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "material": {
+        "shader": "unlit_additive"
+      },
+      "animate": {
+        "alpha": {
+          "keys": [
+            [
+              0.5,
+              1
+            ],
+            [
+              0.2,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

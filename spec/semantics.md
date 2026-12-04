@@ -1,0 +1,206 @@
+# Semantics of format 0
+
+The schema says which documents are well formed. This document says what a well
+formed document means. Where the compiler and this text disagree, this text is
+right and the compiler has a bug.
+
+## 1. Conventions
+
+- **Units.** Time in seconds, distance in meters, angles in degrees, speeds in
+  meters per second, angular speeds in degrees per second.
+- **Axes.** Godot's: +Y is up, −Z is forward, +X is right. An effect that has a
+  direction (a muzzle flash, a slash, a cone of sparks) is authored so that its
+  "forward" is −Z or its "out of the surface" is +Y, and the game orients the
+  effect with the spawn transform. Reference: `muzzle_flash` fires along −Z,
+  `hit_spark` sprays along +Y (the surface normal).
+- **Scalar.** A number, or `{ "min": a, "max": b }` meaning a uniform random
+  value in `[a, b]` drawn per particle (inside particles) or per spawn (elsewhere).
+  `min` must not exceed `max` (lint error).
+- **Vec3.** `[x, y, z]`.
+- **Color.** `#rrggbb` or `#rrggbbaa` in sRGB. Brightness above 1 is a separate
+  `intensity` multiplier applied **in linear space** after the sRGB color is
+  converted to linear. `intensity: 4` makes a color four times as bright in the
+  linear HDR buffer, which glow then picks up. (Godot's `StandardMaterial3D`
+  applies an over-range albedo before the sRGB conversion, which is not the
+  same; Sparkwright does not follow that.)
+- **References.** `lib:<id>` names an asset in the shipped library
+  (`addons/sparkwright/library/manifest.json`), `proc:<generator>` a procedural
+  texture or mesh, and `res://...` an asset in the game project. References that
+  do not resolve, or that resolve to the wrong kind of resource, are errors.
+  `res://` paths must not contain `..`.
+- **Parameters.** A string `"$name"` in a place that accepts a parameter
+  reference binds the value to the declared parameter `name`. The declared
+  `default` is used when the game does not pass the parameter. Referencing an
+  undeclared parameter is an error; declaring one that is never referenced is a
+  warning.
+
+## 2. Two clocks
+
+- **`keys`** (in `animate`, `energy`, …) are `[time, value]` pairs in seconds on
+  the **effect clock**: time 0 is when `play()` is called, for every layer,
+  regardless of the layer's `start`. Keys must be in ascending time order. Before
+  the first key the first value holds; after the last key the last value holds.
+  `ease` applies to every segment of the track: the value goes from one key to the
+  next along that easing curve. `hold` jumps at each key.
+- **`over_life`** is normalized particle age: 0 at birth, 1 at death. It appears
+  only inside particle layers (`size.over_life`, `color.over_life`).
+
+The two names never mix, so an agent cannot confuse seconds with fractions.
+
+> The effect clock was chosen over a per-layer clock because the reference effects
+> are authored as one timeline (flash at 0, smoke at 0.03…), and keys that line up
+> across layers are easier to read and to patch.
+
+## 3. Effect
+
+| Field | Meaning |
+|---|---|
+| `format` | Format version of this file. `0` until 1.0. |
+| `id` | Effect identifier; the file name without `.vfx` should match (lint warning). Games spawn effects by id. |
+| `duration` | Length of the authored timeline in seconds. For one-shot effects the effect is *finished* when the timeline has ended **and** the last particle has died (see §7). |
+| `loop` | If true the timeline repeats every `duration` seconds until stopped. |
+| `bounds_radius` | Radius in meters of a sphere around the origin that contains everything the effect draws. Used for culling; too small makes particles disappear while visible (lint warning with the estimated travel). Default 1.5. |
+| `priority` | 0–100, default 50. When the runtime budget is full, a new effect evicts the oldest live effect of lower or equal priority, or is refused. |
+| `tags` | Free-form strings for catalogs and search. |
+| `params` | Declared parameters (`color` or `float`) with `default` and, for floats, optional `min`/`max`. |
+| `layers` | Ordered list of layers. Order does not affect drawing (see `sort`). |
+| `ext` | Vendor extensions, preserved verbatim by every tool, ignored by the core compiler. |
+
+## 4. Common layer fields
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable identifier, unique in the effect. Patches and lint messages address layers by id. |
+| `type` | `particles`, `mesh`, `light`, or `vendor:type` from a registry. |
+| `start` | Effect-clock time at which the layer starts. Default 0. |
+| `duration` | How long the layer is active. Default: until the end of the effect. A mesh or light is hidden outside `[start, start + duration)`. A particle layer with a `rate` emits during that window; a burst ignores it. |
+| `transform` | `position` (vec3), `rotation` (vec3, Euler degrees applied in Y, X, Z order as Godot does), `scale` (number or vec3), relative to the effect origin. |
+| `sort` | Draw-order bias among transparent layers (Godot `sorting_offset`): higher draws later (on top). Default 0. |
+| `enabled` | `false` skips the layer at compile time. Default true. |
+
+## 5. `particles`
+
+Compiles to `GPUParticles3D` with a `ParticleProcessMaterial` and a generated
+draw shader.
+
+**Emission.** Exactly one of `burst` and `rate` (lint error otherwise).
+
+- `burst: N` emits N particles at `start`. `burst: {count, over}` spreads them
+  evenly over `over` seconds. Compiled as `one_shot`, `amount = N`,
+  `explosiveness = 1 − over / lifetime.max`.
+- `rate: R` emits R particles per second from `start` for the layer's duration.
+  Compiled as `amount = ceil(R × lifetime.max)`.
+- `max_particles` caps the amount (a warning when the cap removes particles). The
+  runtime quality level further scales the live count through `amount_ratio`.
+- `shape`: `point` (default); `sphere` and `sphere_surface` (`radius`); `box`
+  (`size` = full extents); `ring` (`radius`, `inner_radius`, in the XZ plane);
+  `cone` (`angle` = half angle in degrees, `radius` of the base disc).
+- `direction` (default `[0, 1, 0]`) and `spread` (half angle in degrees, default
+  0) give the initial velocity direction. For `cone`, `angle` is the spread.
+- `space`: `local` (default) particles move with the effect; `world` particles stay
+  where they were born, which is what a trail behind a moving node needs.
+
+**Life and motion.**
+
+- `lifetime`: scalar, seconds.
+- `motion.speed`: initial speed along the emission direction. Default 0.
+- `motion.gravity`: constant acceleration, vec3, **default `[0, 0, 0]`**. Godot's
+  engine default of −9.8 is never applied implicitly.
+- `motion.drag`: linear damping in m/s² (speed decreases by `drag` per second
+  until it reaches zero), Godot's `damping`.
+- `motion.radial_speed`: speed away from the emitter origin.
+- `motion.spin`: angular velocity of the billboard, degrees per second.
+- `motion.inherit_velocity`: fraction of the emitter's velocity given to new
+  particles (only meaningful with `space: world`).
+- `motion.align: velocity` orients each particle along its velocity and stretches
+  it by `motion.stretch` (default 4) times its speed-dependent length; used for
+  sparks and streaks. Otherwise particles face the camera.
+- `rotation`: initial billboard rotation, scalar degrees (`{min: 0, max: 360}` for
+  random).
+
+**Appearance.**
+
+- `size.base`: scalar, particle size in meters. Default 0.1.
+- `size.over_life`: `[[age, multiplier], ...]`, multiplied with `base`.
+- `color.base`: color (or parameter) for every particle.
+- `color.over_life`: `[[age, color, alpha], ...]` gradient. Color stops may be
+  parameters. Multiplied with `base` when both are present.
+- `color.intensity`: HDR multiplier, number or parameter.
+- `material`: see §8. Default `{ "shader": "unlit_additive" }`.
+- `mesh`: draw mesh, default `lib:quad`. Quads are camera-facing.
+- `seed`: random seed. Default: a stable hash of `effect id / layer id`, so a
+  compile is deterministic and two layers never share a sequence.
+
+## 6. `mesh` and `light`
+
+**`mesh`** compiles to a pivot `Node3D` (carrying `transform`) with a
+`MeshInstance3D` child.
+
+- `mesh`: a reference, or a procedural mesh `{ "proc": "arc" | "ring" | "disc" |
+  "quad" | "cylinder" | "cone" | "hemisphere" | "torus", ... }`. Arcs lie in the
+  XZ plane, centred on −Z; their UV.x runs along the arc (0 at the tail, 1 at the
+  head) and UV.y across it.
+- `size`: number or vec3, scales the mesh.
+- `billboard`: `none` (default), `camera` (faces the camera; `animate.rotation`
+  rolls it around the view axis), `y_axis` (turns around Y to face the camera).
+- `animate`: tracks on the effect clock. `scale` (number or vec3), `alpha`
+  (0–1, multiplies the material alpha), `intensity` (multiplies the material
+  intensity), `color` (tints), `progress` (template input, e.g. `sweep` head
+  position or `dissolve` amount), `rotation` (degrees: roll for `camera`
+  billboards, rotation around local Y otherwise).
+
+**`light`** compiles to an `OmniLight3D`.
+
+- `color` (default white), `range` (meters, number or parameter, default 3),
+  `energy` (number, parameter, or a `keys` track), `shadows` (default false).
+
+## 7. Playback, finishing and stopping
+
+- `play()` restarts every layer from effect time 0.
+- A one-shot effect is **finished** at
+  `max(duration, max over particle layers of (last emission time + lifetime.max))`.
+  The runtime then returns it to the pool and emits `finished`.
+- A looping effect never finishes by itself. **Soft stop** stops all emission,
+  fades meshes and lights to zero over 0.15 s, lets living particles complete their
+  lives, then finishes. **Hard stop** hides everything and finishes immediately.
+- Lint warns when a particle lifetime extends past `duration` of a one-shot
+  effect, because `finished` then arrives later than `duration` suggests.
+
+## 8. Materials
+
+`material.shader` picks a template; every template draws unlit and is
+double-sided.
+
+| Template | Blend | Inputs |
+|---|---|---|
+| `unlit_additive` | add | `texture`, `color`, `intensity` |
+| `unlit_alpha` | alpha | `texture`, `color`, `intensity` |
+| `flipbook` | `blend` (default add) | `texture`, `flipbook {columns, rows, mode}` |
+| `dissolve` | alpha | `texture`, `noise`, `edge_color`, `edge_width`; `animate.progress` 0→1 dissolves |
+| `scroll_distort` | `blend` | `texture`, `noise`, `scroll [u, v]` (UV/s), `distortion` |
+| `fresnel` | add | `color`, `intensity`, `fresnel_power`; bright at grazing angles (shields, rims) |
+| `sweep` | add | `color`, `edge_color`, `tail`, `noise`; `animate.progress` moves the head along UV.x (slashes) |
+| `custom` | — | `path` to an existing `.gdshader` in the project. Lint warns; agents should not use it. |
+
+- `texture` defaults to `proc:white`; its alpha channel masks the shape.
+- `flipbook` metadata may come from the library manifest; `mode` is `random` (one
+  frame per particle), `over_life` (plays once over the particle's life) or `fixed`.
+- `soft: d` fades the material out within `d` meters of opaque geometry behind it.
+- Templates that do not use a field ignore it, and lint warns.
+
+## 9. Determinism
+
+A compile is a pure function of the file, the library version and the engine
+version. Generated shaders and resources are named by content hash. Particle
+randomness depends only on each layer's `seed`. The render service additionally
+fixes the frame rate and seeds so frames are bit-identical between runs on the same
+machine and renderer.
+
+## 10. Errors and extension
+
+- Unknown fields are errors everywhere except inside `ext` objects.
+- `ext.<vendor>` (at the effect or layer level) is opaque: every tool preserves it
+  verbatim and the core compiler ignores it.
+- A layer whose `type` is `vendor:name` is compiled by a builder registered for
+  that name (`SwRegistry.register_layer`); without one it is an error. Its fields
+  beyond the common layer fields are validated by the registering vendor.

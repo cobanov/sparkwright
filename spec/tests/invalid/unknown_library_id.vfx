@@ -1,0 +1,15 @@
+{
+  "format": 0,
+  "id": "case",
+  "duration": 1.0,
+  "layers": [
+    {
+      "id": "m",
+      "type": "mesh",
+      "mesh": "lib:does_not_exist",
+      "material": {
+        "shader": "unlit_additive"
+      }
+    }
+  ]
+}

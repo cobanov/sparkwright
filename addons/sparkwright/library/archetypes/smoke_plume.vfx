@@ -5,6 +5,7 @@
   "duration": 3.0,
   "loop": true,
   "bounds_radius": 4.0,
+  "importance": "ambient",
   "tags": [
     "smoke",
     "ambient",
@@ -21,6 +22,7 @@
     {
       "id": "smoke",
       "type": "particles",
+      "role": "primary",
       "space": "world",
       "emit": {
         "rate": 6,
@@ -104,6 +106,7 @@
     {
       "id": "wisps",
       "type": "particles",
+      "role": "secondary",
       "space": "world",
       "transform": {
         "position": [

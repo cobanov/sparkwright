@@ -3,7 +3,8 @@
   "id": "impact_spark",
   "description": "Hard-surface bullet or melee impact: star flash, a cone of stretched sparks, a puff of dust and a light pulse.",
   "duration": 0.7,
-  "bounds_radius": 2.8,
+  "bounds_radius": 1.5,
+  "importance": "basic",
   "tags": [
     "impact",
     "spark",
@@ -27,6 +28,7 @@
     {
       "id": "flash",
       "type": "mesh",
+      "role": "primary",
       "duration": 0.08,
       "mesh": "lib:quad",
       "billboard": "camera",
@@ -72,6 +74,7 @@
     {
       "id": "sparks",
       "type": "particles",
+      "role": "primary",
       "emit": {
         "burst": 24,
         "shape": {
@@ -86,13 +89,13 @@
         "spread": 40
       },
       "lifetime": {
-        "min": 0.25,
-        "max": 0.5
+        "min": 0.2,
+        "max": 0.4
       },
       "motion": {
         "speed": {
-          "min": 3,
-          "max": 6
+          "min": 2,
+          "max": 3.5
         },
         "gravity": [
           0,
@@ -148,6 +151,7 @@
     {
       "id": "dust",
       "type": "particles",
+      "role": "secondary",
       "emit": {
         "burst": 3,
         "shape": {

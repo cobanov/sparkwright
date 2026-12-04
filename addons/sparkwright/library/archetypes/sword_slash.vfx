@@ -4,6 +4,7 @@
   "description": "Weapon swing: a sweep arc revealed head-first, a softer lagging arc and a brief light.",
   "duration": 0.4,
   "bounds_radius": 1.5,
+  "importance": "basic",
   "tags": [
     "melee",
     "slash"
@@ -26,6 +27,7 @@
     {
       "id": "arc",
       "type": "mesh",
+      "role": "primary",
       "transform": {
         "position": [
           0,
@@ -82,6 +84,7 @@
     {
       "id": "arc_glow",
       "type": "mesh",
+      "role": "secondary",
       "transform": {
         "position": [
           0,

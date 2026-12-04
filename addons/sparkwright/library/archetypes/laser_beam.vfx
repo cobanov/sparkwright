@@ -4,6 +4,7 @@
   "description": "A laser shot: a hot beam that snaps on and thins out, a flickering glow sheath, sparks and a light where it hits.",
   "duration": 0.75,
   "bounds_radius": 2.6,
+  "importance": "damage",
   "tags": [
     "beam",
     "laser",
@@ -20,6 +21,7 @@
     {
       "id": "core",
       "type": "beam",
+      "role": "primary",
       "duration": 0.5,
       "from": [
         -2.0,
@@ -65,6 +67,7 @@
     {
       "id": "sheath",
       "type": "beam",
+      "role": "secondary",
       "duration": 0.45,
       "from": [
         -2.0,
@@ -109,6 +112,7 @@
     {
       "id": "hit_sparks",
       "type": "particles",
+      "role": "secondary",
       "transform": {
         "position": [
           1.6,
@@ -195,6 +199,7 @@
     {
       "id": "hit_glow",
       "type": "mesh",
+      "role": "secondary",
       "duration": 0.45,
       "transform": {
         "position": [
@@ -217,7 +222,7 @@
           "keys": [
             [
               0,
-              1
+              0.7
             ],
             [
               0.45,

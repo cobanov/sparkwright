@@ -5,6 +5,7 @@
   "duration": 1.5,
   "loop": true,
   "bounds_radius": 1.2,
+  "importance": "basic",
   "tags": [
     "pickup",
     "sparkle",
@@ -28,6 +29,7 @@
     {
       "id": "glow",
       "type": "mesh",
+      "role": "primary",
       "transform": {
         "position": [
           0,
@@ -67,6 +69,7 @@
     {
       "id": "glints",
       "type": "particles",
+      "role": "secondary",
       "transform": {
         "position": [
           0,
@@ -136,6 +139,7 @@
     {
       "id": "ring",
       "type": "mesh",
+      "role": "secondary",
       "transform": {
         "position": [
           0,
@@ -169,7 +173,7 @@
           "keys": [
             [
               0,
-              1
+              0.7
             ],
             [
               1.5,

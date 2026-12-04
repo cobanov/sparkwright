@@ -4,6 +4,7 @@
   "description": "Gun muzzle flash pointing along -Z: crossed petals, a core glow, quick sparks and a smoke wisp.",
   "duration": 0.5,
   "bounds_radius": 1.5,
+  "importance": "basic",
   "tags": [
     "weapon",
     "muzzle",
@@ -27,6 +28,7 @@
     {
       "id": "core",
       "type": "mesh",
+      "role": "primary",
       "duration": 0.06,
       "mesh": "lib:quad",
       "billboard": "camera",
@@ -52,7 +54,8 @@
               0.06,
               0.4
             ]
-          ]
+          ],
+          "ease": "out_quad"
         },
         "alpha": {
           "keys": [
@@ -71,6 +74,7 @@
     {
       "id": "petal_a",
       "type": "mesh",
+      "role": "primary",
       "duration": 0.06,
       "transform": {
         "position": [
@@ -107,7 +111,8 @@
               0.06,
               0.8
             ]
-          ]
+          ],
+          "ease": "out_quad"
         },
         "alpha": {
           "keys": [
@@ -126,6 +131,7 @@
     {
       "id": "petal_b",
       "type": "mesh",
+      "role": "primary",
       "duration": 0.06,
       "transform": {
         "position": [
@@ -162,7 +168,8 @@
               0.06,
               0.8
             ]
-          ]
+          ],
+          "ease": "out_quad"
         },
         "alpha": {
           "keys": [
@@ -181,6 +188,7 @@
     {
       "id": "sparks",
       "type": "particles",
+      "role": "secondary",
       "emit": {
         "burst": 8,
         "direction": [
@@ -231,6 +239,7 @@
     {
       "id": "smoke",
       "type": "particles",
+      "role": "secondary",
       "start": 0.03,
       "emit": {
         "burst": 4,

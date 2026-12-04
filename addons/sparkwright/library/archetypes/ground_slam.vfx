@@ -4,6 +4,10 @@
   "description": "A heavy ground slam: a cracked scorch decal that glows and fades, a dust ring, flying debris, a camera shake and an impact cue for sound.",
   "duration": 1.6,
   "bounds_radius": 3.2,
+  "importance": "major",
+  "area": {
+    "radius": 2.3
+  },
   "tags": [
     "impact",
     "ground",
@@ -21,11 +25,12 @@
     {
       "id": "cracks",
       "type": "decal",
+      "role": "primary",
       "texture": "lib:crack_radial",
       "size": [
-        2.6,
+        4.6,
         1.0,
-        2.6
+        4.6
       ],
       "color": "$tint",
       "emission": 3.0,
@@ -53,8 +58,8 @@
               1
             ],
             [
-              1.0,
-              1
+              0.3,
+              0.85
             ],
             [
               1.6,
@@ -67,6 +72,7 @@
     {
       "id": "dust_ring",
       "type": "particles",
+      "role": "primary",
       "emit": {
         "burst": 20,
         "shape": {
@@ -137,6 +143,7 @@
     {
       "id": "debris",
       "type": "particles",
+      "role": "secondary",
       "emit": {
         "burst": 14,
         "shape": {
@@ -173,7 +180,21 @@
         "base": {
           "min": 0.14,
           "max": 0.24
-        }
+        },
+        "over_life": [
+          [
+            0,
+            1
+          ],
+          [
+            0.8,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
       },
       "color": {
         "base": "#a08c78"
@@ -192,6 +213,7 @@
     {
       "id": "puffs",
       "type": "particles",
+      "role": "secondary",
       "space": "world",
       "emit": {
         "burst": 16

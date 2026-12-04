@@ -4,6 +4,10 @@
   "description": "Spell release: a sigil that spins open, a radial star burst of motes, a shockwave ring and a light.",
   "duration": 1.0,
   "bounds_radius": 3.0,
+  "importance": "damage",
+  "area": {
+    "radius": 1.5
+  },
   "tags": [
     "magic",
     "burst",
@@ -32,6 +36,7 @@
     {
       "id": "sigil",
       "type": "mesh",
+      "role": "primary",
       "duration": 0.7,
       "transform": {
         "position": [
@@ -41,7 +46,7 @@
         ]
       },
       "mesh": "lib:plane",
-      "size": 2.2,
+      "size": 3.0,
       "material": {
         "shader": "unlit_additive",
         "texture": "lib:sigil_ring",
@@ -100,6 +105,7 @@
     {
       "id": "core",
       "type": "mesh",
+      "role": "primary",
       "start": 0.15,
       "duration": 0.25,
       "transform": {
@@ -133,7 +139,8 @@
               0.25,
               0.5
             ]
-          ]
+          ],
+          "ease": "out_quad"
         },
         "alpha": {
           "keys": [
@@ -152,6 +159,7 @@
     {
       "id": "motes",
       "type": "particles",
+      "role": "secondary",
       "start": 0.15,
       "transform": {
         "position": [
@@ -223,6 +231,7 @@
     {
       "id": "wave",
       "type": "mesh",
+      "role": "primary",
       "start": 0.15,
       "duration": 0.4,
       "transform": {

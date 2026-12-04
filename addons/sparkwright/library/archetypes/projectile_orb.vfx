@@ -5,6 +5,7 @@
   "duration": 1.0,
   "loop": true,
   "bounds_radius": 1.5,
+  "importance": "damage",
   "tags": [
     "projectile",
     "magic",
@@ -28,6 +29,7 @@
     {
       "id": "core",
       "type": "mesh",
+      "role": "primary",
       "mesh": "lib:quad",
       "billboard": "camera",
       "size": 0.5,
@@ -72,6 +74,7 @@
     {
       "id": "shell",
       "type": "mesh",
+      "role": "secondary",
       "mesh": "lib:sphere",
       "size": 0.35,
       "material": {
@@ -79,11 +82,26 @@
         "color": "$tint",
         "intensity": 2.0,
         "fresnel_power": 3.0
+      },
+      "animate": {
+        "alpha": {
+          "keys": [
+            [
+              0,
+              0.6
+            ],
+            [
+              1.0,
+              0.6
+            ]
+          ]
+        }
       }
     },
     {
       "id": "trail",
       "type": "particles",
+      "role": "secondary",
       "space": "world",
       "emit": {
         "rate": 60,

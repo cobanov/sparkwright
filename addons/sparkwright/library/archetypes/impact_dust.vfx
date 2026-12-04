@@ -20,6 +20,7 @@
     {
       "id": "puff",
       "type": "particles",
+      "role": "primary",
       "transform": {
         "position": [
           0,
@@ -109,6 +110,7 @@
     {
       "id": "debris",
       "type": "particles",
+      "role": "secondary",
       "transform": {
         "position": [
           0,
@@ -192,6 +194,7 @@
     {
       "id": "ring",
       "type": "mesh",
+      "role": "primary",
       "duration": 0.6,
       "transform": {
         "position": [

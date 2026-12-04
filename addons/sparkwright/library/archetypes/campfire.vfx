@@ -28,6 +28,7 @@
     {
       "id": "flames",
       "type": "particles",
+      "role": "primary",
       "sort": 1,
       "emit": {
         "rate": 14,
@@ -115,6 +116,7 @@
     {
       "id": "embers",
       "type": "particles",
+      "role": "secondary",
       "space": "world",
       "transform": {
         "position": [
@@ -191,6 +193,7 @@
     {
       "id": "smoke",
       "type": "particles",
+      "role": "secondary",
       "space": "world",
       "transform": {
         "position": [

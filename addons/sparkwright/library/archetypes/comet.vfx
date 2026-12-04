@@ -5,6 +5,7 @@
   "duration": 2.0,
   "loop": true,
   "bounds_radius": 2.0,
+  "importance": "damage",
   "tags": [
     "projectile",
     "trail",
@@ -21,6 +22,7 @@
     {
       "id": "head",
       "type": "mesh",
+      "role": "primary",
       "mesh": "lib:quad",
       "billboard": "camera",
       "size": 0.5,
@@ -34,6 +36,7 @@
     {
       "id": "ribbon",
       "type": "trail",
+      "role": "secondary",
       "lifetime": 0.6,
       "width": 0.45,
       "material": {
@@ -41,11 +44,22 @@
         "texture": "lib:trail_soft",
         "color": "$tint",
         "intensity": 2.5
-      }
+      },
+      "alpha_over_length": [
+        [
+          0,
+          0.7
+        ],
+        [
+          1,
+          0
+        ]
+      ]
     },
     {
       "id": "shed",
       "type": "particles",
+      "role": "secondary",
       "space": "world",
       "emit": {
         "rate": 40,
@@ -114,6 +128,7 @@
     {
       "id": "embers",
       "type": "particles",
+      "role": "secondary",
       "space": "world",
       "emit": {
         "burst": 60

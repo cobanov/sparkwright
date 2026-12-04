@@ -5,6 +5,7 @@
   "duration": 2.0,
   "loop": true,
   "bounds_radius": 2.0,
+  "importance": "major",
   "tags": [
     "magic",
     "portal",
@@ -33,6 +34,7 @@
     {
       "id": "disc",
       "type": "mesh",
+      "role": "primary",
       "transform": {
         "position": [
           0,
@@ -77,6 +79,7 @@
     {
       "id": "rim",
       "type": "mesh",
+      "role": "primary",
       "transform": {
         "position": [
           0,
@@ -132,6 +135,7 @@
     {
       "id": "motes",
       "type": "particles",
+      "role": "secondary",
       "transform": {
         "position": [
           0,
@@ -206,6 +210,7 @@
     {
       "id": "ground",
       "type": "mesh",
+      "role": "secondary",
       "transform": {
         "position": [
           0,

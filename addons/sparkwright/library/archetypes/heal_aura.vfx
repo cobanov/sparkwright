@@ -5,6 +5,10 @@
   "duration": 2.0,
   "loop": true,
   "bounds_radius": 2.0,
+  "importance": "defensive",
+  "area": {
+    "radius": 0.8
+  },
   "tags": [
     "buff",
     "heal",
@@ -29,6 +33,7 @@
     {
       "id": "sigil",
       "type": "mesh",
+      "role": "primary",
       "transform": {
         "position": [
           0,
@@ -79,6 +84,7 @@
     {
       "id": "motes",
       "type": "particles",
+      "role": "secondary",
       "emit": {
         "rate": 24,
         "shape": {
@@ -152,6 +158,7 @@
     {
       "id": "glints",
       "type": "particles",
+      "role": "secondary",
       "emit": {
         "rate": 4,
         "shape": {

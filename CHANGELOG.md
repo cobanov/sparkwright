@@ -3,6 +3,25 @@
 Releases of the addon, CLI, MCP server and skill. The `.vfx` format has its own
 changelog in [spec/CHANGELOG.md](spec/CHANGELOG.md).
 
+## Unreleased
+
+- **Shading and motion (ADR 0019)**: material `erosion` (shapes burn away by
+  density instead of fading as a whole), `gradient_map` (color from a ramp indexed
+  by density, with `$param` stops), `distort` (one or two panning noise layers) on
+  every template; flipbooks crossfade between frames (`flipbook.blend`, default
+  on); `motion.turbulence` and `motion.orbit`; `animate.erosion` on meshes and
+  beams. All experimental in format 0, no migration.
+- Lint warns when a fire, smoke or magic layer fades out by alpha alone, and checks
+  the new fields.
+- `campfire` and `magic_burst` rewritten: irregular flare-ups, few big and many
+  small elements, anticipation and a lingering tail. Fire and smoke layers of
+  `explosion_small`, `ground_slam`, `impact_dust`, `impact_spark`, `muzzle_flash`,
+  `smoke_plume` and the examples erode.
+- Design guide and skill: erosion versus fade, gradient-map color design, flow,
+  turbulence and orbit; new recipes for campfire and spell release.
+- The compiler version is now 5 (flipbook sampling moved to the fragment shader);
+  imported effects reimport. Golden images regenerated.
+
 ## 0.2.0 — 2026-12-04
 
 - **Readability (ADR 0018)**: Riot's public League of Legends VFX guide is the

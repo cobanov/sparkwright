@@ -25,7 +25,7 @@ glow cards and extra particle layers, never on the layer that carries the read.
 |---|---|---|
 | `unlit_additive` | Glowing, adds light | glows, flares, sparks, rings |
 | `unlit_alpha` | Solid, covers what is behind | smoke, dust, debris, scorch, cracks |
-| `flipbook` | Animated sheet; `flipbook.mode` = `over_life`, `random`, `fixed` | smoke_billow_4x4, fire_4x4, wisp_2x2, debris_2x2 |
+| `flipbook` | Animated sheet; `flipbook.mode` = `over_life`, `random`, `fixed`; frames crossfade (`flipbook.blend`, default true) | smoke_billow_4x4, fire_4x4, wisp_2x2, debris_2x2 |
 | `dissolve` | Burns away by a noise threshold with a colored edge; animate `progress` 0→1 | noise_fbm, noise_cells |
 | `scroll_distort` | Scrolling, wobbling surface | noise_caustic, hex_grid, beam_noise |
 | `fresnel` | Bright rim, clear center; shields, orbs | (no texture needed) |
@@ -33,6 +33,89 @@ glow cards and extra particle layers, never on the layer that carries the read.
 
 Blend for `flipbook`, `dissolve`, `scroll_distort`, `fresnel` and `sweep` is set with
 `material.blend` (`add` by default).
+
+## Erosion, gradient maps and flow
+
+Three material options work on every template (experimental in format 0). They are
+what separates a game effect from a procedural one; fire, smoke and magic should
+use all three.
+
+**Erosion instead of fade.** A fade turns the whole element transparent at once,
+and the eye reads that as a computer graphic. Real fire and smoke thin out: the thin
+parts disappear first and the dense core lasts. `material.erosion` does that: the
+texture's density (luminance × alpha) is compared with a threshold that rises over
+the particle's life (`erosion.over_life`, 0 = whole, 1 = gone) or, on meshes and
+beams, with an `animate.erosion` track.
+
+- Keep `over_life` low for the first third to half of the life, then let it rise to
+  1: `[[0, 0], [0.4, 0.05], [0.75, 0.3], [1, 1]]`. The element holds its shape, then
+  burns away.
+- `softness` is the width of the burning edge: 0.1–0.2 for flames and magic (crisp,
+  bright edges), 0.25–0.35 for smoke (soft, melting).
+- `noise` (0–1) breaks the edge into wisps and holes using the distortion noise.
+  0.5–0.8 for fire and smoke. Without it, a smooth texture just shrinks.
+- Alpha still multiplies. Let erosion do most of the work and keep the alpha curve
+  for the fade-in and a gentle tail.
+- Erosion running backwards (`animate.erosion` from 1 to 0) draws an element in:
+  a sigil that writes itself before a spell.
+
+Lint warns when a large (≥ 0.3 m) fire, smoke or magic element that lasts longer
+than a flash fades out by alpha alone.
+
+**Gradient-map color design.** With `material.gradient_map` the color comes from a
+ramp indexed by the eroded density, not from tint × intensity. Dense, hot cores
+take the top of the ramp; thin edges take the bottom. This fixes the most common
+failure of additive effects: a saturated color pushed bright enough washes out to
+flat white, so every element becomes a white blob with a colored halo.
+
+- Design the ramp from dark to light: transparent black at 0, a dark saturated
+  shade (deep red, indigo) at 0.15–0.3, the body color (`$tint`) at 0.5–0.65, a
+  light warm or pale tint at 0.85–0.9, near-white only at the very top. The top
+  10 % is the white-hot core; keep it small.
+- Stops can be parameters (`"$tint"`, at most two different ones per ramp); spawns
+  with other values still share one material.
+- `heat_over_life` (particles) multiplies the index, so particles cool down the
+  ramp as they age: `[[0, 1.2], [0.3, 1.0], [1, 0.5]]` gives a white-hot birth and
+  dull red tips. Values above 1 push young particles toward white.
+- `noise` varies the index inside the shape, so the color flows instead of sitting
+  flat on a uniform texture.
+- With a ramp, material `color` and the colors of `color.base` and `color.over_life`
+  are ignored (lint warns); their alpha still applies. Keep `intensity` modest
+  (1.5–3) and let the ramp make the white.
+- Alpha-blended smoke takes a ramp too: dark at the thin edges, a lighter gray in
+  the dense middle, with alpha in the stops.
+
+**Flow (distortion).** `material.distort` holds one or two panning noise layers that
+move the texture lookup: `noise` (default `lib:noise_perlin`), `scale` (tiling,
+number or `[u, v]`), `scroll` (UV per second) and `strength` (UV offset, 0.02–0.1).
+Two layers at different scales and speeds read as internal motion rather than a
+sliding pattern. For flames stretch the noise vertically (`scale: [0.9, 0.45]`) and
+scroll it up (positive V); for magic use `noise_caustic` with a slow diagonal
+scroll; for smoke a slow `noise_fbm`. The same noise feeds `erosion.noise` and
+`gradient_map.noise`.
+
+## Motion: turbulence and orbit
+
+**Turbulence.** `motion.turbulence` steers each particle's velocity through a curl
+noise field, so particles meander instead of flying in straight lines; it keeps
+their speed and only turns them. `strength` (0–1, or `{min, max}` to vary it per
+particle) is how strongly they follow the field each frame: 0.03–0.08 for flames
+and smoke, 0.1–0.2 for embers and drifting motes. `scale` is the feature size in
+meters (at least 0.25): about the size of the element for a gentle sway, smaller
+for jitter. `speed` drifts the field (`[0, 0.8, 0]` for rising heat, a sideways
+component for wind); `over_life` multiplies the strength over life. Turbulence
+only turns particles that move; give them some speed or gravity. It is applied
+per frame and tuned at 60 fps.
+
+**Orbit.** `motion.orbit` turns particles around the layer's up axis in degrees per
+second, counter-clockwise seen from above (negative values turn clockwise). With a
+negative `radial_speed` it makes a spiral pull-in; with upward speed, a rising
+vortex.
+
+**Variety.** Uniform particles read as pellets. Vary sizes strongly within a layer
+(`{min, max}` a factor of 2–3 apart), and when an element needs a few large pieces
+and many small ones, use two layers rather than one wide range: a few big flames or
+wisps, many small licks or sparks.
 
 ## Recipes
 
@@ -44,12 +127,24 @@ Blend for `flipbook`, `dissolve`, `scroll_distort`, `fresnel` and `sweep` is set
 as streaks, gravity pulling down, drag 2–4 so they slow. Color white → tint → dark red
 over life with alpha fading at the end. Texture `spark_streak`.
 
-**Smoke.** `flipbook` or `unlit_alpha` with `smoke_billow_4x4` or `smoke_puff_2x2`,
-random rotation, size growing to 1.5–2.5×, alpha rising quickly and falling slowly,
-dark gray rather than black. A little upward gravity and high drag.
+**Smoke.** `flipbook` (`blend: "alpha"`, `mode: "over_life"`) with `smoke_billow_4x4`
+or `smoke_puff_2x2`, random rotation, size growing to 1.5–2.5×, alpha rising quickly,
+then `erosion` (softness 0.25–0.35, noise 0.5–0.65) eating it away. A dark-to-gray
+`gradient_map`, never black. A little upward gravity, high drag, light turbulence
+with a sideways drift for wind.
 
-**Fireball.** Additive `flipbook` with `smoke_billow_4x4` tinted hot: white → orange →
-deep red → transparent over life; large and short (0.4–0.8 s).
+**Fireball.** Additive `flipbook` with `smoke_billow_4x4`, a hot `gradient_map`
+(transparent black → deep red → `$tint` → pale yellow → white at the top),
+`heat_over_life` falling from about 1.2 to 0.5, and erosion with noise; large and
+short (0.4–0.8 s).
+
+**Campfire.** Two flame layers from `fire_4x4` (`over_life`): a few big flames
+(0.75–1.05 m) and many small licks from a ring around the logs, both with the hot
+ramp, erosion that waits until mid-life, vertically stretched flow noise and slight
+turbulence; a delayed burst of three larger flames for an irregular flare-up;
+velocity-stretched embers with turbulence and a rare burst of pops; eroding smoke
+drifting sideways; a flickering light with uneven key spacing. See
+`lib` archetype `campfire`.
 
 **Shockwave.** A flat `lib:plane` just above the ground with `shockwave` or
 `ring_soft`; scale from 0.4 to 4–5 with `out_cubic`, alpha to 0.
@@ -72,8 +167,16 @@ with alpha keys (1, 0.2, 1, 0.3, 0.9, 0) and a matching strobing light.
 **Gathering (charge-up, teleport-in).** Spawn on a sphere or ring shape and set
 `motion.radial_speed` negative (for example -2) with little or no launch speed, so
 particles pull toward the center; keep lifetime close to radius / speed so they
-arrive and vanish. There is no orbit or swirl motion yet: fake a swirl with a
-rotating `lib:plane` sigil or a spinning mesh layer.
+arrive and vanish. Add `motion.orbit` (150–250 degrees per second) to make the
+pull-in a spiral.
+
+**Spell release.** Anticipation, release, tail: a sigil drawn in by reverse erosion
+while motes spiral into a growing core; the core pulls in slightly just before the
+release (a squash of 20–30 %), then a short flash, a lopsided burst (emission
+`direction` tilted off vertical, `spread` under 90) of a few big eroding wisps and
+many small streaks, and a ground shockwave that erodes as it expands; dark
+alpha-blended smoke and slow motes linger while the sigil burns away. See
+archetype `magic_burst`.
 
 **Laser.** Two `beam` layers on the same axis: a narrow white-hot core
 (`beam_core`, width 0.06–0.1) and a wider tinted sheath (`scroll_distort` with

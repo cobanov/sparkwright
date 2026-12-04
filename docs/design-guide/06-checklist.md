@@ -20,6 +20,13 @@ Go through this on every render. Report the single worst failure first.
 **Shape and value**
 - [ ] Each layer has a distinct shape and job; no two layers merge into one blob.
 - [ ] The core is brighter than the edges; values fall off as it cools.
+- [ ] Hot cores come from a `gradient_map`, not from intensity: the body keeps its
+      hue, edges are saturated and darker, white is only the very core.
+- [ ] Fire, smoke and magic burn away (`erosion`) instead of turning transparent as
+      a whole; they have internal flow (`distort`).
+- [ ] No uniform pellets: sizes vary (a few big, many small), particles meander
+      (`turbulence`) unless they must fly straight, shapes are not radially
+      symmetric unless the gameplay shape is.
 - [ ] Directional elements point the right way (away from the surface, along the
       barrel, upward for heals).
 

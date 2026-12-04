@@ -23,5 +23,6 @@ edited to reverse it; a new ADR supersedes it and both link to each other.
 | [0016](0016-english-only.md) | All repository content in English | Accepted |
 | [0017](0017-name-check.md) | Name check; npm packages are sparkwright-godot and sparkwright-godot-mcp | Accepted |
 | [0018](0018-readability-reference.md) | Riot's VFX guide is the readability reference | Accepted |
+| [0019](0019-erosion-gradient-maps-turbulence.md) | Erosion, gradient maps, distortion and turbulence stay in format 0 | Accepted |
 
 Template for new ADRs: copy the structure of any file here; number sequentially.

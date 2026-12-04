@@ -19,7 +19,11 @@ First public release. Godot 4.7, Forward+ and Mobile.
 - **CLI** (`sparkwright`): validate, lint, stats, render, patch, get, migrate,
   catalog, new, export, schema, daemon.
 - **MCP server** (`sparkwright-mcp`): eight `vfx_*` tools.
-- **Library**: 55 textures, 12 meshes, 7 shader templates, 15 archetypes, all CC0
+- **Experimental (M7)**: `beam`, `trail`, `decal`, `shake` and `cue` layers,
+  `SwCameraShake`, `effect_cue` signal, per-layer `min_quality`, particle
+  sub-emitters, and shared instancing for effects spawned hundreds of times per
+  second.
+- **Library**: 55 textures, 12 meshes, 7 shader templates, 18 archetypes, all CC0
   with provenance.
 - **Agent skill** and design guide; **eval suite** of 20 briefs with a recorded
   baseline (13/20 passed).

@@ -9,6 +9,15 @@ Sparkwright effects are a list of layers. Each layer is one element with one job
 | `particles` | Sparks, embers, smoke, debris, motes, flames | Burst (`emit.burst`) for one-shots, `emit.rate` for loops |
 | `mesh` | Flashes, rings, shockwaves, slashes, shells, sigils, beams | Animate `scale`, `alpha`, `rotation`, `progress`, `color` |
 | `light` | The light pulse of an impact, the glow of a fire | Short; `energy` as a track |
+| `beam` | Lasers, rays, tethers between two points | `from`/`to` in meters; faces the camera around its axis; animate `width`, `alpha` |
+| `trail` | Ribbons behind a moving projectile or weapon | Draws only while the effect moves; `lifetime` is its length in seconds |
+| `decal` | Scorch marks, cracks, glowing runes on the ground | Projects down −Y; animate `alpha` to fade; Forward+ and Mobile only |
+| `shake` | Camera shake on heavy impacts | Cameras need an `SwCameraShake` child; `strength` 0.2–0.4 for hits, 0.6+ for slams |
+| `cue` | Telling the game "the hit lands now" (sound, rumble) | `name` and `data` go to `effect_cue`; optional `sound` |
+
+The last five are experimental in format 0. Any layer can carry `min_quality`
+(`medium` or `high`) to be dropped on low-end settings: use it on secondary lights,
+glow cards and extra particle layers, never on the layer that carries the read.
 
 ## Shader templates
 
@@ -65,6 +74,24 @@ with alpha keys (1, 0.2, 1, 0.3, 0.9, 0) and a matching strobing light.
 particles pull toward the center; keep lifetime close to radius / speed so they
 arrive and vanish. There is no orbit or swirl motion yet: fake a swirl with a
 rotating `lib:plane` sigil or a spinning mesh layer.
+
+**Laser.** Two `beam` layers on the same axis: a narrow white-hot core
+(`beam_core`, width 0.06–0.1) and a wider tinted sheath (`scroll_distort` with
+`beam_noise`, scroll in V). Snap `width` on in 20 ms, then thin it to 0.2× while
+`alpha` fades; sparks at `to` sell the hit.
+
+**Ground slam.** A `decal` with `crack_radial` (emission 2–3 that fades to 0), a
+dust ring from a `ring` shape with low `radial_speed`, debris with a
+`sub_emitter` (`on: "end"`) that puffs where each chunk lands, a `shake` of
+0.6–0.8 and a `cue` named `impact` at the moment of contact.
+
+**Comet or missile.** A looping effect spawned with `spawn_attached` on the moving
+node: a hot head (glow card plus a short-lived ember burst), a `trail` of 0.4–0.8 s
+tapering to 0, and `space: "world"` sparks so they stay behind.
+
+**Bullet-impact spam.** One particles layer with a burst and
+`"instancing": "shared"`: hundreds of spawns draw as one emitter. No meshes,
+lights or per-spawn parameters.
 
 **Ground decals.** `lib:plane` lies flat on the ground. Do not give it a `billboard`
 (that turns it edge-on to the camera); use `lib:quad` for camera-facing cards.

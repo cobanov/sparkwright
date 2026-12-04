@@ -4,7 +4,7 @@ An agent-native VFX toolkit for Godot 4.
 
 A Sparkwright effect is a small, strictly validated JSON file (`.vfx`) that a person
 and an agent can both edit. It compiles to plain Godot nodes (`GPUParticles3D`,
-`MeshInstance3D`, `OmniLight3D`, `AnimationPlayer`), and a render service turns it into
+`MeshInstance3D`, `OmniLight3D`, `Decal`, `AnimationPlayer`), and a render service turns it into
 images and numbers so an agent can see and measure what it made.
 
 > **Status:** 0.1, the first public release. The format is version 0 and may change,
@@ -40,10 +40,12 @@ images and numbers so an agent can see and measure what it made.
 
    Effects are found by file name: `res://**/impact_spark.vfx` has id `impact_spark`.
 
-Fifteen archetypes ship in the library: campfire, dissolve_out, explosion_small,
-heal_aura, impact_dust, impact_spark, lightning_strike, magic_burst, muzzle_flash,
-pickup_sparkle, portal_swirl, projectile_orb, shield_bubble, smoke_plume and
-sword_slash. The [demo project](examples/) (`sparkwright-examples-0.1.0.zip`) is a
+Eighteen archetypes ship in the library: campfire, comet, dissolve_out,
+explosion_small, ground_slam, heal_aura, impact_dust, impact_spark, laser_beam,
+lightning_strike, magic_burst, muzzle_flash, pickup_sparkle, portal_swirl,
+projectile_orb, shield_bubble, smoke_plume and sword_slash. Besides particles, meshes
+and lights, effects can use beams, trails, decals, camera shake and gameplay cues
+(experimental). The [demo project](examples/) (`sparkwright-examples-0.1.0.zip`) is a
 small shooting gallery built only on the public API.
 
 ## With an agent

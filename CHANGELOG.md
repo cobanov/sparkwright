@@ -3,6 +3,17 @@
 Releases of the addon, CLI, MCP server and skill. The `.vfx` format has its own
 changelog in [spec/CHANGELOG.md](spec/CHANGELOG.md).
 
+## Unreleased
+
+- **Readability (ADR 0018)**: Riot's public League of Legends VFX guide is the
+  design reference. New experimental hints `importance`, `area` and layer `role`;
+  lint checks for primary versus secondary, complementary hues, extremes, popping,
+  lingering, linear bursts, loudness per importance and honest areas; `render`
+  reports `attack_s`, `half_life_s`, `linger_s` and `area_fill`. Every archetype
+  carries the hints and passes the checks. Design guide, checklist, skill and eval
+  rubric rewritten around the rules.
+- CLI and archetype renders no longer wait forever when Godot hangs on exit.
+
 ## 0.1.0 — 2026-12-04
 
 First public release. Godot 4.7, Forward+ and Mobile.

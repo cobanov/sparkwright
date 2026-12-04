@@ -1,0 +1,16 @@
+{
+  "format": 0,
+  "id": "readability_hints",
+  "duration": 0.8,
+  "bounds_radius": 2.5,
+  "importance": "damage",
+  "area": {"radius": 2.0},
+  "layers": [
+    {"id": "ring", "type": "mesh", "role": "primary", "mesh": "lib:plane", "size": 4.0,
+     "material": {"shader": "unlit_additive", "texture": "lib:ring_soft", "color": "#ff9a30", "intensity": 2.0},
+     "animate": {"alpha": {"keys": [[0, 1], [0.6, 0]]}}},
+    {"id": "flecks", "type": "particles", "role": "secondary", "emit": {"burst": 12}, "lifetime": 0.4,
+     "motion": {"speed": 2.0}, "size": {"base": 0.05, "over_life": [[0, 1], [1, 0]]},
+     "color": {"over_life": [[0, "#ffe0a0", 0.8], [1, "#ff6020", 0]]}, "material": {"shader": "unlit_additive"}}
+  ]
+}

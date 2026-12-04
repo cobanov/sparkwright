@@ -27,4 +27,7 @@ note. At 1.0 the format becomes version 1 and the forever-readable promise start
   `trail`, `decal`, `shake`, `cue`; common layer field `min_quality`; particle
   `sub_emitter`; top-level `instancing` (`pooled` | `shared`). All are optional,
   so no migration is needed. Marked `"x-stability": "experimental"` in the schema.
+- Experimental readability hints (ADR 0018): effect `importance` and `area`, layer
+  `role`. They do not change compiled output; lint and render check them. Optional,
+  no migration.
 - Gravity defaults to zero (no implicit engine gravity).

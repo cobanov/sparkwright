@@ -61,6 +61,8 @@ The two names never mix, so an agent cannot confuse seconds with fractions.
 | `loop` | If true the timeline repeats every `duration` seconds until stopped. |
 | `bounds_radius` | Radius in meters of a sphere around the origin that contains everything the effect draws. Used for culling; too small makes particles disappear while visible (lint warning with the estimated travel). Default 1.5. |
 | `instancing` | *Experimental.* `pooled` (default): every spawn gets its own node tree, recycled through a pool. `shared`: every spawn of the effect feeds one set of world-space emitters through `emit_particle()`; spawns return no node and cannot be stopped or parameterized one by one. For effects spawned hundreds of times per second. Particles layers with a burst only, no sub-emitters (lint errors). |
+| `importance` | *Experimental.* How much the effect matters to gameplay: `ambient`, `basic`, `defensive`, `damage`, `major`, `ultimate`. No effect on compiling; lint checks size, opacity and saturation against it (§11). |
+| `area` | *Experimental.* The gameplay area the effect stands for, on the ground plane around the origin: `{shape: "circle", radius}` (default shape) or `{shape: "rect", size: [width along X, length along −Z]}`, meters. No effect on compiling; lint and render check that it is shown honestly (§11). |
 | `priority` | 0–100, default 50. When the runtime budget is full, a new effect evicts the oldest live effect of lower or equal priority, or is refused. |
 | `tags` | Free-form strings for catalogs and search. |
 | `params` | Declared parameters (`color` or `float`) with `default` and, for floats, optional `min`/`max`. |
@@ -78,6 +80,7 @@ The two names never mix, so an agent cannot confuse seconds with fractions.
 | `transform` | `position` (vec3), `rotation` (vec3, Euler degrees applied in Y, X, Z order as Godot does), `scale` (number or vec3), relative to the effect origin. |
 | `sort` | Draw-order bias among transparent layers (Godot `sorting_offset`): higher draws later (on top). Default 0. |
 | `enabled` | `false` skips the layer at compile time. Default true. |
+| `role` | *Experimental.* `primary` (the element that carries the gameplay message) or `secondary` (theme and richness). No effect on compiling; lint compares them (§11). |
 | `min_quality` | *Experimental.* `low` (default), `medium` or `high`: the lowest runtime quality level (`Sparkwright.set_budget`) that shows the layer. Below it the layer stays compiled but draws nothing (render layers and light cull mask 0) and its events do not fire. |
 
 ## 5. `particles`
@@ -262,3 +265,27 @@ machine and renderer.
 - A layer whose `type` is `vendor:name` is compiled by a builder registered for
   that name (`SwRegistry.register_layer`); without one it is an error. Its fields
   beyond the common layer fields are validated by the registering vendor.
+
+## 11. Readability checks
+
+Lint runs these checks in addition to the semantic ones; all are warnings or
+infos except a malformed `area`. They follow the readability rules in
+`docs/design-guide/01-principles.md` (ADR 0018). Loudness of a drawn layer is
+estimated from the file: the brightest color it reaches (max channel times
+intensity) times its peak opacity; its size is the size of one element (a particle,
+the mesh times its peak scale, a beam or trail width, the decal footprint).
+
+| Check | Fires when |
+|---|---|
+| Roles | layers are `secondary` but none is `primary`; a secondary at least half the primary's size is louder than the loudest primary; such a secondary reaches full opacity (info) |
+| Complements | two layers with saturation ≥ 0.45, value ≥ 0.3 and opacity > 0.2 have hues 120° or more apart, unless one is a secondary with saturation < 0.6 or opacity < 0.6 |
+| Extremes (info) | a layer peaks at a fully saturated color; an alpha-blended layer is pure black |
+| Dissipation (one-shot effects) | particles end their life with alpha > 0.1 and size > 0.2; a mesh, beam or decal ends with alpha > 0.1 and scale > 0.2 (a `dissolve` that completes counts as faded) |
+| Linger (info) | a mesh, beam or decal holds alpha ≥ 0.9 for more than 0.5 s and 40 % of its track |
+| Dynamic timing (info) | a mesh or beam `scale`/`width` track grows by more than 1.5× between its first keys with linear ease |
+| Importance | `ambient`: primary peak alpha > 0.75; `basic`: `bounds_radius` > 1.5; `defensive`: primary saturation > 0.75 and alpha > 0.8; `damage`, `major`, `ultimate`: primary alpha < 0.6 (and saturation < 0.3, info); `ultimate`: `bounds_radius` < 2 (info). Without roles every drawn layer counts as primary. |
+| Area | a circle without `radius` or a rect without `size` (error); the area reaches beyond `bounds_radius`; no ground-level layer (a decal, a flat trail, or a mesh without billboard using `lib:plane` or a `plane`, `ring` or `disc` proc mesh) |
+
+`render` adds measured checks: `area_fill` (drawn width over area width; warns below
+0.8 and above 1.35), and the timing shape `attack_s`, `half_life_s` and `linger_s`
+from the energy curve (mean luminance change against the empty stage).

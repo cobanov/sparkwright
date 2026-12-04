@@ -144,6 +144,7 @@ static func run(data: Dictionary, source_path: String = "") -> Array[Dictionary]
 	for pname in params:
 		if not used_params.has(pname):
 			out.append(_m("info", "", "/params/%s" % pname, "parameter '%s' is declared but not used" % pname, "bind it with \"$%s\" or remove it" % pname))
+	SwReadability.run(data, out)
 	return out
 
 

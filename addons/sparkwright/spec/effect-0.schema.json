@@ -40,6 +40,50 @@
       "minimum": 0,
       "maximum": 100
     },
+    "importance": {
+      "enum": [
+        "ambient",
+        "basic",
+        "defensive",
+        "damage",
+        "major",
+        "ultimate"
+      ],
+      "description": "How much the effect matters to gameplay, quietest to loudest: ambient (idle motes), basic (basic attacks, bullet hits), defensive (shields, buffs, heals), damage (damage spells), major (game changers: big crowd control, zone control), ultimate. Lint checks the effect's size, opacity and saturation against it.",
+      "x-stability": "experimental"
+    },
+    "area": {
+      "type": "object",
+      "description": "The true gameplay area the effect stands for, in meters on the ground plane (XZ) around the origin. Lint and render check that the effect shows it honestly.",
+      "properties": {
+        "shape": {
+          "enum": [
+            "circle",
+            "rect"
+          ],
+          "description": "circle (default) or rect."
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 200,
+          "description": "Circle radius in meters."
+        },
+        "size": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 400
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Rect [width along X, length along -Z] in meters."
+        }
+      },
+      "additionalProperties": false,
+      "x-stability": "experimental"
+    },
     "instancing": {
       "enum": [
         "pooled",
@@ -728,6 +772,14 @@
           ],
           "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
         },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
+          "x-stability": "experimental"
+        },
         "sub_emitter": {
           "type": "object",
           "description": "Spawn particles of another particles layer from each particle of this one (Godot sub-emitters). The target layer emits nothing on its own.",
@@ -938,6 +990,14 @@
             "high"
           ],
           "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
+          "x-stability": "experimental"
         }
       },
       "required": [
@@ -1022,6 +1082,14 @@
             "high"
           ],
           "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
+          "x-stability": "experimental"
         }
       },
       "required": [
@@ -1073,6 +1141,14 @@
             "high"
           ],
           "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
+          "x-stability": "experimental"
         },
         "from": {
           "$ref": "#/$defs/vec3",
@@ -1166,6 +1242,14 @@
           ],
           "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
         },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
+          "x-stability": "experimental"
+        },
         "lifetime": {
           "type": "number",
           "exclusiveMinimum": 0,
@@ -1254,6 +1338,14 @@
             "high"
           ],
           "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
+          "x-stability": "experimental"
         },
         "texture": {
           "$ref": "#/$defs/ref",
@@ -1347,6 +1439,14 @@
           ],
           "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
         },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
+          "x-stability": "experimental"
+        },
         "strength": {
           "type": "number",
           "exclusiveMinimum": 0,
@@ -1416,6 +1516,14 @@
             "high"
           ],
           "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
+          "x-stability": "experimental"
         },
         "name": {
           "type": "string",

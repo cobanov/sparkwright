@@ -1,0 +1,28 @@
+{
+  "id": "barrel_explosion_big",
+  "brief": "A fuel barrel exploding: bigger and longer than a grenade, a tall orange fireball and a thick black smoke column.",
+  "target": {
+    "class": "explosion",
+    "looping": false,
+    "extent_m": [
+      3,
+      14
+    ],
+    "budget": "large",
+    "max_draw_calls": 12,
+    "max_peak_particles": 650,
+    "max_emitters": 6,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0,
+      0.25
+    ],
+    "end_time": [
+      1.5,
+      4.0
+    ]
+  }
+}

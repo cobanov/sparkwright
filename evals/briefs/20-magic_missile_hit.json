@@ -1,0 +1,28 @@
+{
+  "id": "magic_missile_hit",
+  "brief": "A small arcane missile hitting a target: a pink-magenta burst of motes and a small ring.",
+  "target": {
+    "class": "hit",
+    "looping": false,
+    "extent_m": [
+      0.4,
+      3
+    ],
+    "budget": "small",
+    "max_draw_calls": 4,
+    "max_peak_particles": 60,
+    "max_emitters": 2,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0,
+      0.1
+    ],
+    "end_time": [
+      0.3,
+      1.0
+    ]
+  }
+}

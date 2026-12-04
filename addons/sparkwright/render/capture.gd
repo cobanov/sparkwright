@@ -189,6 +189,7 @@ static func _metrics(img: Image, base: Image, meters_per_px: float) -> Dictionar
 	var lum_sum := 0.0
 	var peak := 0.0
 	var covered := 0
+	var clipped := 0
 	var min_x := w
 	var min_y := h
 	var max_x := -1
@@ -201,6 +202,8 @@ static func _metrics(img: Image, base: Image, meters_per_px: float) -> Dictionar
 			lum_sum += l
 			if l > peak:
 				peak = l
+			if l >= 0.98 and lb < 0.98:
+				clipped += 1
 			if absf(l - lb) > COVERAGE_THRESHOLD:
 				covered += 1
 				min_x = mini(min_x, x)
@@ -216,6 +219,8 @@ static func _metrics(img: Image, base: Image, meters_per_px: float) -> Dictionar
 		"mean_luminance": snappedf(lum_sum / n, 0.0001),
 		"peak_luminance": snappedf(peak, 0.0001),
 		"coverage": snappedf(covered / n, 0.0001),
+		# Share of the frame the effect pushed to white (it was not white before).
+		"clipped": snappedf(clipped / n, 0.0001),
 		"extent_m": ext,
 	}
 

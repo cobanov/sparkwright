@@ -1,0 +1,28 @@
+{
+  "id": "coin_pickup",
+  "brief": "Collecting a coin: a quick golden sparkle and a small star burst, cheerful and short.",
+  "target": {
+    "class": "pickup",
+    "looping": false,
+    "extent_m": [
+      0.3,
+      2.5
+    ],
+    "budget": "small",
+    "max_draw_calls": 4,
+    "max_peak_particles": 60,
+    "max_emitters": 2,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0,
+      0.15
+    ],
+    "end_time": [
+      0.3,
+      0.9
+    ]
+  }
+}

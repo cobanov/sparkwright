@@ -1,0 +1,28 @@
+{
+  "id": "level_up",
+  "brief": "A level-up celebration around the player: a bright golden pillar of light, sparkles spiraling up, a ring burst on the ground.",
+  "target": {
+    "class": "spell",
+    "looping": false,
+    "extent_m": [
+      1,
+      6
+    ],
+    "budget": "medium",
+    "max_draw_calls": 8,
+    "max_peak_particles": 220,
+    "max_emitters": 4,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0.1,
+      0.7
+    ],
+    "end_time": [
+      1.0,
+      2.5
+    ]
+  }
+}

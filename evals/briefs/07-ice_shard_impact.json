@@ -1,0 +1,28 @@
+{
+  "id": "ice_shard_impact",
+  "brief": "An ice spell hitting an enemy: a burst of pale cyan shards and frost mist, with a short cold flash.",
+  "target": {
+    "class": "hit",
+    "looping": false,
+    "extent_m": [
+      0.5,
+      4
+    ],
+    "budget": "medium",
+    "max_draw_calls": 8,
+    "max_peak_particles": 220,
+    "max_emitters": 4,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0,
+      0.1
+    ],
+    "end_time": [
+      0.4,
+      1.2
+    ]
+  }
+}

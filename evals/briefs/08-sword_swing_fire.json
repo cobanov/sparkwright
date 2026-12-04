@@ -1,0 +1,28 @@
+{
+  "id": "sword_swing_fire",
+  "brief": "A flaming sword swing: an arc that is drawn quickly, with an orange-red trailing glow.",
+  "target": {
+    "class": "slash",
+    "looping": false,
+    "extent_m": [
+      0.6,
+      3
+    ],
+    "budget": "small",
+    "max_draw_calls": 4,
+    "max_peak_particles": 60,
+    "max_emitters": 2,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0.03,
+      0.2
+    ],
+    "end_time": [
+      0.25,
+      0.6
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "torch_flame",
+  "brief": "A wall torch flame: small, steady, warm, looping, with occasional embers.",
+  "target": {
+    "class": "loop",
+    "looping": true,
+    "extent_m": [
+      0.2,
+      2
+    ],
+    "budget": "small",
+    "max_draw_calls": 4,
+    "max_peak_particles": 60,
+    "max_emitters": 2,
+    "visible_on": [
+      "dark",
+      "bright"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "grenade_explosion",
+  "brief": "A frag grenade exploding on the ground: bright flash, orange fireball, dark smoke rising, flying sparks and a ground shockwave. Rare and important.",
+  "target": {
+    "class": "explosion",
+    "looping": false,
+    "extent_m": [
+      2,
+      10
+    ],
+    "budget": "large",
+    "max_draw_calls": 12,
+    "max_peak_particles": 650,
+    "max_emitters": 6,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0,
+      0.15
+    ],
+    "end_time": [
+      1.0,
+      2.6
+    ]
+  }
+}

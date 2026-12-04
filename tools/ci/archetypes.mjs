@@ -3,7 +3,7 @@
 // Godot process and checks that each render is clean:
 //   - the job produced no warnings or errors,
 //   - the effect is visible (coverage above a floor at its peak),
-//   - it is not blown out (mean luminance at its peak stays below a ceiling),
+//   - it is not blown out (the share of the frame it pushes to white stays small),
 //   - it stays in frame (the extent of changed pixels stays inside the framing).
 // With --previews the three_quarter/dark frame at peak brightness is written to
 // addons/sparkwright/library/archetypes/previews/<id>.png.
@@ -29,7 +29,9 @@ const out = resolve(o.out);
 mkdirSync(out, { recursive: true });
 const CAMERAS = ["three_quarter", "top_down", "side", "gameplay_far"];
 const BACKGROUNDS = ["dark", "mid", "bright", "checker_ground"];
-const LIMITS = { min_coverage: 0.002, max_mean_luminance: 0.75 };
+// Metrics are measured on a 128 px wide copy of each frame: 0.0005 coverage is about
+// 8 changed pixels, the least that still reads as "something is there".
+const LIMITS = { min_coverage: 0.0005, max_clipped: 0.04 };
 
 let ids = readdirSync(archDir).filter((f) => f.endsWith(".vfx")).map((f) => f.slice(0, -4)).sort();
 if (o.only) ids = ids.filter((id) => o.only.split(",").includes(id));
@@ -82,9 +84,10 @@ for (const job of jobs) {
   const problems = [];
   if ((res.warnings ?? []).length) problems.push(`warnings: ${res.warnings.map((w) => w.message ?? w).join("; ")}`);
   if (coverage < LIMITS.min_coverage) problems.push(`not visible (peak coverage ${coverage})`);
-  if (peak && peak.mean_luminance > LIMITS.max_mean_luminance) problems.push(`blown out (mean luminance ${peak.mean_luminance} at ${peak.t}s)`);
+  const clipped = Math.max(0, ...m.map((x) => x.clipped ?? 0));
+  if (clipped > LIMITS.max_clipped) problems.push(`blown out (${(clipped * 100).toFixed(1)}% of the frame pushed to white)`);
   if (extent > frame) problems.push(`out of frame (extent ${extent} m > ${frame.toFixed(2)} m)`);
-  rows.push({ id: job._id, camera: job.camera, background: job.background, coverage, peak_mean_luminance: peak?.mean_luminance, extent, ok: problems.length === 0 });
+  rows.push({ id: job._id, camera: job.camera, background: job.background, coverage, clipped, peak_mean_luminance: peak?.mean_luminance, extent, ok: problems.length === 0 });
   for (const p of problems) failures.push(`${tag}: ${p}`);
   if (job.frames && res.frames?.length) {
     // Peak-coverage frame: the moment the effect fills the most screen.

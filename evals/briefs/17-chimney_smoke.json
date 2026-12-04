@@ -1,0 +1,19 @@
+{
+  "id": "chimney_smoke",
+  "brief": "Gray smoke slowly rising from a chimney and drifting sideways. Loops forever, cheap.",
+  "target": {
+    "class": "loop",
+    "looping": true,
+    "extent_m": [
+      1,
+      8
+    ],
+    "budget": "small",
+    "max_draw_calls": 4,
+    "max_peak_particles": 60,
+    "max_emitters": 2,
+    "visible_on": [
+      "mid"
+    ]
+  }
+}

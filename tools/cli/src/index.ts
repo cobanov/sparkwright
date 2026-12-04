@@ -182,6 +182,7 @@ export function summarize(r: any): any {
     peak_brightness_time: Number(peak.t.toFixed(3)),
     peak_mean_luminance: peak.mean_luminance,
     peak_coverage: Math.max(...m.map((x) => x.coverage)),
+    peak_clipped: Math.max(0, ...m.map((x) => x.clipped ?? 0)),
     last_visible_time: Number(last.toFixed(3)),
     max_extent_m: maxExtent,
     frames: m.length,

@@ -1,0 +1,28 @@
+{
+  "id": "enemy_death_dissolve",
+  "brief": "An enemy dissolving on death: its body burns away with a glowing orange edge and ash drifting up.",
+  "target": {
+    "class": "dissolve",
+    "looping": false,
+    "extent_m": [
+      0.5,
+      4
+    ],
+    "budget": "medium",
+    "max_draw_calls": 8,
+    "max_peak_particles": 220,
+    "max_emitters": 4,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0.05,
+      1.0
+    ],
+    "end_time": [
+      0.8,
+      2.5
+    ]
+  }
+}

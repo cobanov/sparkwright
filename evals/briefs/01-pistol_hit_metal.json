@@ -1,0 +1,28 @@
+{
+  "id": "pistol_hit_metal",
+  "brief": "A pistol bullet hitting a steel wall: tiny, fast, bright orange sparks bouncing off, a quick flash. It plays dozens of times per second in firefights, so keep it cheap.",
+  "target": {
+    "class": "hit",
+    "looping": false,
+    "extent_m": [
+      0.3,
+      2.5
+    ],
+    "budget": "small",
+    "max_draw_calls": 4,
+    "max_peak_particles": 60,
+    "max_emitters": 2,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0,
+      0.05
+    ],
+    "end_time": [
+      0.2,
+      0.7
+    ]
+  }
+}

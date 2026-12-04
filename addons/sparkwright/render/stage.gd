@@ -78,8 +78,11 @@ static func build(camera: String, background: String, radius: float, aspect: flo
 	grid.mesh = plane
 	var mat := ShaderMaterial.new()
 	var sh := Shader.new()
-	sh.code = _GRID_SHADER
+	# The checker ground is opaque: drawn in the transparent pass (because the shader
+	# writes ALPHA) it was depth-sorted against the effect and covered it.
+	sh.code = _GRID_SHADER.replace("\tALPHA = max(a, line * line_color.a);\n", "") if background == "checker_ground" else _GRID_SHADER
 	mat.shader = sh
+	mat.render_priority = -100  # the line grid draws before any effect layer
 	mat.set_shader_parameter("checker", background == "checker_ground")
 	var line := Color(1, 1, 1, 0.14) if background != "bright" else Color(0, 0, 0, 0.18)
 	mat.set_shader_parameter("line_color", line)

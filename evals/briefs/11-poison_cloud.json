@@ -1,0 +1,20 @@
+{
+  "id": "poison_cloud",
+  "brief": "A lingering poison cloud area on the ground: sickly green, slow, low to the ground, translucent. Loops.",
+  "target": {
+    "class": "loop",
+    "looping": true,
+    "extent_m": [
+      1,
+      6
+    ],
+    "budget": "medium",
+    "max_draw_calls": 8,
+    "max_peak_particles": 220,
+    "max_emitters": 4,
+    "visible_on": [
+      "dark",
+      "bright"
+    ]
+  }
+}

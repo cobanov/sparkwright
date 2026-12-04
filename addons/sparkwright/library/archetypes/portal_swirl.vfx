@@ -1,7 +1,7 @@
 {
   "format": 0,
   "id": "portal_swirl",
-  "description": "Looping portal: a distorted swirling disc, a bright rim, inward-drifting motes and a light.",
+  "description": "Looping portal: a distorted swirling disc, a bright rim, inward-drifting motes, a glow on the ground and a light.",
   "duration": 2.0,
   "loop": true,
   "bounds_radius": 2.0,
@@ -201,6 +201,25 @@
       "material": {
         "shader": "unlit_additive",
         "texture": "lib:glow_tight"
+      }
+    },
+    {
+      "id": "ground",
+      "type": "mesh",
+      "transform": {
+        "position": [
+          0,
+          0.03,
+          0
+        ]
+      },
+      "mesh": "lib:plane",
+      "size": 2.0,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_ring_core",
+        "color": "$tint",
+        "intensity": 1.5
       }
     },
     {

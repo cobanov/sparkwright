@@ -1,0 +1,28 @@
+{
+  "id": "teleport_out",
+  "brief": "A character teleporting away: a violet flash, particles pulled inward, then a pop.",
+  "target": {
+    "class": "spell",
+    "looping": false,
+    "extent_m": [
+      0.5,
+      4
+    ],
+    "budget": "medium",
+    "max_draw_calls": 8,
+    "max_peak_particles": 220,
+    "max_emitters": 4,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0.1,
+      0.6
+    ],
+    "end_time": [
+      0.5,
+      1.5
+    ]
+  }
+}

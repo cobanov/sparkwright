@@ -1,0 +1,28 @@
+{
+  "id": "lightning_bolt",
+  "brief": "A lightning bolt striking the ground from the sky: a white-violet bolt with two or three flickers, sparks and a scorch on the ground.",
+  "target": {
+    "class": "lightning",
+    "looping": false,
+    "extent_m": [
+      1,
+      8
+    ],
+    "budget": "medium",
+    "max_draw_calls": 8,
+    "max_peak_particles": 220,
+    "max_emitters": 4,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0,
+      0.1
+    ],
+    "end_time": [
+      0.3,
+      1.0
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "fireball_projectile",
+  "brief": "A fireball spell in flight, attached to the projectile: a hot orange-yellow core and a trail of embers left behind in world space. Loops.",
+  "target": {
+    "class": "loop",
+    "looping": true,
+    "extent_m": [
+      0.2,
+      3
+    ],
+    "budget": "medium",
+    "max_draw_calls": 8,
+    "max_peak_particles": 220,
+    "max_emitters": 4,
+    "visible_on": [
+      "dark",
+      "bright"
+    ]
+  }
+}

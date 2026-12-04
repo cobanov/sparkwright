@@ -1,0 +1,28 @@
+{
+  "id": "shotgun_muzzle",
+  "brief": "Shotgun muzzle flash pointing along -Z: a wide, very short yellow-white blast with a puff of gray smoke that lingers half a second.",
+  "target": {
+    "class": "muzzle",
+    "looping": false,
+    "extent_m": [
+      0.3,
+      2.5
+    ],
+    "budget": "small",
+    "max_draw_calls": 4,
+    "max_peak_particles": 60,
+    "max_emitters": 2,
+    "visible_on": [
+      "dark",
+      "bright"
+    ],
+    "peak_time": [
+      0,
+      0.04
+    ],
+    "end_time": [
+      0.2,
+      0.8
+    ]
+  }
+}

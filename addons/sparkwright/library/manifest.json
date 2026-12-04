@@ -1345,7 +1345,7 @@
       "kind": "archetype",
       "path": "addons/sparkwright/library/archetypes/impact_spark.vfx",
       "preview": "addons/sparkwright/library/archetypes/previews/impact_spark.png",
-      "description": "Hard-surface bullet or melee impact: star flash, a cone of stretched sparks, a few slow embers and a light pulse.",
+      "description": "Hard-surface bullet or melee impact: star flash, a cone of stretched sparks, a puff of dust and a light pulse.",
       "tags": [
         "impact",
         "spark",
@@ -1461,7 +1461,7 @@
       "kind": "archetype",
       "path": "addons/sparkwright/library/archetypes/portal_swirl.vfx",
       "preview": "addons/sparkwright/library/archetypes/previews/portal_swirl.png",
-      "description": "Looping portal: a distorted swirling disc, a bright rim, inward-drifting motes and a light.",
+      "description": "Looping portal: a distorted swirling disc, a bright rim, inward-drifting motes, a glow on the ground and a light.",
       "tags": [
         "magic",
         "portal",

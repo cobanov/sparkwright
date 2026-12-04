@@ -1,0 +1,1 @@
+{"format": 0, "id": "cue_sound_missing", "duration": 0.5, "layers": [{"id": "c", "type": "cue", "name": "boom", "sound": "res://does_not_exist.ogg"}]}

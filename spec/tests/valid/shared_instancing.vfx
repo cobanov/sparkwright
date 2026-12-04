@@ -1,0 +1,10 @@
+{
+  "format": 0,
+  "id": "shared_instancing",
+  "duration": 0.3,
+  "instancing": "shared",
+  "layers": [
+    {"id": "sparks", "type": "particles", "emit": {"burst": 12, "direction": [0, 1, 0], "spread": 40},
+     "lifetime": 0.25, "motion": {"speed": 3.0}, "material": {"shader": "unlit_additive"}}
+  ]
+}

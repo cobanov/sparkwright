@@ -60,6 +60,7 @@ The two names never mix, so an agent cannot confuse seconds with fractions.
 | `duration` | Length of the authored timeline in seconds. For one-shot effects the effect is *finished* when the timeline has ended **and** the last particle has died (see §7). |
 | `loop` | If true the timeline repeats every `duration` seconds until stopped. |
 | `bounds_radius` | Radius in meters of a sphere around the origin that contains everything the effect draws. Used for culling; too small makes particles disappear while visible (lint warning with the estimated travel). Default 1.5. |
+| `instancing` | *Experimental.* `pooled` (default): every spawn gets its own node tree, recycled through a pool. `shared`: every spawn of the effect feeds one set of world-space emitters through `emit_particle()`; spawns return no node and cannot be stopped or parameterized one by one. For effects spawned hundreds of times per second. Particles layers with a burst only, no sub-emitters (lint errors). |
 | `priority` | 0–100, default 50. When the runtime budget is full, a new effect evicts the oldest live effect of lower or equal priority, or is refused. |
 | `tags` | Free-form strings for catalogs and search. |
 | `params` | Declared parameters (`color` or `float`) with `default` and, for floats, optional `min`/`max`. |
@@ -71,12 +72,13 @@ The two names never mix, so an agent cannot confuse seconds with fractions.
 | Field | Meaning |
 |---|---|
 | `id` | Stable identifier, unique in the effect. Patches and lint messages address layers by id. |
-| `type` | `particles`, `mesh`, `light`, or `vendor:type` from a registry. |
+| `type` | `particles`, `mesh`, `light`, `beam`, `trail`, `decal`, `shake`, `cue`, or `vendor:type` from a registry. |
 | `start` | Effect-clock time at which the layer starts. Default 0. |
 | `duration` | How long the layer is active. Default: until the end of the effect. A mesh or light is hidden outside `[start, start + duration)`. A particle layer with a `rate` emits during that window; a burst ignores it. |
 | `transform` | `position` (vec3), `rotation` (vec3, Euler degrees applied in Y, X, Z order as Godot does), `scale` (number or vec3), relative to the effect origin. |
 | `sort` | Draw-order bias among transparent layers (Godot `sorting_offset`): higher draws later (on top). Default 0. |
 | `enabled` | `false` skips the layer at compile time. Default true. |
+| `min_quality` | *Experimental.* `low` (default), `medium` or `high`: the lowest runtime quality level (`Sparkwright.set_budget`) that shows the layer. Below it the layer stays compiled but draws nothing (render layers and light cull mask 0) and its events do not fire. |
 
 ## 5. `particles`
 
@@ -128,6 +130,13 @@ draw shader.
 - `color.intensity`: HDR multiplier, number or parameter.
 - `material`: see §8. Default `{ "shader": "unlit_additive" }`.
 - `mesh`: draw mesh, default `lib:quad`. Quads are camera-facing.
+- `sub_emitter` *(experimental)*: `{layer, on, amount, frequency, keep_velocity}`.
+  Each particle of this layer spawns particles of the named particles layer:
+  `on: end` emits `amount` (default 1) when the particle dies, `on: constant`
+  emits `frequency` (default 10) per second while it lives. The target must be a
+  `space: world` particles layer, must not have a sub-emitter of its own, and
+  never emits by itself; its `emit` count is its particle budget. The effect
+  finishes when the last sub-particle has died.
 - `seed`: random seed. Default: a stable hash of `effect id / layer id`, so a
   compile is deterministic and two layers never share a sequence.
 
@@ -153,6 +162,55 @@ draw shader.
 
 - `color` (default white), `range` (meters, number or parameter, default 3),
   `energy` (number, parameter, or a `keys` track), `shadows` (default false).
+
+## 6a. `beam`, `trail` and `decal` *(experimental)*
+
+**`beam`** compiles to a pivot (`transform`), an axis node placed at `from` and
+turned so its Y axis points at `to`, and a `MeshInstance3D` quad that spans the
+distance and turns around that axis to face the camera.
+
+- `from` (default origin), `to`: end points in the layer's space, meters.
+  Equal points are a lint error.
+- `width`: meters, default 0.2. UV.x runs across the beam and UV.y along it, so a
+  `scroll_distort` template with a `scroll` in V flows along the beam.
+- `animate`: `alpha`, `intensity`, `color` as for meshes; `width` (multiplier of
+  `width`) and `progress` (template input, as for meshes).
+
+**`trail`** draws a ribbon behind the effect while it moves (`SwTrail`, an
+`ImmediateMesh` rebuilt every frame in world space). A still effect draws nothing.
+
+- `lifetime`: seconds a point lives; the trail's length in time.
+- `width`: meters at the head. `width_over_length` and `alpha_over_length` are
+  curves from head (0) to tail (1); defaults taper and fade to 0.
+- `align`: `camera` (default, the ribbon faces the camera) or `flat` (lies in the
+  layer's XZ plane). `max_points` caps the points kept (default 64).
+- The trail records only while the layer is active; a soft stop stops recording
+  and lets the existing points age out; a hard stop and `play()` clear it.
+
+**`decal`** compiles to a `Decal`, projecting down the layer's −Y axis.
+
+- `texture` (alpha is the mask), `size` (`[x, depth, z]` meters, or a number for
+  `[n, 1, n]`), `color` (tint), `emission` (glow of the texture, default 0).
+- `animate`: `alpha`, `scale`, `emission`. A soft stop fades the decal out.
+- Decals draw in Forward+ and Mobile only (lint info).
+
+## 6b. `shake` and `cue` *(experimental)*
+
+Event layers draw nothing; they fire once at `start` on every pass of the
+timeline. Events at the same time fire in layer order.
+
+**`shake`** adds trauma to every camera that has an `SwCameraShake` child.
+`strength` (0–1 at the source) falls off linearly to zero at `radius` meters
+(default 15) and decays over `duration` (default 0.3 s); `frequency` (Hz,
+default 18) sets the noise speed. The runtime also emits
+`shake_requested(origin, strength, duration, frequency, radius)` for games with
+their own camera code.
+
+**`cue`** emits `cue(name, data)` on the effect and `effect_cue(effect, name,
+data)` on the runtime, so gameplay code can play sounds, rumble a controller or
+spawn decals of its own at the right moment. `sound` (an `AudioStream` in the
+project; missing is a lint error) is played by an `AudioStreamPlayer3D` at the
+layer's position, `volume_db` default 0.
 
 ## 7. Playback, finishing and stopping
 

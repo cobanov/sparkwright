@@ -1,0 +1,1 @@
+{"format": 0, "id": "sub_emitter_missing", "duration": 0.5, "layers": [{"id": "p", "type": "particles", "emit": {"burst": 4}, "lifetime": 0.2, "sub_emitter": {"layer": "nope", "on": "end"}}]}

@@ -1,0 +1,1 @@
+{"format": 0, "id": "shared_with_mesh", "duration": 0.5, "instancing": "shared", "layers": [{"id": "m", "type": "mesh", "mesh": "lib:quad", "material": {"shader": "unlit_additive"}}]}

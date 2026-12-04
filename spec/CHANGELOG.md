@@ -23,4 +23,8 @@ note. At 1.0 the format becomes version 1 and the forever-readable promise start
   `motion.inherit_velocity`, flipbook metadata, mesh `billboard` modes,
   procedural meshes (`{"proc": ...}`), mesh `size` per axis, `animate.progress`,
   `animate.rotation`, `animate.color`, `material.noise`, layer `sort`.
+- Experimental additions for M7 (may change before 1.0): layer types `beam`,
+  `trail`, `decal`, `shake`, `cue`; common layer field `min_quality`; particle
+  `sub_emitter`; top-level `instancing` (`pooled` | `shared`). All are optional,
+  so no migration is needed. Marked `"x-stability": "experimental"` in the schema.
 - Gravity defaults to zero (no implicit engine gravity).

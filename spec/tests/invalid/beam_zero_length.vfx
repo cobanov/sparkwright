@@ -1,0 +1,1 @@
+{"format": 0, "id": "beam_zero_length", "duration": 0.5, "layers": [{"id": "b", "type": "beam", "from": [1, 0, 0], "to": [1, 0, 0], "material": {"shader": "unlit_additive"}}]}

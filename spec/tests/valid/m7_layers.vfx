@@ -1,0 +1,24 @@
+{
+  "format": 0,
+  "id": "m7_layers",
+  "duration": 0.8,
+  "bounds_radius": 4.0,
+  "layers": [
+    {"id": "beam", "type": "beam", "from": [0, 0, 0], "to": [0, 0, -3], "width": 0.2,
+     "material": {"shader": "unlit_additive", "texture": "lib:beam_core"},
+     "animate": {"alpha": {"keys": [[0, 1], [0.5, 0]]}, "width": {"keys": [[0, 1], [0.5, 0.2]]}}},
+    {"id": "ribbon", "type": "trail", "lifetime": 0.3, "width": 0.3,
+     "width_over_length": [[0, 1], [1, 0]], "alpha_over_length": [[0, 1], [1, 0]],
+     "material": {"shader": "unlit_additive", "texture": "lib:trail_soft"}},
+    {"id": "scorch", "type": "decal", "texture": "lib:crack_radial", "size": [2, 1, 2], "emission": 1.5,
+     "animate": {"alpha": {"keys": [[0.3, 1], [0.8, 0]]}}},
+    {"id": "debris", "type": "particles", "emit": {"burst": 8}, "lifetime": 0.4,
+     "motion": {"speed": 3.0}, "sub_emitter": {"layer": "puffs", "on": "end", "amount": 2},
+     "material": {"shader": "unlit_additive"}},
+    {"id": "puffs", "type": "particles", "space": "world", "emit": {"burst": 16}, "lifetime": 0.3,
+     "material": {"shader": "unlit_alpha"}},
+    {"id": "glow", "type": "light", "energy": 2.0, "min_quality": "medium"},
+    {"id": "thump", "type": "shake", "strength": 0.5, "radius": 12},
+    {"id": "hit", "type": "cue", "start": 0.05, "name": "impact", "data": {"surface": "stone"}}
+  ]
+}

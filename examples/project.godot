@@ -5,7 +5,7 @@ config_version=5
 [application]
 
 config/name="Sparkwright Examples"
-run/main_scene="res://demo/demo.tscn"
+run/main_scene="res://showcase/showcase.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]
@@ -19,3 +19,4 @@ enabled=PackedStringArray("res://addons/sparkwright/plugin.cfg")
 [rendering]
 
 renderer/rendering_method="forward_plus"
+textures/vram_compression/import_etc2_astc=true

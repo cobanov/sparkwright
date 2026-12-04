@@ -23,7 +23,7 @@ The packages are not on the npm registry yet. Install both from the
 [latest release](https://github.com/cobanov/sparkwright/releases/latest):
 
 ```bash
-npm install -g https://github.com/cobanov/sparkwright/releases/download/v0.1.0/sparkwright-godot-0.1.0.tgz https://github.com/cobanov/sparkwright/releases/download/v0.1.0/sparkwright-godot-mcp-0.1.0.tgz
+npm install -g https://github.com/cobanov/sparkwright/releases/download/v0.2.0/sparkwright-godot-0.2.0.tgz https://github.com/cobanov/sparkwright/releases/download/v0.2.0/sparkwright-godot-mcp-0.2.0.tgz
 ```
 
 Then point your MCP client at it:

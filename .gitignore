@@ -24,3 +24,6 @@ Thumbs.db
 .idea/
 .sparkwright/
 tools/cli/assets/
+
+# The examples project ships its export presets (no signing secrets in them).
+!examples/export_presets.cfg

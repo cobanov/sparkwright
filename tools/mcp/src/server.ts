@@ -13,7 +13,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import * as sw from "sparkwright-godot";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 function argRoot(): string {

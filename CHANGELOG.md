@@ -3,7 +3,7 @@
 Releases of the addon, CLI, MCP server and skill. The `.vfx` format has its own
 changelog in [spec/CHANGELOG.md](spec/CHANGELOG.md).
 
-## Unreleased
+## 0.2.0 — 2026-12-04
 
 - **Readability (ADR 0018)**: Riot's public League of Legends VFX guide is the
   design reference. New experimental hints `importance`, `area` and layer `role`;
@@ -12,6 +12,14 @@ changelog in [spec/CHANGELOG.md](spec/CHANGELOG.md).
   reports `attack_s`, `half_life_s`, `linger_s` and `area_fill`. Every archetype
   carries the hints and passes the checks. Design guide, checklist, skill and eval
   rubric rewritten around the rules.
+- **Showcase**: `examples/showcase/` tours all 18 archetypes with keys for replay,
+  quality level and shared-instancing spam; it is the examples project's main scene.
+  The release ships builds for macOS (signed, notarized), Windows and Linux, and a
+  video.
+- Effects carry `importance` and `layer_count` from the file.
+- Fix: decal emission ignored the texture's alpha, so a decal with `emission` glowed
+  as a full square. The compiler version is now 4; imported effects reimport.
+- Fix: a `cue` or `shake` at time 0 fired twice on the first play.
 - CLI and archetype renders no longer wait forever when Godot hangs on exit.
 
 ## 0.1.0 — 2026-12-04

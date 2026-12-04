@@ -11,7 +11,7 @@ newer and Godot 4.7 on `PATH` (or `SPARKWRIGHT_GODOT=/path/to/godot`). They are 
 the npm registry yet; install both from the release:
 
 ```bash
-npm install -g https://github.com/cobanov/sparkwright/releases/download/v0.1.0/sparkwright-godot-0.1.0.tgz https://github.com/cobanov/sparkwright/releases/download/v0.1.0/sparkwright-godot-mcp-0.1.0.tgz
+npm install -g https://github.com/cobanov/sparkwright/releases/download/v0.2.0/sparkwright-godot-0.2.0.tgz https://github.com/cobanov/sparkwright/releases/download/v0.2.0/sparkwright-godot-mcp-0.2.0.tgz
 ```
 
 From a clone, `node tools/cli/src/cli.ts` runs the CLI without installing.
@@ -58,7 +58,7 @@ confined to `--root`. Details: [tools/mcp/README.md](../tools/mcp/README.md).
 
 ## The skill
 
-`skills/sparkwright-vfx/` (also `sparkwright-skill-0.1.0.zip` in the release) is a
+`skills/sparkwright-vfx/` (also `sparkwright-skill-0.2.0.zip` in the release) is a
 standard agent skill folder: `SKILL.md` with the edit loop, timing table, budgets
 and checklist, plus the full [design guide](design-guide/) under `references/`.
 Copy it into your agent's skills directory (for Claude Code, `~/.claude/skills/`).

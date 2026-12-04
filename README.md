@@ -7,15 +7,22 @@ and an agent can both edit. It compiles to plain Godot nodes (`GPUParticles3D`,
 `MeshInstance3D`, `OmniLight3D`, `Decal`, `AnimationPlayer`), and a render service turns it into
 images and numbers so an agent can see and measure what it made.
 
-> **Status:** 0.1, the first public release. The format is version 0 and may change,
-> always with a migration. Tested on Godot 4.7 (Forward+ and Mobile).
+> **Status:** 0.2. The format is version 0 and may change, always with a migration. Tested on Godot 4.7 (Forward+ and Mobile).
 > See the [documentation](docs/index.md) and [PLAN.md](PLAN.md) for scope and roadmap.
+
+![The showcase demo touring the archetypes](docs/images/showcase.gif)
+
+**Try it without Godot:** the [latest release](https://github.com/cobanov/sparkwright/releases/latest)
+has a showcase build for macOS (signed and notarized), Windows and Linux that tours
+all 18 archetypes, plus a one-minute video (`sparkwright-showcase-0.2.0.mp4`). Keys:
+←/→ change effect, Space replay, A auto-advance, Q quality level, S spawn hundreds of
+shared-instancing sparks per second, H hide the text.
 
 ![Archetype previews](docs/images/archetypes.png)
 
 ## Quickstart (Godot editor, about five minutes)
 
-1. Download `sparkwright-addon-0.1.0.zip` from the
+1. Download `sparkwright-addon-0.2.0.zip` from the
    [latest release](https://github.com/cobanov/sparkwright/releases/latest) and unzip
    it into your project's root folder. You now have `res://addons/sparkwright/`.
 2. Open the project in Godot 4.7, then **Project → Project Settings → Plugins** and
@@ -45,8 +52,9 @@ explosion_small, ground_slam, heal_aura, impact_dust, impact_spark, laser_beam,
 lightning_strike, magic_burst, muzzle_flash, pickup_sparkle, portal_swirl,
 projectile_orb, shield_bubble, smoke_plume and sword_slash. Besides particles, meshes
 and lights, effects can use beams, trails, decals, camera shake and gameplay cues
-(experimental). The [demo project](examples/) (`sparkwright-examples-0.1.0.zip`) is a
-small shooting gallery built only on the public API.
+(experimental). The [demo project](examples/) (`sparkwright-examples-0.2.0.zip`) holds
+the showcase (`showcase/`, the main scene) and a small shooting gallery (`demo/`),
+both built only on the public API.
 
 ## With an agent
 
@@ -63,7 +71,7 @@ Sparkwright is built so an agent can make and tune effects from a text brief:
 
 - **MCP server** (`tools/mcp/`): the same operations as MCP tools; `vfx_render`
   returns the sheet image to the agent.
-- **Skill** (`skills/sparkwright-vfx/`, or `sparkwright-skill-0.1.0.zip`): the edit
+- **Skill** (`skills/sparkwright-vfx/`, or `sparkwright-skill-0.2.0.zip`): the edit
   loop, timing tables, budgets and checklist, generated from the
   [design guide](docs/design-guide/).
 

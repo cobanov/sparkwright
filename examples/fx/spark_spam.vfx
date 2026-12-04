@@ -1,0 +1,22 @@
+{
+  "format": 0,
+  "id": "spark_spam",
+  "description": "Tiny bullet-impact spark for stress tests: shared instancing feeds every spawn into one emitter.",
+  "duration": 0.35,
+  "bounds_radius": 1.0,
+  "importance": "basic",
+  "instancing": "shared",
+  "layers": [
+    {
+      "id": "sparks",
+      "type": "particles",
+      "role": "primary",
+      "emit": {"burst": 6, "direction": [0, 1, 0], "spread": 45},
+      "lifetime": {"min": 0.15, "max": 0.3},
+      "motion": {"speed": {"min": 1.5, "max": 3}, "gravity": [0, -9, 0], "align": "velocity", "stretch": 4},
+      "size": {"base": 0.05, "over_life": [[0, 1], [1, 0]]},
+      "color": {"over_life": [[0, "#fff4d8", 1], [0.4, "#ffb050", 1], [1, "#d04010", 0]], "intensity": 2.5},
+      "material": {"shader": "unlit_additive", "texture": "lib:spark_streak"}
+    }
+  ]
+}

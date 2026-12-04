@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the release archives into dist/ from the committed tree (git archive), so
 # only tracked files ship.
-#   tools/release/package.sh 0.1.0
+#   tools/release/package.sh 0.2.0
 # dist/sparkwright-addon-<v>.zip   addons/sparkwright/ (unzip into a Godot project)
 # dist/sparkwright-skill-<v>.zip   skills/sparkwright-vfx/ (agent skill folder)
 # dist/sparkwright-examples-<v>.zip  the demo project with the addon inside

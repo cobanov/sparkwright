@@ -40,6 +40,14 @@
       "minimum": 0,
       "maximum": 100
     },
+    "instancing": {
+      "enum": [
+        "pooled",
+        "shared"
+      ],
+      "description": "pooled (default): one node tree per spawn, recycled. shared: every spawn feeds the same emitters with emit_particle(); for effects spawned hundreds of times per second. Particles-only effects.",
+      "x-stability": "experimental"
+    },
     "tags": {
       "type": "array",
       "items": {
@@ -711,6 +719,52 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 2147483647
+        },
+        "min_quality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "sub_emitter": {
+          "type": "object",
+          "description": "Spawn particles of another particles layer from each particle of this one (Godot sub-emitters). The target layer emits nothing on its own.",
+          "properties": {
+            "layer": {
+              "$ref": "#/$defs/id",
+              "description": "Id of the target particles layer."
+            },
+            "on": {
+              "enum": [
+                "end",
+                "constant"
+              ],
+              "description": "end: when a particle dies; constant: continuously while it lives."
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64,
+              "description": "Particles per parent particle (on: end)."
+            },
+            "frequency": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 120,
+              "description": "Particles per second per parent particle (on: constant)."
+            },
+            "keep_velocity": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "layer",
+            "on"
+          ],
+          "additionalProperties": false,
+          "x-stability": "experimental"
         }
       },
       "required": [
@@ -876,6 +930,14 @@
         },
         "animate": {
           "$ref": "#/$defs/mesh_animate"
+        },
+        "min_quality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
         }
       },
       "required": [
@@ -952,6 +1014,14 @@
         },
         "shadows": {
           "type": "boolean"
+        },
+        "min_quality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
         }
       },
       "required": [
@@ -961,6 +1031,421 @@
       ],
       "additionalProperties": false,
       "x-stability": "stable"
+    },
+    "layer_beam": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "beam"
+        },
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "sort": {
+          "type": "integer",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "min_quality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "from": {
+          "$ref": "#/$defs/vec3",
+          "description": "Start point in the layer's space, meters. Default [0, 0, 0]."
+        },
+        "to": {
+          "$ref": "#/$defs/vec3",
+          "description": "End point in the layer's space, meters."
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20,
+          "description": "Width in meters. The beam turns around its own axis to face the camera."
+        },
+        "material": {
+          "$ref": "#/$defs/material"
+        },
+        "animate": {
+          "type": "object",
+          "properties": {
+            "alpha": {
+              "$ref": "#/$defs/track"
+            },
+            "intensity": {
+              "$ref": "#/$defs/track"
+            },
+            "color": {
+              "$ref": "#/$defs/color_track"
+            },
+            "width": {
+              "$ref": "#/$defs/track",
+              "description": "Width multiplier."
+            },
+            "progress": {
+              "$ref": "#/$defs/track"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "to",
+        "material"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental",
+      "description": "A camera-facing strip between two points: lasers, lightning, tethers."
+    },
+    "layer_trail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "trail"
+        },
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "sort": {
+          "type": "integer",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "min_quality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "lifetime": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5,
+          "description": "Seconds a point of the trail lives: the trail's length in time."
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20,
+          "description": "Width in meters at the head."
+        },
+        "width_over_length": {
+          "$ref": "#/$defs/life_curve",
+          "description": "Width multiplier from head (0) to tail (1). Default tapers to 0."
+        },
+        "alpha_over_length": {
+          "$ref": "#/$defs/life_curve",
+          "description": "Alpha from head (0) to tail (1). Default fades to 0."
+        },
+        "align": {
+          "enum": [
+            "camera",
+            "flat"
+          ],
+          "description": "camera: faces the camera (default); flat: lies in the layer's local XZ plane."
+        },
+        "material": {
+          "$ref": "#/$defs/material"
+        },
+        "max_points": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 256
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "lifetime",
+        "width",
+        "material"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental",
+      "description": "A ribbon that follows the effect as it moves (spawn_attached, or a moving node). UV.x runs from head (0) to tail (1)."
+    },
+    "layer_decal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "decal"
+        },
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "sort": {
+          "type": "integer",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "min_quality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "texture": {
+          "$ref": "#/$defs/ref",
+          "description": "Projected texture (alpha is the mask)."
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "$ref": "#/$defs/vec3"
+            }
+          ],
+          "description": "Projection box in meters [x, depth, z]; a number is [n, 1, n]. Projects down the layer's -Y axis."
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "emission": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 16,
+          "description": "Glow of the decal's texture; 0 for a plain stain."
+        },
+        "animate": {
+          "type": "object",
+          "properties": {
+            "alpha": {
+              "$ref": "#/$defs/track"
+            },
+            "scale": {
+              "$ref": "#/$defs/track"
+            },
+            "emission": {
+              "$ref": "#/$defs/track"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "texture"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental",
+      "description": "A texture projected onto surfaces: scorch marks, impact craters, glowing sigils. Not available on the Compatibility renderer."
+    },
+    "layer_shake": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "shake"
+        },
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "sort": {
+          "type": "integer",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "min_quality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "strength": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Trauma added to cameras with an SwCameraShake node, 0-1 at the source."
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "description": "Distance in meters at which the shake fades to nothing. Default 15."
+        },
+        "frequency": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60,
+          "description": "Shake frequency in Hz. Default 18."
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "strength"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental",
+      "description": "Asks cameras to shake at the layer's start; duration is how long the shake lasts (default 0.3 s)."
+    },
+    "layer_cue": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "cue"
+        },
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "sort": {
+          "type": "integer",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "min_quality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "description": "Name sent with the cue signal."
+        },
+        "data": {
+          "type": "object",
+          "maxProperties": 16,
+          "description": "Free-form values sent with the cue."
+        },
+        "sound": {
+          "type": "string",
+          "pattern": "^res://[^\\s]+$",
+          "description": "An AudioStream in the game project, played positionally at the cue."
+        },
+        "volume_db": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 24
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental",
+      "description": "A point in time the game can react to: SwEffect.cue and Sparkwright.effect_cue fire at start, and an optional sound plays."
     },
     "layer_vendor": {
       "type": "object",
@@ -990,6 +1475,21 @@
         },
         {
           "$ref": "#/$defs/layer_light"
+        },
+        {
+          "$ref": "#/$defs/layer_beam"
+        },
+        {
+          "$ref": "#/$defs/layer_trail"
+        },
+        {
+          "$ref": "#/$defs/layer_decal"
+        },
+        {
+          "$ref": "#/$defs/layer_shake"
+        },
+        {
+          "$ref": "#/$defs/layer_cue"
         },
         {
           "$ref": "#/$defs/layer_vendor"

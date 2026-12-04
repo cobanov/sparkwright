@@ -6,6 +6,8 @@ extends Node3D
 ## Values below are written by the compiler; do not edit them by hand.
 
 signal finished
+## A `cue` layer fired. `name` and `data` come from the layer.
+signal cue(name: StringName, data: Dictionary)
 
 enum StopMode { SOFT, HARD }
 
@@ -24,6 +26,18 @@ const SOFT_FADE := 0.15
 @export var bindings: Array[Dictionary] = []
 @export var format_version := 0
 @export var compiler_version := 0
+## cue layers: id -> {name, data}. shake layers: id -> {strength, radius, frequency, duration}.
+@export var cues: Dictionary = {}
+@export var shakes: Dictionary = {}
+## Layer name -> lowest quality level (0 low, 1 medium, 2 high) that shows it.
+@export var layer_quality: Dictionary = {}
+## "pooled" or "shared" (see the runtime); shared_emit describes each particles
+## layer for emit_particle(): {path, count, direction, spread, speed, shape, basis, origin}.
+@export var instancing := "pooled"
+@export var shared_emit: Array[Dictionary] = []
+## The runtime that spawned this effect (set by Sparkwright); cue and shake layers
+## report to it. Effects placed in a scene by hand use the Sparkwright autoload.
+var runtime: Node
 ## Play automatically when added to the tree (off for pooled instances).
 @export var autoplay := true
 ## Draw new particle seeds on every play() so repeated spawns differ. The render
@@ -35,7 +49,15 @@ var amount_ratio := 1.0:
 	set(v):
 		amount_ratio = clampf(v, 0.0, 1.0)
 		for p in _particles:
-			p.amount_ratio = amount_ratio
+			p.amount_ratio = 0.0 if _quality_hidden(p) else amount_ratio
+
+## Runtime quality level (0 low, 1 medium, 2 high): layers with a higher
+## `min_quality` are hidden.
+var quality := 2:
+	set(v):
+		quality = clampi(v, 0, 2)
+		if is_inside_tree() or not _particles.is_empty():
+			_apply_quality()
 
 var _time := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -46,6 +68,9 @@ var _params := {}
 var _particles: Array[GPUParticles3D] = []
 var _meshes: Array[MeshInstance3D] = []
 var _lights: Array[Light3D] = []
+var _trails: Array[SwTrail] = []
+var _fired := {}
+var _decals: Array[Decal] = []
 var _initial := {}
 var _player: AnimationPlayer
 var _fade: Tween
@@ -61,6 +86,9 @@ func _ready() -> void:
 		_initial[m] = m.get_instance_shader_parameter("sw_alpha")
 	for l in _lights:
 		_initial[l] = l.light_energy
+	for d in _decals:
+		_initial[d] = d.modulate.a
+	_apply_quality()
 	set_process(false)
 	if autoplay and not Engine.is_editor_hint():
 		play()
@@ -91,6 +119,10 @@ func play(params: Dictionary = {}) -> void:
 		m.set_instance_shader_parameter("sw_alpha", 1.0 if _initial.get(m) == null else _initial[m])
 	for l in _lights:
 		l.light_energy = _initial[l]
+	for d in _decals:
+		d.modulate.a = _initial[d]
+	for tr in _trails:
+		tr.reset()
 	for p in _particles:
 		# restart() draws a new random seed unless keep_seed is true (Godot 4.4+):
 		# keep it when the emitter is pinned (render service, golden tests), vary it
@@ -118,6 +150,9 @@ func stop(mode: StopMode = StopMode.SOFT) -> void:
 			_player.stop()
 		for p in _particles:
 			p.emitting = false
+		for tr in _trails:
+			tr.emitting = false
+			tr.reset()
 		visible = false
 		_finish()
 		return
@@ -134,6 +169,10 @@ func stop(mode: StopMode = StopMode.SOFT) -> void:
 		_fade.tween_property(m, "instance_shader_parameters/sw_alpha", 0.0, SOFT_FADE)
 	for l in _lights:
 		_fade.tween_property(l, "light_energy", 0.0, SOFT_FADE)
+	for d in _decals:
+		_fade.tween_property(d, "modulate:a", 0.0, SOFT_FADE)
+	for tr in _trails:
+		tr.emitting = false
 
 
 ## Sets a declared parameter. Colors accept Color or hex strings.
@@ -227,8 +266,63 @@ func _collect(n: Node) -> void:
 	for c in n.get_children():
 		if c is GPUParticles3D:
 			_particles.append(c)
+		elif c is SwTrail:
+			_trails.append(c)
+		elif c is Decal:
+			_decals.append(c)
 		elif c is MeshInstance3D:
 			_meshes.append(c)
 		elif c is Light3D:
 			_lights.append(c)
 		_collect(c)
+
+
+## Called by the timeline for cue and shake layers starting at the same time.
+func _sw_event(ids: Array) -> void:
+	if Engine.is_editor_hint():
+		return
+	var sw := runtime if is_instance_valid(runtime) else get_node_or_null(^"/root/Sparkwright")
+	var frame := Engine.get_process_frames()
+	for id in ids:
+		# play() seeks to 0 right after starting, which calls time-0 keys twice.
+		if _fired.get(id, -1) == frame:
+			continue
+		_fired[id] = frame
+		var n := get_node_or_null(NodePath(String(id))) as Node3D
+		if cues.has(id):
+			var c: Dictionary = cues[id]
+			cue.emit(StringName(c.name), c.data)
+			if sw and sw.has_method("_relay_cue"):
+				sw._relay_cue(self, StringName(c.name), c.data)
+			if n is AudioStreamPlayer3D and (n as AudioStreamPlayer3D).stream:
+				(n as AudioStreamPlayer3D).play()
+		if shakes.has(id) and sw and sw.has_method("request_shake"):
+			var s: Dictionary = shakes[id]
+			sw.request_shake(n.global_position if n else global_position, s.strength, s.duration, s.frequency, s.radius)
+
+
+func _quality_hidden(n: Node) -> bool:
+	var layer := n
+	while layer and layer.get_parent() != self:
+		layer = layer.get_parent()
+	return layer != null and int(layer_quality.get(String(layer.name), 0)) > quality
+
+
+func _apply_quality() -> void:
+	if layer_quality.is_empty():
+		return
+	for c in get_children():
+		if c is Node3D and layer_quality.has(String(c.name)):
+			_show_layer(c, int(layer_quality[String(c.name)]) <= quality)
+	amount_ratio = amount_ratio
+
+
+## Not through `visible`: the timeline owns it. Render layers 0 hide geometry from
+## every camera; a light with an empty cull mask lights nothing.
+func _show_layer(n: Node, on: bool) -> void:
+	if n is Light3D:
+		(n as Light3D).light_cull_mask = 0xFFFFF if on else 0
+	elif n is VisualInstance3D:
+		(n as VisualInstance3D).layers = 1 if on else 0
+	for c in n.get_children():
+		_show_layer(c, on)

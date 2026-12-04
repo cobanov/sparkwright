@@ -73,13 +73,66 @@ static func run(data: Dictionary, source_path: String = "") -> Array[Dictionary]
 				_check_particles(L, lp, lid, duration, loop, radius, out)
 			"mesh":
 				_check_mesh(L, lp, lid, out)
+			"beam":
+				var from := SwValues.vec3(L.get("from"), Vector3.ZERO)
+				if from.distance_to(SwValues.vec3(L.to, Vector3.ZERO)) < 0.001:
+					out.append(_m("error", lid, lp + "/to", "beam '%s' has the same from and to; it has no length" % lid, "move to away from from"))
+				for name in L.get("animate", {}):
+					_check_keys(L.animate[name]["keys"], "%s/animate/%s/keys" % [lp, name], lid, float(L.get("duration", 1e9)), out)
+			"trail":
+				out.append(_m("info", lid, lp, "trail '%s' only draws while the effect moves" % lid,
+					"spawn it with spawn_attached on a moving node; preview with render --position x,y,z --move-to x,y,z"))
+				if not loop and float(L.lifetime) > duration:
+					out.append(_m("warning", lid, lp + "/lifetime", "trail '%s' lives %ss, longer than the effect (%ss); the tail is cut off when the effect ends" % [lid, _n(float(L.lifetime)), _n(duration)],
+						"shorten lifetime or raise duration"))
+			"decal":
+				var tr := SwLibrary.texture(L.texture)
+				if tr.resource == null:
+					out.append(_m("error", lid, lp + "/texture", "layer '%s': %s" % [lid, tr.error], "pick an id from the catalog"))
+				out.append(_m("info", lid, lp, "decal '%s' needs the Forward+ or Mobile renderer" % lid, "it does not draw on Compatibility"))
+			"cue":
+				if L.has("sound") and not ResourceLoader.exists(L.sound):
+					out.append(_m("error", lid, lp + "/sound", "cue '%s': %s does not exist" % [lid, L.sound], "add the sound to the project first; effect files never create assets"))
 			"light":
 				if L.energy is Dictionary:
 					_check_keys(L.energy["keys"], lp + "/energy/keys", lid, float(L.get("duration", duration - start)), out)
+	var by_id := {}
+	for L in layers:
+		by_id[String(L.get("id", ""))] = L
+	for i in layers.size():
+		var L: Dictionary = layers[i]
+		if L.get("type") != "particles" or not L.has("sub_emitter"):
+			continue
+		var target := String(L.sub_emitter.layer)
+		var sp := "/layers/%d/sub_emitter/layer" % i
+		if target == String(L.id):
+			out.append(_m("error", L.id, sp, "layer '%s' cannot be its own sub-emitter" % L.id, "point it at another particles layer"))
+		elif not by_id.has(target):
+			out.append(_m("error", L.id, sp, "sub-emitter layer '%s' does not exist; layers: %s" % [target, ", ".join(by_id.keys())], "use the id of a particles layer"))
+		elif by_id[target].get("type") != "particles":
+			out.append(_m("error", L.id, sp, "sub-emitter layer '%s' is a %s layer" % [target, by_id[target].get("type")], "point it at a particles layer"))
+		else:
+			if by_id[target].has("sub_emitter"):
+				out.append(_m("error", L.id, sp, "sub-emitter '%s' has a sub-emitter of its own; chains are not supported" % target, "remove the inner sub_emitter"))
+			if by_id[target].get("space", "local") != "world":
+				out.append(_m("warning", target, sp, "sub-emitter '%s' should use space: world, or its particles move with the effect instead of staying where they were born" % target, "set \"space\": \"world\" on layer '%s'" % target))
+	if data.get("instancing", "pooled") == "shared":
+		for i in layers.size():
+			var L: Dictionary = layers[i]
+			if L.get("type") != "particles":
+				out.append(_m("error", L.id, "/layers/%d/type" % i, "shared instancing covers particles layers only; '%s' is a %s layer" % [L.id, L.type], "remove the layer or use instancing: pooled"))
+			elif not L.emit.has("burst"):
+				out.append(_m("error", L.id, "/layers/%d/emit" % i, "shared instancing needs burst emission; '%s' uses a rate" % L.id, "use a burst or instancing: pooled"))
+			elif L.has("sub_emitter") or SwRegistry.builder("particles").is_sub_target(data, String(L.id)):
+				out.append(_m("error", L.id, "/layers/%d" % i, "shared instancing does not support sub-emitters" , "use instancing: pooled"))
+			elif String(L.emit.get("shape", {}).get("type", "point")) == "cone" and float(L.emit.shape.get("radius", 0.0)) > 0.0:
+				out.append(_m("warning", L.id, "/layers/%d/emit/shape" % i, "shared instancing emits cones from a point; the cone radius is ignored", "set radius 0 or use instancing: pooled"))
+		if not params.is_empty():
+			out.append(_m("warning", "", "/instancing", "shared spawns all draw from one set of emitters, so per-spawn parameters are ignored", "use instancing: pooled to vary parameters per spawn"))
 	var drawn := 0
 	var additive := 0
 	for L in layers:
-		if L.get("type") in ["particles", "mesh"] and L.has("material") and String(L.material.get("shader", "")) != "custom":
+		if L.get("type") in ["particles", "mesh", "beam", "trail"] and L.has("material") and String(L.material.get("shader", "")) != "custom":
 			drawn += 1
 			var shader := String(L.material.get("shader", "unlit_additive"))
 			var blend := String(L.material.get("blend", "alpha" if shader == "unlit_alpha" else "add"))

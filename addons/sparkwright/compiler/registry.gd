@@ -11,6 +11,11 @@ const CORE := {
 	"particles": preload("res://addons/sparkwright/compiler/builders/particles_builder.gd"),
 	"mesh": preload("res://addons/sparkwright/compiler/builders/mesh_builder.gd"),
 	"light": preload("res://addons/sparkwright/compiler/builders/light_builder.gd"),
+	"beam": preload("res://addons/sparkwright/compiler/builders/beam_builder.gd"),
+	"trail": preload("res://addons/sparkwright/compiler/builders/trail_builder.gd"),
+	"decal": preload("res://addons/sparkwright/compiler/builders/decal_builder.gd"),
+	"shake": preload("res://addons/sparkwright/compiler/builders/shake_builder.gd"),
+	"cue": preload("res://addons/sparkwright/compiler/builders/cue_builder.gd"),
 }
 
 static var _vendor := {}

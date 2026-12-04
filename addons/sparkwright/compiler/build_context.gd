@@ -17,6 +17,13 @@ var max_lifetime := 0.0
 var bounds_radius := 1.5
 var duration := 1.0
 var loop := false
+## cue layers: id -> {name, data}; shake layers: id -> {strength, radius, frequency, duration}.
+var cues := {}
+var shakes := {}
+## Layer node name -> lowest quality level (0 low, 1 medium, 2 high) that shows it.
+var layer_quality := {}
+## Shared instancing: one entry per particles layer (see SwEffect.shared_emit).
+var shared_emit: Array[Dictionary] = []
 
 
 func _init(data: Dictionary) -> void:
@@ -77,3 +84,22 @@ func visibility_window(node: Node3D, start: float, end: float) -> void:
 	node.visible = start <= 0.0
 	if keys.size() > 1 or start > 0.0:
 		track(node, "visible", keys, "linear", true)
+
+
+## Calls SwEffect._sw_event([layer ids]) at `time` on the effect clock. Events at the
+## same time share one key, since a method track holds one key per time.
+func event(time: float, layer_id: String) -> void:
+	var path := NodePath(".")
+	var t := anim.find_track(path, Animation.TYPE_METHOD)
+	if t == -1:
+		t = anim.add_track(Animation.TYPE_METHOD)
+		anim.track_set_path(t, path)
+	time = minf(time, anim.length)
+	var k := anim.track_find_key(t, time, Animation.FIND_MODE_APPROX)
+	if k != -1:
+		var v: Dictionary = anim.track_get_key_value(t, k)
+		var ids: Array = v.args[0]
+		ids.append(layer_id)
+		anim.track_set_key_value(t, k, {"method": &"_sw_event", "args": [ids]})
+	else:
+		anim.track_insert_key(t, time, {"method": &"_sw_event", "args": [[layer_id]]})

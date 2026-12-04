@@ -20,6 +20,8 @@ static func analyze(doc: Dictionary, step: float = 1.0 / 30.0) -> Dictionary:
 	var emitters := 0
 	var meshes := 0
 	var lights := 0
+	var trails := 0
+	var decals := 0
 	var max_particles := 0
 	var layers := []
 	for L in doc.layers:
@@ -37,6 +39,20 @@ static func analyze(doc: Dictionary, step: float = 1.0 / 30.0) -> Dictionary:
 				layers.append(_mesh_model(L, duration))
 			"light":
 				lights += 1
+			"beam":
+				meshes += 1
+				var bl := SwValues.vec3(L.get("from"), Vector3.ZERO).distance_to(SwValues.vec3(L.to, Vector3.ZERO))
+				var bs := float(L.get("start", 0.0))
+				layers.append({"kind": "mesh", "start": bs, "end": bs + float(L.get("duration", duration - bs)),
+					"area": bl * float(L.get("width", 0.2)), "scale": [], "alpha": L.get("animate", {}).get("alpha", {}).get("keys", [])})
+			"trail":
+				# One draw call; its area depends on how fast the effect moves, so it is
+				# not counted in overdraw.
+				trails += 1
+				var ts := float(L.get("start", 0.0))
+				end_t = maxf(end_t, minf(ts + float(L.get("duration", duration - ts)), duration) + float(L.lifetime))
+			"decal":
+				decals += 1
 	var series := []
 	var peak_particles := 0.0
 	var peak_time := 0.0
@@ -67,7 +83,9 @@ static func analyze(doc: Dictionary, step: float = 1.0 / 30.0) -> Dictionary:
 		"emitters": emitters,
 		"meshes": meshes,
 		"lights": lights,
-		"draw_calls": emitters + meshes,
+		"trails": trails,
+		"decals": decals,
+		"draw_calls": emitters + meshes + trails,
 		"max_particles": max_particles,
 		"peak_particles": int(ceil(peak_particles)),
 		"peak_time": snappedf(peak_time, 0.001),

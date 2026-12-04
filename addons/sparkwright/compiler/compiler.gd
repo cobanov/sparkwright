@@ -101,6 +101,8 @@ static func _build(c: Dictionary, source_path: String) -> Dictionary:
 			continue
 		var b: Script = SwRegistry.builder(layer.type)
 		var node: Node = b.build(layer, ctx)
+		if layer.has("min_quality"):
+			ctx.layer_quality[String(layer.id)] = ["low", "medium", "high"].find(String(layer.min_quality))
 		root.add_child(node)
 		_own(node, root)
 		built.append([layer, node, b])
@@ -128,6 +130,11 @@ static func _build(c: Dictionary, source_path: String) -> Dictionary:
 	root.priority = int(doc.get("priority", 50))
 	root.param_specs = doc.get("params", {}).duplicate(true)
 	root.bindings = ctx.bindings
+	root.cues = ctx.cues
+	root.shakes = ctx.shakes
+	root.layer_quality = ctx.layer_quality
+	root.instancing = String(doc.get("instancing", "pooled"))
+	root.shared_emit = ctx.shared_emit
 	root.format_version = SwMigrations.CURRENT
 	root.compiler_version = VERSION
 	return {"root": root, "errors": [], "warnings": warnings, "diagnostics": c.diagnostics}

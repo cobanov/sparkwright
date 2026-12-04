@@ -131,6 +131,33 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 	for ps in param_stops:
 		ctx.bind(ps[1], p, "gradient", ps[0])
 
+	if layer.has("sub_emitter"):
+		var se: Dictionary = layer.sub_emitter
+		p.sub_emitter = NodePath("../%s" % se.layer)
+		if se.on == "end":
+			pm.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_AT_END
+			pm.sub_emitter_amount_at_end = int(se.get("amount", 4))
+		else:
+			pm.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_CONSTANT
+			pm.sub_emitter_frequency = float(se.get("frequency", 10.0))
+		pm.sub_emitter_keep_velocity = se.get("keep_velocity", false)
+		# Sub-particles start when a parent particle dies or while it lives.
+		var target := _layer(ctx, String(se.layer))
+		if not target.is_empty():
+			var tl := SwValues.range_of(target.lifetime)
+			ctx.max_lifetime = maxf(ctx.max_lifetime, em.lifetime + tl.y)
+			ctx.finish_time = maxf(ctx.finish_time, float(layer.get("start", 0.0)) + float(em.get("emit_time", 0.0)) + em.lifetime + tl.y)
+	if String(ctx.effect.get("instancing", "pooled")) == "shared" and em.one_shot:
+		var emit_d: Dictionary = layer.emit
+		var sp := SwValues.range_of(motion.get("speed"), 0.0)
+		ctx.shared_emit.append({
+			"path": String(layer.id), "count": int(em.amount),
+			"direction": SwValues.vec3(emit_d.get("direction"), Vector3.UP),
+			"spread": float(emit_d.get("shape", {}).get("angle", emit_d.get("spread", 0.0))) if String(emit_d.get("shape", {}).get("type", "")) == "cone" else float(emit_d.get("spread", 0.0)),
+			"speed": [sp.x, sp.y], "shape": emit_d.get("shape", {"type": "point"}).duplicate(true),
+			"basis": p.transform.basis, "origin": p.transform.origin,
+		})
+
 	# Finish time: last emission plus the longest lifetime.
 	var start := float(layer.get("start", 0.0))
 	var emit_end := start + float(em.get("emit_time", 0.0))
@@ -142,6 +169,11 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 
 static func timeline(layer: Dictionary, node: Node, ctx: SwBuildContext) -> void:
 	var p := node as GPUParticles3D
+	if is_sub_target(ctx.effect, String(layer.id)):
+		# Driven by its parent's particles; never emits on its own.
+		p.emitting = false
+		p.one_shot = false
+		return
 	var start := float(layer.get("start", 0.0))
 	var keys := [[start, true]]
 	if layer.emit.has("rate") and layer.has("duration"):
@@ -178,3 +210,17 @@ static func _shape(pm: ParticleProcessMaterial, emit: Dictionary) -> void:
 				pm.emission_ring_inner_radius = float(shape.get("inner_radius", 0.0))
 				pm.emission_ring_height = 0.0
 				pm.emission_ring_axis = pm.direction if shape.type == "cone" else Vector3.UP
+
+
+static func is_sub_target(effect: Dictionary, id: String) -> bool:
+	for L in effect.get("layers", []):
+		if L.get("type") == "particles" and L.has("sub_emitter") and String(L.sub_emitter.layer) == id:
+			return true
+	return false
+
+
+static func _layer(ctx: SwBuildContext, id: String) -> Dictionary:
+	for L in ctx.effect.get("layers", []):
+		if String(L.get("id", "")) == id:
+			return L
+	return {}

@@ -25,6 +25,12 @@ var _pools := {}
 var _live: Array[SwEffect] = []
 var _live_root: Node3D
 var _pool_root: Node
+var _shared := {}           # effect id -> SwEffect hosting the shared emitters
+var _not_shared := {}       # effect ids known to be pooled
+var _rng := RandomNumberGenerator.new()
+
+## Bursts each shared emitter can hold at once (its particle budget is count * slots).
+const SHARED_SLOTS := 48
 
 
 func _ready() -> void:
@@ -49,9 +55,19 @@ func has_effect(id: StringName) -> bool:
 	return src is PackedScene or String(src) != ""
 
 
+## Emitted when a `cue` layer of any live effect fires.
+signal effect_cue(fx: SwEffect, name: StringName, data: Dictionary)
+## Emitted by `shake` layers; SwCameraShake nodes listen to it.
+signal shake_requested(origin: Vector3, strength: float, duration: float, frequency: float, radius: float)
+
 ## Spawns an effect at `xform` (world space). Returns null if the effect is unknown or
-## the budget refused it.
+## the budget refused it. Effects with `"instancing": "shared"` also return null: the
+## spawn feeds a shared emitter and has no node of its own.
 func spawn(id: StringName, xform: Transform3D = Transform3D.IDENTITY, params: Dictionary = {}) -> SwEffect:
+	var host := _shared_host(id)
+	if host:
+		_emit_shared(host, xform)
+		return null
 	var fx := _take(id)
 	if fx == null:
 		return null
@@ -64,6 +80,10 @@ func spawn(id: StringName, xform: Transform3D = Transform3D.IDENTITY, params: Di
 ## Spawns an effect as a child of `node`, following it. If `node` is freed while the
 ## effect plays, the effect is freed with it.
 func spawn_attached(id: StringName, node: Node3D, params: Dictionary = {}, offset: Transform3D = Transform3D.IDENTITY) -> SwEffect:
+	var host := _shared_host(id)
+	if host:
+		_emit_shared(host, node.global_transform * offset)
+		return null
 	var fx := _take(id)
 	if fx == null:
 		return null
@@ -78,6 +98,8 @@ func spawn_attached(id: StringName, node: Node3D, params: Dictionary = {}, offse
 func prewarm(ids: Array, count: int = 1) -> void:
 	var cam := get_viewport().get_camera_3d() if get_viewport() else null
 	for id in ids:
+		if _shared_host(StringName(id)):
+			continue
 		var list: Array = _pools.get(StringName(id), [])
 		var made: Array[SwEffect] = []
 		for i in maxi(count - list.size(), 0):
@@ -102,6 +124,7 @@ func set_budget(max_live: int = 256, quality_level: int = QUALITY_HIGH) -> void:
 	quality = clampi(quality_level, QUALITY_LOW, QUALITY_HIGH)
 	for fx in _live:
 		fx.amount_ratio = QUALITY_RATIO[quality]
+		fx.quality = quality
 
 
 func live_count() -> int:
@@ -151,6 +174,7 @@ func _instantiate(id: StringName) -> SwEffect:
 		push_error("Sparkwright: effect '%s' is not a compiled Sparkwright effect" % id)
 		return null
 	fx.autoplay = false
+	fx.runtime = self
 	fx.finished.connect(_on_finished.bind(fx))
 	fx.tree_exiting.connect(_on_exiting.bind(fx))
 	return fx
@@ -172,6 +196,7 @@ func _admit(fx: SwEffect) -> bool:
 
 func _start(fx: SwEffect, params: Dictionary) -> void:
 	_live.append(fx)
+	fx.quality = quality
 	fx.amount_ratio = QUALITY_RATIO[quality]
 	fx.play(params)
 
@@ -267,3 +292,75 @@ func _scan_dir(dir_path: String) -> void:
 		if d.begins_with(".") or (dir_path == "res://" and d == "addons"):
 			continue
 		_scan_dir(dir_path.path_join(d))
+
+
+## Shakes every SwCameraShake in range (and emits shake_requested for your own
+## cameras). `shake` layers call this; gameplay code may too.
+func request_shake(origin: Vector3, strength: float, duration: float, frequency: float = 18.0, radius: float = 15.0) -> void:
+	for n in get_tree().get_nodes_in_group(SwCameraShake.GROUP):
+		n.add_shake(origin, strength, duration, frequency, radius)
+	shake_requested.emit(origin, strength, duration, frequency, radius)
+
+
+func _relay_cue(fx: SwEffect, name: StringName, data: Dictionary) -> void:
+	effect_cue.emit(fx, name, data)
+
+
+# ------------------------------------------------------------------ shared instancing
+
+## The host of a shared effect, or null for pooled effects. The host is one instance
+## of the compiled scene whose particle layers never play their timeline: spawns push
+## particles into them with emit_particle() (ADR 0004, spike d).
+func _shared_host(id: StringName) -> SwEffect:
+	if _not_shared.has(id):
+		return null
+	if _shared.has(id):
+		return _shared[id]
+	var fx := _instantiate(id)
+	if fx == null:
+		_not_shared[id] = true
+		return null
+	if fx.instancing != "shared":
+		_not_shared[id] = true
+		fx.visible = false
+		_pool_root.add_child(fx)
+		var list: Array = _pools.get(id, [])
+		list.append(fx)
+		_pools[id] = list
+		return null
+	fx.name = "shared_%s" % id
+	_live_root.add_child(fx)
+	fx.global_transform = Transform3D.IDENTITY
+	fx.visible = true
+	fx.quality = quality
+	for spec in fx.shared_emit:
+		var p := fx.get_node_or_null(NodePath(spec.path)) as GPUParticles3D
+		if p == null:
+			continue
+		p.transform = Transform3D.IDENTITY
+		p.local_coords = false
+		p.one_shot = false
+		p.explosiveness = 0.0
+		p.amount = clampi(int(spec.count) * SHARED_SLOTS, 1, 16384)
+		p.visibility_aabb = AABB(Vector3(-5000, -5000, -5000), Vector3(10000, 10000, 10000))
+		p.emitting = false
+	_shared[id] = fx
+	return fx
+
+
+func _emit_shared(fx: SwEffect, xform: Transform3D) -> void:
+	var ratio: float = QUALITY_RATIO[quality]
+	for spec in fx.shared_emit:
+		var p := fx.get_node_or_null(NodePath(spec.path)) as GPUParticles3D
+		if p == null or int(fx.layer_quality.get(String(spec.path), 0)) > quality:
+			continue
+		var basis: Basis = xform.basis * Basis(spec.basis)
+		var origin: Vector3 = xform * Vector3(spec.origin)
+		var to_dir := SwShared.basis_along(Vector3(spec.direction))
+		var n := maxi(1, roundi(int(spec.count) * ratio))
+		for i in n:
+			var d := basis * (to_dir * SwShared.cone(_rng, float(spec.spread)))
+			var speed := _rng.randf_range(float(spec.speed[0]), float(spec.speed[1]))
+			var pos := origin + basis * SwShared.shape_point(_rng, spec.shape)
+			p.emit_particle(Transform3D(Basis(), pos), d.normalized() * speed, Color.WHITE, Color(),
+				GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY)

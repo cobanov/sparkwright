@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1004
+type="PackedScene"
+uid="uid://tscts1h4sw7r"
+path="res://.godot/imported/spark_spam.vfx-5ae71105433037ca0e7e439b519ccef7.scn"
+
+[deps]
+
+source_file="res://fx/spark_spam.vfx"
+dest_files=["res://.godot/imported/spark_spam.vfx-5ae71105433037ca0e7e439b519ccef7.scn"]
+
+[params]
+

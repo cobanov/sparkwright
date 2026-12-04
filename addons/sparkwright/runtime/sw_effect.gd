@@ -22,6 +22,10 @@ const SOFT_FADE := 0.15
 @export var drain_time := 0.0
 @export var bounds_radius := 1.5
 @export var priority := 50
+## The file's `importance` tier ("" when unset) and number of layers, kept for tools
+## and debug overlays.
+@export var importance := ""
+@export var layer_count := 0
 @export var param_specs: Dictionary = {}
 @export var bindings: Array[Dictionary] = []
 @export var format_version := 0

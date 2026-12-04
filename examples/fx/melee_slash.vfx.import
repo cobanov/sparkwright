@@ -1,7 +1,7 @@
 [remap]
 
 importer="sparkwright.vfx"
-importer_version=1003
+importer_version=1004
 type="PackedScene"
 uid="uid://bwohtf2xrvtse"
 path="res://.godot/imported/melee_slash.vfx-8aa9216cbe29e576a2561655a77f8663.scn"

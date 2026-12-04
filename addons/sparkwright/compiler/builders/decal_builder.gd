@@ -19,7 +19,7 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 		ctx.bind(SwValues.param_name(c), d, "property", "modulate")
 	var emission := float(layer.get("emission", 0.0))
 	if emission > 0.0 or layer.get("animate", {}).has("emission"):
-		d.texture_emission = r.resource
+		d.texture_emission = _masked(r.resource)
 		d.emission_energy = emission
 	var anim: Dictionary = layer.get("animate", {})
 	if anim.has("alpha"):
@@ -51,3 +51,23 @@ static func timeline(layer: Dictionary, node: Node, ctx: SwBuildContext) -> void
 static func size_of(layer: Dictionary) -> Vector3:
 	var s = layer.get("size", 2.0)
 	return SwValues.vec3(s, Vector3(2, 1, 2)) if s is Array else Vector3(float(s), 1.0, float(s))
+
+
+## Godot's decal emission uses the texture's color and ignores its alpha, so a
+## white-on-transparent mask would glow over the whole box. Premultiply instead.
+static func _masked(tex: Texture2D) -> Texture2D:
+	var img := tex.get_image()
+	if img == null:
+		return tex
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var data := img.get_data()
+	for i in range(0, data.size(), 4):
+		var a := data[i + 3]
+		data[i] = data[i] * a / 255
+		data[i + 1] = data[i + 1] * a / 255
+		data[i + 2] = data[i + 2] * a / 255
+	img.set_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, data)
+	return ImageTexture.create_from_image(img)

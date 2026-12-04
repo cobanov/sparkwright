@@ -6,7 +6,7 @@ extends RefCounted
 ## A compile is a pure function of the file, the library and the engine version.
 
 ## Bump when compiled output changes, so the editor reimports effects.
-const VERSION := 3
+const VERSION := 4
 const SCHEMA_PATH := "res://addons/sparkwright/spec/effect-0.schema.json"
 const EFFECT_SCRIPT := "res://addons/sparkwright/runtime/sw_effect.gd"
 
@@ -128,6 +128,8 @@ static func _build(c: Dictionary, source_path: String) -> Dictionary:
 	root.drain_time = ctx.max_lifetime
 	root.bounds_radius = ctx.bounds_radius
 	root.priority = int(doc.get("priority", 50))
+	root.importance = String(doc.get("importance", ""))
+	root.layer_count = doc.get("layers", []).size()
 	root.param_specs = doc.get("params", {}).duplicate(true)
 	root.bindings = ctx.bindings
 	root.cues = ctx.cues

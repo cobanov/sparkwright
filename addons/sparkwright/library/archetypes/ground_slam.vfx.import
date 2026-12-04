@@ -1,7 +1,7 @@
 [remap]
 
 importer="sparkwright.vfx"
-importer_version=1003
+importer_version=1004
 type="PackedScene"
 uid="uid://qp87yn0u2yay"
 path="res://.godot/imported/ground_slam.vfx-7fd2cc24d992f410b9a961d96eca6aab.scn"

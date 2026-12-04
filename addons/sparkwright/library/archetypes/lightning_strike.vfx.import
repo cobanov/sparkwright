@@ -1,14 +1,15 @@
 [remap]
 
 importer="sparkwright.vfx"
-importer_version=1003
+importer_version=1004
 type="PackedScene"
-uid="uid://c5apevcwqetwj"
-valid=false
+uid="uid://6clrt07jqgcj"
+path="res://.godot/imported/lightning_strike.vfx-f22ca5097ae39f65b1994ecdb63d13e6.scn"
 
 [deps]
 
 source_file="res://addons/sparkwright/library/archetypes/lightning_strike.vfx"
+dest_files=["res://.godot/imported/lightning_strike.vfx-f22ca5097ae39f65b1994ecdb63d13e6.scn"]
 
 [params]
 

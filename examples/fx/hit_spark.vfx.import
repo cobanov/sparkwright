@@ -1,7 +1,7 @@
 [remap]
 
 importer="sparkwright.vfx"
-importer_version=1003
+importer_version=1004
 type="PackedScene"
 uid="uid://c13ml4wf6dh5m"
 path="res://.godot/imported/hit_spark.vfx-f62eb3d62e5db08ee1acfa8da86e1f2b.scn"

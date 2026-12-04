@@ -1,14 +1,15 @@
 [remap]
 
 importer="sparkwright.vfx"
-importer_version=1003
+importer_version=1004
 type="PackedScene"
-uid="uid://dy2jnua1r4mjc"
-valid=false
+uid="uid://baj6p1g1w4cqs"
+path="res://.godot/imported/laser_beam.vfx-1c24a20ebc9c2072fbcd0dd4ccb4d690.scn"
 
 [deps]
 
 source_file="res://addons/sparkwright/library/archetypes/laser_beam.vfx"
+dest_files=["res://.godot/imported/laser_beam.vfx-1c24a20ebc9c2072fbcd0dd4ccb4d690.scn"]
 
 [params]
 

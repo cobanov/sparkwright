@@ -38,7 +38,7 @@ free them yourself.
 | `is_playing()`, `is_stopping()`, `get_time()` | State. |
 | `signal cue(name, data)` | A `cue` layer of this effect fired. |
 | `signal finished` | Emitted when a one-shot effect is completely done, or after a stop. |
-| `effect_id`, `duration`, `loop`, `priority`, `bounds_radius` | Read-only values written by the compiler. |
+| `effect_id`, `duration`, `loop`, `priority`, `bounds_radius`, `importance`, `layer_count` | Read-only values written by the compiler. |
 
 A `.vfx` file can also be dragged into a scene like any `PackedScene`; it plays on
 start (`autoplay`) and loops if the effect loops.

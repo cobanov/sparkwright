@@ -1,10 +1,32 @@
 {
-  "effects": ["hit_spark", "muzzle_flash", "explosion", "melee_slash", "projectile_trail"],
+  "effects": [
+    "hit_spark",
+    "muzzle_flash",
+    "explosion",
+    "melee_slash",
+    "projectile_trail"
+  ],
   "size": "192x192",
   "camera_overrides": {
-    "muzzle_flash": { "camera": "side", "yaw": -90, "position": "0,0.6,0" },
-    "projectile_trail": { "position": "-2.5,0.6,0", "move_to": "2.5,0.6,0" }
+    "muzzle_flash": {
+      "camera": "side",
+      "yaw": -90,
+      "position": "0,0.6,0"
+    },
+    "projectile_trail": {
+      "position": "-2.5,0.6,0",
+      "move_to": "2.5,0.6,0"
+    }
   },
-  "max_rmse": 0.01,
-  "max_changed": 0.002
+  "thresholds": {
+    "forward_plus": {
+      "max_rmse": 0.01,
+      "max_changed": 0.002
+    },
+    "mobile": {
+      "max_rmse": 0.02,
+      "max_changed": 0.006
+    }
+  },
+  "thresholds_note": "Forward+ on lavapipe is bit-identical run to run. Mobile is not: velocity-aligned sparks differ by up to rmse 0.01 / 0.25% pixels between identical runs, so its threshold is wider. A real regression (a changed color, size or timing) moves rmse well above 0.05."
 }

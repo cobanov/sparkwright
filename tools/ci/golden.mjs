@@ -62,7 +62,8 @@ for (const id of cfg.effects) {
     "compare", sheet, golden, join(out, id, "diff.png")], { encoding: "utf8" });
   const line = (c.stdout || "").split("\n").find((l) => l.startsWith("SPARKWRIGHT_JSON "));
   const m = line ? JSON.parse(line.slice(17)) : { error: c.stderr };
-  const ok = !m.error && m.size_match && m.rmse <= cfg.max_rmse && m.changed <= cfg.max_changed;
+  const lim = cfg.thresholds[o.renderer] ?? cfg.thresholds.forward_plus;
+  const ok = !m.error && m.size_match && m.rmse <= lim.max_rmse && m.changed <= lim.max_changed;
   report.push({ id, status: ok ? "ok" : "FAIL", ...m });
   if (!ok) failed++;
 }

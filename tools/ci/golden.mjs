@@ -63,11 +63,11 @@ for (const id of cfg.effects) {
   const line = (c.stdout || "").split("\n").find((l) => l.startsWith("SPARKWRIGHT_JSON "));
   const m = line ? JSON.parse(line.slice(17)) : { error: c.stderr };
   const lim = cfg.thresholds[o.renderer] ?? cfg.thresholds.forward_plus;
-  const ok = !m.error && m.size_match && m.rmse <= lim.max_rmse && m.changed <= lim.max_changed;
+  const ok = !m.error && m.size_match && m.rmse <= lim.max_rmse && m.changed <= lim.max_changed && (lim.max_tile === undefined || m.max_tile <= lim.max_tile);
   report.push({ id, status: ok ? "ok" : "FAIL", ...m });
   if (!ok) failed++;
 }
-for (const x of report) console.log(`${x.status.padEnd(15)} ${x.id.padEnd(18)} rmse=${x.rmse ?? "-"} changed=${x.changed ?? "-"}${x.error ? " " + x.error : ""}`);
+for (const x of report) console.log(`${x.status.padEnd(15)} ${x.id.padEnd(18)} rmse=${x.rmse ?? "-"} changed=${x.changed ?? "-"} max_tile=${x.max_tile ?? "-"}${x.error ? " " + x.error : ""}`);
 writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
 if (failed && !o.update) {
   console.error(`${failed} golden comparison(s) failed; diffs are in ${out}/<effect>/diff.png`);

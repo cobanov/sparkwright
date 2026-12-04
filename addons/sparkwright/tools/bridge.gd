@@ -12,7 +12,8 @@ extends SceneTree
 ##   stack OUT A B...  stacks PNG images vertically into OUT (before/after sheets)
 ##   compare A B [DIFF_OUT]  color comparison of two images (golden tests):
 ##                 {"rmse": RGB RMSE 0-1, "changed": fraction of pixels whose
-##                 color channel differs by more than 0.1, "size_match": bool}
+##                 color channel differs by more than 0.1, "max_tile": largest mean
+##                 color difference over an 8x8 block, "size_match": bool}
 ## Output: a line "SPARKWRIGHT_JSON <json>". Exit code 0 even when the effect has
 ## errors (they are data); 2 for bad usage.
 
@@ -109,6 +110,13 @@ func _compare(a_path: String, b_path: String, diff_path: String) -> Dictionary:
 	var sum := 0.0
 	var changed := 0
 	var n := a.get_width() * a.get_height()
+	# Mean color difference per TILE x TILE block. Whole-image averages hide a
+	# change confined to a small effect (a recolored spark is 0.02% of a sheet);
+	# a block average still catches it while averaging out per-pixel noise.
+	const TILE := 8
+	var tiles_x := ceili(a.get_width() / float(TILE))
+	var tile_sum := PackedFloat32Array()
+	tile_sum.resize(tiles_x * ceili(a.get_height() / float(TILE)))
 	for y in a.get_height():
 		for x in a.get_width():
 			# Compare color, not luminance: a hue shift at equal brightness is a
@@ -121,6 +129,7 @@ func _compare(a_path: String, b_path: String, diff_path: String) -> Dictionary:
 			var db := ca.b - cb.b
 			sum += (dr * dr + dg * dg + db * db) / 3.0
 			var d := maxf(absf(dr), maxf(absf(dg), absf(db)))
+			tile_sum[(y / TILE) * tiles_x + x / TILE] += (absf(dr) + absf(dg) + absf(db)) / 3.0
 			if d > 0.1:
 				changed += 1
 			if diff:
@@ -128,7 +137,11 @@ func _compare(a_path: String, b_path: String, diff_path: String) -> Dictionary:
 				diff.set_pixel(x, y, Color(minf(d * 4.0, 1.0), lb * 0.3, lb * 0.3))
 	if diff:
 		diff.save_png(diff_path)
-	return {"size_match": true, "rmse": snappedf(sqrt(sum / n), 0.00001), "changed": snappedf(float(changed) / n, 0.00001)}
+	var max_tile := 0.0
+	for s in tile_sum:
+		max_tile = maxf(max_tile, s / float(TILE * TILE))
+	return {"size_match": true, "rmse": snappedf(sqrt(sum / n), 0.00001), "changed": snappedf(float(changed) / n, 0.00001),
+		"max_tile": snappedf(max_tile, 0.00001)}
 
 
 func _count(n: Node) -> int:

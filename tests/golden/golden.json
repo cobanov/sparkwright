@@ -21,11 +21,13 @@
   "thresholds": {
     "forward_plus": {
       "max_rmse": 0.01,
-      "max_changed": 0.002
+      "max_changed": 0.002,
+      "max_tile": 0.015
     },
     "mobile": {
       "max_rmse": 0.02,
-      "max_changed": 0.006
+      "max_changed": 0.006,
+      "max_tile": 0.03
     }
   },
   "thresholds_note": "Forward+ on lavapipe is bit-identical run to run. Mobile is not: velocity-aligned sparks differ by up to rmse 0.01 / 0.25% pixels between identical runs, so its threshold is wider. A real regression (a changed color, size or timing) moves rmse well above 0.05."

@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="ParticleProcessMaterial" id="ppm"]
+direction = Vector3(0, 1, 0)
+spread = 40.0
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, -6, 0)
+damping_min = 1.0
+damping_max = 2.0
+scale_min = 0.5
+scale_max = 1.5
+color = Color(1, 0.6, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(3, 2, 1, 1)
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("mat")
+size = Vector2(0.08, 0.08)
+
+[node name="DeterminismBurst" type="Node3D"]
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.3, 0)
+emitting = true
+amount = 64
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+use_fixed_seed = true
+seed = 1234
+process_material = SubResource("ppm")
+draw_pass_1 = SubResource("quad")

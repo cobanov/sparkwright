@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://addons/sparkwright/library/textures/star_flare.png" id="1_dr0xt"]
+[ext_resource type="Shader" path="res://reference/shaders/velocity_streak.gdshader" id="2_nsp0r"]
+[ext_resource type="Texture2D" path="res://addons/sparkwright/library/textures/spark_streak.png" id="3_bgxyr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5jwy2"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+depth_draw_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(6, 4.1411767, 1.5058825, 1)
+albedo_texture = ExtResource("1_dr0xt")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_on68u"]
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_ob8ow"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.6901961, 0.2509804, 1, 1, 0.1882353, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_hvd7m"]
+gradient = SubResource("Gradient_ob8ow")
+
+[sub_resource type="Curve" id="Curve_g0htl"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_2mrhw"]
+curve = SubResource("Curve_g0htl")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dc6bu"]
+lifetime_randomness = 0.5
+particle_flag_align_y = true
+emission_shape = 1
+emission_sphere_radius = 0.05
+direction = Vector3(0, 1, 0)
+spread = 35.0
+initial_velocity_min = 4.0
+initial_velocity_max = 9.0
+gravity = Vector3(0, -12, 0)
+damping_min = 2.0
+damping_max = 2.0
+scale_min = 0.05
+scale_max = 0.09
+scale_curve = SubResource("CurveTexture_2mrhw")
+color_ramp = SubResource("GradientTexture1D_hvd7m")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ly03r"]
+render_priority = 0
+shader = ExtResource("2_nsp0r")
+shader_parameter/tex = ExtResource("3_bgxyr")
+shader_parameter/intensity = 3.0
+shader_parameter/stretch = 5.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_83xau"]
+material = SubResource("ShaderMaterial_ly03r")
+
+[sub_resource type="Animation" id="Animation_eupoq"]
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("flash:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.08),
+"transitions": PackedFloat32Array(0.4, 0.4, 0.4),
+"update": 0,
+"values": [Vector3(0.2, 0.2, 0.2), Vector3(1.2, 1.2, 1.2), Vector3(0.6, 0.6, 0.6)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("flash:transparency")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.08),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("flash:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.08),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("sparks:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("light:light_energy")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [3.0, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_7nrl7"]
+_data = {
+&"play": SubResource("Animation_eupoq")
+}
+
+[node name="hit_spark" type="Node3D" unique_id=934672821]
+
+[node name="flash" type="MeshInstance3D" parent="." unique_id=33813922]
+material_override = SubResource("StandardMaterial3D_5jwy2")
+mesh = SubResource("QuadMesh_on68u")
+
+[node name="sparks" type="GPUParticles3D" parent="." unique_id=1207793886]
+emitting = false
+amount = 24
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+use_fixed_seed = true
+seed = 474095993
+fixed_fps = 0
+interpolate = false
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+process_material = SubResource("ParticleProcessMaterial_dc6bu")
+draw_pass_1 = SubResource("QuadMesh_83xau")
+
+[node name="light" type="OmniLight3D" parent="." unique_id=991875579]
+light_color = Color(1, 0.6901961, 0.2509804, 1)
+light_energy = 0.0
+omni_range = 3.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1461385037]
+libraries/ = SubResource("AnimationLibrary_7nrl7")
+autoplay = &"play"

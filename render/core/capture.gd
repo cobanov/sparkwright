@@ -1,0 +1,231 @@
+class_name SwCapture
+extends Node
+## Renders an effect scene in a SubViewport frame by frame and writes PNG frames,
+## a labeled contact sheet and per-frame metrics. Requires a real rendering driver
+## (not --headless) and the process to run with --fixed-fps for determinism.
+
+const SHEET_COLUMNS := 6
+const SHEET_CELLS := 18
+const DENSE_FRAMES := 6  # first 100 ms at 60 fps
+const METRIC_WIDTH := 128
+const COVERAGE_THRESHOLD := 0.03
+
+
+## job keys: effect (res:// path or PackedScene), out_dir, fps (60), duration (s),
+## size ([w, h]), camera, background, radius (m), warmup (frames),
+## save_frames (bool), sheet (bool), label (String).
+func render(job: Dictionary) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
+	var fps: int = job.get("fps", 60)
+	var duration: float = job.get("duration", 1.0)
+	var size: Vector2i = _vec2i(job.get("size", [512, 512]))
+	var camera: String = job.get("camera", "three_quarter")
+	var background: String = job.get("background", "dark")
+	var radius: float = job.get("radius", 1.5)
+	var out_dir: String = job.get("out_dir", "user://out")
+	var save_frames: bool = job.get("save_frames", true)
+	DirAccess.make_dir_recursive_absolute(out_dir)
+
+	var vp := SubViewport.new()
+	vp.size = size
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var stage := SwStage.build(camera, background, radius, float(size.x) / size.y)
+	vp.add_child(stage)
+	var cam: Camera3D = stage.get_node("Camera")
+	cam.current = true
+
+	for i in int(job.get("warmup", 4)):
+		await _next_frame()
+	var baseline := _metric_image(vp.get_texture().get_image())
+
+	var scene: PackedScene = job.effect if job.effect is PackedScene else load(job.effect)
+	if scene == null:
+		vp.queue_free()
+		return {"error": "cannot load effect %s" % str(job.effect)}
+	var fx: Node = scene.instantiate()
+	_make_deterministic(fx, fps)
+	if fx is Node3D:
+		var pos = job.get("position", [0, 0, 0])
+		fx.position = Vector3(pos[0], pos[1], pos[2])
+		fx.rotation_degrees.y = float(job.get("yaw", 0.0))
+	vp.add_child(fx)
+	if fx.has_method("play"):
+		fx.play()
+
+	var n_frames := int(ceil(duration * fps))
+	var images: Array[Image] = []
+	var metrics: Array[Dictionary] = []
+	var mpp := SwStage.meters_per_pixel(cam, size.y)
+	var frames: Array[String] = []
+	for k in range(1, n_frames + 1):
+		await _next_frame()
+		var img := vp.get_texture().get_image()
+		images.append(img)
+		var m := _metrics(_metric_image(img), baseline, mpp * float(size.x) / METRIC_WIDTH)
+		m["t"] = float(k) / fps
+		metrics.append(m)
+		if save_frames:
+			var p := out_dir.path_join("frame_%04d.png" % k)
+			img.save_png(p)
+			frames.append(p)
+	var t_capture := Time.get_ticks_msec() - t0
+
+	var result := {
+		"frames": frames,
+		"metrics": metrics,
+		"fps": fps,
+		"size": [size.x, size.y],
+		"camera": camera,
+		"background": background,
+	}
+	if job.get("sheet", true):
+		var times := sheet_times(n_frames, fps)
+		var label: String = job.get("label", str(job.effect))
+		var sheet := await _contact_sheet(images, times, fps, "%s  |  %s, %s" % [label, camera, background])
+		var sp := out_dir.path_join("sheet.png")
+		sheet.save_png(sp)
+		result["sheet"] = sp
+	vp.queue_free()
+	result["ms_capture"] = t_capture
+	result["ms_total"] = Time.get_ticks_msec() - t0
+	return result
+
+
+## Frame indices (1-based) for the contact sheet: dense in the first 100 ms,
+## then evenly spread to the end.
+static func sheet_times(n_frames: int, fps: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var dense := mini(DENSE_FRAMES * fps / 60, n_frames)
+	var step := maxi(1, fps / 60)
+	for k in range(step, dense + 1, step):
+		out.append(k)
+	var rest := SHEET_CELLS - out.size()
+	var start := dense
+	for i in range(1, rest + 1):
+		var k := start + int(round(float(n_frames - start) * i / rest))
+		if k > out[out.size() - 1] and k <= n_frames:
+			out.append(k)
+	return out
+
+
+func _next_frame() -> void:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+
+
+static func _make_deterministic(node: Node, fps: int) -> void:
+	if node is GPUParticles3D:
+		var p := node as GPUParticles3D
+		p.use_fixed_seed = true
+		p.interpolate = false
+		p.fixed_fps = fps
+	for c in node.get_children():
+		_make_deterministic(c, fps)
+
+
+static func _vec2i(v) -> Vector2i:
+	if v is Vector2i:
+		return v
+	return Vector2i(int(v[0]), int(v[1]))
+
+
+static func _metric_image(img: Image) -> Image:
+	var m := img.duplicate() as Image
+	m.convert(Image.FORMAT_RGB8)
+	while m.get_width() >= METRIC_WIDTH * 2:
+		m.shrink_x2()
+	if m.get_width() != METRIC_WIDTH:
+		m.resize(METRIC_WIDTH, int(m.get_height() * float(METRIC_WIDTH) / m.get_width()), Image.INTERPOLATE_BILINEAR)
+	return m
+
+
+## Mean luminance, coverage (share of pixels that differ from the empty stage),
+## and the screen-space extent of the changed region in meters at target depth.
+static func _metrics(img: Image, base: Image, meters_per_px: float) -> Dictionary:
+	var a := img.get_data()
+	var b := base.get_data()
+	var w := img.get_width()
+	var h := img.get_height()
+	var lum_sum := 0.0
+	var peak := 0.0
+	var covered := 0
+	var min_x := w
+	var min_y := h
+	var max_x := -1
+	var max_y := -1
+	var i := 0
+	for y in h:
+		for x in w:
+			var l := (0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2]) / 255.0
+			var lb := (0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]) / 255.0
+			lum_sum += l
+			if l > peak:
+				peak = l
+			if absf(l - lb) > COVERAGE_THRESHOLD:
+				covered += 1
+				min_x = mini(min_x, x)
+				max_x = maxi(max_x, x)
+				min_y = mini(min_y, y)
+				max_y = maxi(max_y, y)
+			i += 3
+	var n := float(w * h)
+	var ext := [0.0, 0.0]
+	if max_x >= 0:
+		ext = [snappedf((max_x - min_x + 1) * meters_per_px, 0.01), snappedf((max_y - min_y + 1) * meters_per_px, 0.01)]
+	return {
+		"mean_luminance": snappedf(lum_sum / n, 0.0001),
+		"peak_luminance": snappedf(peak, 0.0001),
+		"coverage": snappedf(covered / n, 0.0001),
+		"extent_m": ext,
+	}
+
+
+func _contact_sheet(images: Array[Image], frames: PackedInt32Array, fps: int, title: String) -> Image:
+	var thumb := 200
+	var rows := int(ceil(frames.size() / float(SHEET_COLUMNS)))
+	var pad := 8
+	var label_h := 20
+	var header_h := 30
+	var w := SHEET_COLUMNS * (thumb + pad) + pad
+	var h := header_h + rows * (thumb + label_h + pad) + pad
+	var vp := SubViewport.new()
+	vp.size = Vector2i(w, h)
+	vp.transparent_bg = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var bg := ColorRect.new()
+	bg.color = Color("0c0d10")
+	bg.size = Vector2(w, h)
+	vp.add_child(bg)
+	var head := Label.new()
+	head.text = title
+	head.position = Vector2(pad, 6)
+	head.add_theme_font_size_override("font_size", 16)
+	head.add_theme_color_override("font_color", Color("e8eaef"))
+	vp.add_child(head)
+	for i in frames.size():
+		var k := frames[i]
+		var col := i % SHEET_COLUMNS
+		var row := i / SHEET_COLUMNS
+		var x := pad + col * (thumb + pad)
+		var y := header_h + row * (thumb + label_h + pad)
+		var img := images[k - 1].duplicate() as Image
+		img.resize(thumb, int(thumb * float(img.get_height()) / img.get_width()), Image.INTERPOLATE_LANCZOS)
+		var tr := TextureRect.new()
+		tr.texture = ImageTexture.create_from_image(img)
+		tr.position = Vector2(x, y)
+		vp.add_child(tr)
+		var lb := Label.new()
+		lb.text = "%d ms  (f%d)" % [int(round(1000.0 * k / fps)), k]
+		lb.position = Vector2(x + 2, y + thumb)
+		lb.add_theme_font_size_override("font_size", 13)
+		lb.add_theme_color_override("font_color", Color("aab0bc") if k > DENSE_FRAMES else Color("ffd27a"))
+		vp.add_child(lb)
+	await _next_frame()
+	await _next_frame()
+	var out := vp.get_texture().get_image()
+	vp.queue_free()
+	return out

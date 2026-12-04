@@ -1,0 +1,7 @@
+{
+  "hit_spark":        { "duration": 0.6, "radius": 1.5, "camera": "three_quarter" },
+  "muzzle_flash":     { "duration": 0.6, "radius": 1.0, "camera": "side", "yaw": -90, "position": "0,0.6,0" },
+  "explosion":        { "duration": 1.8, "radius": 3.0, "camera": "three_quarter" },
+  "melee_slash":      { "duration": 0.4, "radius": 1.5, "camera": "three_quarter" },
+  "projectile_trail": { "duration": 1.0, "radius": 3.0, "camera": "three_quarter" }
+}

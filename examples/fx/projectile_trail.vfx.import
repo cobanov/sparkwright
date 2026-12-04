@@ -1,7 +1,7 @@
 [remap]
 
 importer="sparkwright.vfx"
-importer_version=1002
+importer_version=1003
 type="PackedScene"
 uid="uid://4ivjh055xf7l"
 path="res://.godot/imported/projectile_trail.vfx-b368a88422780418423555ae6bdbd2f7.scn"

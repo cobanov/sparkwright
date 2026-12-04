@@ -4,11 +4,16 @@ extends EditorPlugin
 const VfxImportPlugin := preload("res://addons/sparkwright/import/vfx_import_plugin.gd")
 
 var _importer: EditorImportPlugin
+var _dock: Control
+var _last_selected := ""
 
 
 func _enter_tree() -> void:
 	_importer = VfxImportPlugin.new()
 	add_import_plugin(_importer)
+	_dock = SwPreviewDock.new()
+	add_control_to_dock(DOCK_SLOT_RIGHT_UL, _dock)
+	EditorInterface.get_file_system_dock().selection_changed.connect(_on_selection_changed)
 	add_tool_menu_item("Sparkwright: Reimport all effects", _reimport_all)
 	# Godot does not reimport plugin-imported files when the importer's format
 	# version changes (checked on 4.7.2), so do it ourselves once the scan is done.
@@ -29,9 +34,36 @@ func _disable_plugin() -> void:
 
 func _exit_tree() -> void:
 	remove_tool_menu_item("Sparkwright: Reimport all effects")
+	var fsd := EditorInterface.get_file_system_dock()
+	if fsd and fsd.selection_changed.is_connected(_on_selection_changed):
+		fsd.selection_changed.disconnect(_on_selection_changed)
+	if _dock:
+		remove_control_from_docks(_dock)
+		_dock.queue_free()
+		_dock = null
 	if _importer:
 		remove_import_plugin(_importer)
 		_importer = null
+
+
+## Previews the .vfx file selected in the FileSystem dock.
+func _on_selection_changed() -> void:
+	for p in EditorInterface.get_selected_paths():
+		if String(p).ends_with(".vfx") and p != _last_selected:
+			_last_selected = p
+			_dock.open(p)
+			return
+
+
+## Opening a .vfx (double-click) also previews it.
+func _handles(object: Object) -> bool:
+	return object is PackedScene and String(object.resource_path).ends_with(".vfx")
+
+
+func _edit(object: Object) -> void:
+	if object is PackedScene and String(object.resource_path).ends_with(".vfx"):
+		_last_selected = object.resource_path
+		_dock.open(object.resource_path)
 
 
 func _reimport_stale() -> void:

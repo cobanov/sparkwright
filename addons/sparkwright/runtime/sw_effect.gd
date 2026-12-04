@@ -1,3 +1,4 @@
+@tool
 class_name SwEffect
 extends Node3D
 ## Root script of every compiled effect. Plays the generated `play` animation,

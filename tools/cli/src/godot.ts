@@ -15,12 +15,20 @@ export interface RunResult {
   stderr: string;
 }
 
-export function run(args: string[], opts: { timeoutMs?: number } = {}): Promise<RunResult> {
+export function run(args: string[], opts: { timeoutMs?: number; doneMarker?: string } = {}): Promise<RunResult> {
   return new Promise((resolvePromise, reject) => {
     const child = spawn(godotBinary(), args, { stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (d) => (stdout += d));
+    let grace: NodeJS.Timeout | undefined;
+    child.stdout.on("data", (d) => {
+      stdout += d;
+      // Godot occasionally hangs while exiting after its work is done (seen with
+      // Metal on macOS). Once the result line is out, give it a moment, then stop it.
+      if (opts.doneMarker && !grace && stdout.includes(opts.doneMarker)) {
+        grace = setTimeout(() => child.kill("SIGKILL"), 3000);
+      }
+    });
     child.stderr.on("data", (d) => (stderr += d));
     const timer = setTimeout(() => child.kill("SIGKILL"), opts.timeoutMs ?? 120_000);
     child.on("error", (e: any) =>
@@ -34,6 +42,7 @@ export function run(args: string[], opts: { timeoutMs?: number } = {}): Promise<
     );
     child.on("close", (code) => {
       clearTimeout(timer);
+      if (grace) clearTimeout(grace);
       resolvePromise({ code: code ?? -1, stdout, stderr });
     });
   });
@@ -85,7 +94,7 @@ export async function renderOnce(project: string, job: Record<string, unknown>):
     if (v === undefined || v === null) continue;
     args.push(`--${k}`, typeof v === "object" ? JSON.stringify(v) : String(v));
   }
-  const r = await run(args);
+  const r = await run(args, { doneMarker: "SPARKWRIGHT_RESULT " });
   const line = r.stdout.split("\n").find((l) => l.startsWith("SPARKWRIGHT_RESULT "));
   if (!line) throw new Error(`render failed (exit ${r.code}):\n${r.stderr.slice(-2000)}`);
   const resultPath = line.split(" ")[1];

@@ -9,7 +9,7 @@
 // addons/sparkwright/library/archetypes/previews/<id>.png.
 // Usage: node tools/ci/archetypes.mjs [--out DIR] [--only a,b] [--previews] [--presets all|default]
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -60,6 +60,8 @@ for (const id of ids) {
     });
   }
 }
+// Old results must not count as this run's.
+for (const j of jobs) rmSync(join(j.out, "result.json"), { force: true });
 const jobFile = join(out, "jobs.json");
 writeFileSync(jobFile, JSON.stringify(jobs.map(({ _id, ...j }) => j), null, 2));
 const godot = process.env.SPARKWRIGHT_GODOT || "godot";
@@ -68,8 +70,12 @@ if (o.renderer) args.push("--rendering-method", o.renderer);
 args.push("res://addons/sparkwright/render/render_main.tscn", "--", "--job", jobFile);
 if (o["expect-driver"]) args.push("--expect-driver", o["expect-driver"]);
 const t0 = Date.now();
-const r = spawnSync(godot, args, { encoding: "utf8", maxBuffer: 64 << 20 });
-if (r.status !== 0) {
+// Godot occasionally hangs while exiting after its work is done (seen with Metal on
+// macOS), so the run has a deadline; a run stopped by it is fine if every job wrote
+// its result.
+const r = spawnSync(godot, args, { encoding: "utf8", maxBuffer: 64 << 20, timeout: (60 + 5 * jobs.length) * 1000 });
+const allResults = jobs.every((j) => existsSync(join(j.out, "result.json")));
+if (r.status !== 0 && !(r.signal && allResults)) {
   console.error(r.stdout.slice(-4000), r.stderr.slice(-4000));
   console.error(`render failed with exit ${r.status}`);
   process.exit(1);

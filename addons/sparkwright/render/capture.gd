@@ -187,6 +187,7 @@ static func _metrics(img: Image, base: Image, meters_per_px: float) -> Dictionar
 	var w := img.get_width()
 	var h := img.get_height()
 	var lum_sum := 0.0
+	var delta_sum := 0.0
 	var peak := 0.0
 	var covered := 0
 	var clipped := 0
@@ -200,6 +201,7 @@ static func _metrics(img: Image, base: Image, meters_per_px: float) -> Dictionar
 			var l := (0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2]) / 255.0
 			var lb := (0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]) / 255.0
 			lum_sum += l
+			delta_sum += absf(l - lb)
 			if l > peak:
 				peak = l
 			if l >= 0.98 and lb < 0.98:
@@ -219,6 +221,9 @@ static func _metrics(img: Image, base: Image, meters_per_px: float) -> Dictionar
 		"mean_luminance": snappedf(lum_sum / n, 0.0001),
 		"peak_luminance": snappedf(peak, 0.0001),
 		"coverage": snappedf(covered / n, 0.0001),
+		# Mean absolute luminance change against the empty stage: how much the effect
+		# shows, whether it brightens (additive) or darkens (smoke).
+		"energy": snappedf(delta_sum / n, 0.0001),
 		# Share of the frame the effect pushed to white (it was not white before).
 		"clipped": snappedf(clipped / n, 0.0001),
 		"extent_m": ext,

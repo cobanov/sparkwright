@@ -137,7 +137,8 @@ export async function render(file: string, o: RenderOptions = {}): Promise<any> 
   const v = validate(file);
   if (!v.ok) return { ok: false, diagnostics: v.diagnostics };
   const project = findProject(o.project, file);
-  const id = loadEffect(file).doc.id;
+  const doc = loadEffect(file).doc;
+  const id = doc.id;
   const opts: Record<string, unknown> = {
     camera: o.camera, background: o.background, size: o.size,
     duration: o.duration, frames: o.frames || undefined, params: o.params, solo: o.solo,
@@ -162,6 +163,19 @@ export async function render(file: string, o: RenderOptions = {}): Promise<any> 
   if (result.error) return { ok: false, error: result.error };
   const res: any = { ok: true, via, ms: Date.now() - t0, sheet: result.sheet, out, frames: result.frames,
     stats: result.stats, warnings: result.warnings, summary: summarize(result) };
+  // Honest areas: the drawn width should match the declared gameplay area. The
+  // extent is measured across the screen at the effect's depth, so this is a check
+  // for gross mismatches, not a precise measurement.
+  if (doc.area && res.summary.max_extent_m) {
+    const a = doc.area;
+    const width = a.shape === "rect" ? a.size?.[0] : 2 * (a.radius ?? 0);
+    if (width > 0) {
+      const fill = Number((res.summary.max_extent_m[0] / width).toFixed(2));
+      res.summary.area_fill = fill;
+      if (fill < 0.8) res.warnings = [...(res.warnings ?? []), `the effect spans ${fill}x the width of its gameplay area; it under-reports the area`];
+      else if (fill > 1.35) res.warnings = [...(res.warnings ?? []), `the effect spans ${fill}x the width of its gameplay area; it looks bigger than it is`];
+    }
+  }
   if (o.compare_rev) {
     const old = historyFile(file, id, o.compare_rev);
     if (!old) return { ok: false, error: `revision ${o.compare_rev} is not in the history of ${id}` };
@@ -186,6 +200,14 @@ export function summarize(r: any): any {
   const visible = m.filter((x) => x.coverage > 0.0005);
   const last = visible.length ? visible[visible.length - 1].t : 0;
   const maxExtent = m.reduce((a, x) => [Math.max(a[0], x.extent_m?.[0] ?? 0), Math.max(a[1], x.extent_m?.[1] ?? 0)], [0, 0]);
+  // Timing shape from the energy curve (mean luminance change against the empty
+  // stage): a strong hit peaks early and halves fast, then dissipates quietly.
+  const energy = (x: any) => x.energy ?? 0;
+  let top = m[0];
+  for (const x of m) if (energy(x) > energy(top)) top = x;
+  const first = visible.length ? visible[0].t : 0;
+  const after = m.filter((x) => x.t > top.t);
+  const half = after.find((x) => energy(x) < energy(top) * 0.5);
   return {
     peak_brightness_time: Number(peak.t.toFixed(3)),
     peak_mean_luminance: peak.mean_luminance,
@@ -193,6 +215,10 @@ export function summarize(r: any): any {
     peak_coverage_time: Number(widest.t.toFixed(3)),
     peak_clipped: Math.max(0, ...m.map((x) => x.clipped ?? 0)),
     last_visible_time: Number(last.toFixed(3)),
+    peak_energy_time: Number(top.t.toFixed(3)),
+    attack_s: Number(Math.max(0, top.t - first).toFixed(3)),
+    half_life_s: half ? Number((half.t - top.t).toFixed(3)) : null,
+    linger_s: Number(Math.max(0, last - top.t).toFixed(3)),
     max_extent_m: maxExtent,
     frames: m.length,
   };

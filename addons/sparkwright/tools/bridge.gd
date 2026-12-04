@@ -10,9 +10,9 @@ extends SceneTree
 ##   stats FILE    {"stats": {...}} from SwStats (includes the time series)
 ##   migrate FILE  {"document": {...}, "from": N, "to": N} (does not write the file)
 ##   stack OUT A B...  stacks PNG images vertically into OUT (before/after sheets)
-##   compare A B [DIFF_OUT]  perceptual comparison of two images (golden tests):
-##                 {"rmse": luminance RMSE 0-1, "changed": fraction of pixels whose
-##                 luminance differs by more than 0.1, "size_match": bool}
+##   compare A B [DIFF_OUT]  color comparison of two images (golden tests):
+##                 {"rmse": RGB RMSE 0-1, "changed": fraction of pixels whose
+##                 color channel differs by more than 0.1, "size_match": bool}
 ## Output: a line "SPARKWRIGHT_JSON <json>". Exit code 0 even when the effect has
 ## errors (they are data); 2 for bad usage.
 
@@ -111,13 +111,20 @@ func _compare(a_path: String, b_path: String, diff_path: String) -> Dictionary:
 	var n := a.get_width() * a.get_height()
 	for y in a.get_height():
 		for x in a.get_width():
-			var la := a.get_pixel(x, y).get_luminance()
-			var lb := b.get_pixel(x, y).get_luminance()
-			var d := absf(la - lb)
-			sum += d * d
+			# Compare color, not luminance: a hue shift at equal brightness is a
+			# regression too. rmse is over the three channels; a pixel counts as
+			# changed when any channel moves by more than 0.1.
+			var ca := a.get_pixel(x, y)
+			var cb := b.get_pixel(x, y)
+			var dr := ca.r - cb.r
+			var dg := ca.g - cb.g
+			var db := ca.b - cb.b
+			sum += (dr * dr + dg * dg + db * db) / 3.0
+			var d := maxf(absf(dr), maxf(absf(dg), absf(db)))
 			if d > 0.1:
 				changed += 1
 			if diff:
+				var lb := cb.get_luminance()
 				diff.set_pixel(x, y, Color(minf(d * 4.0, 1.0), lb * 0.3, lb * 0.3))
 	if diff:
 		diff.save_png(diff_path)

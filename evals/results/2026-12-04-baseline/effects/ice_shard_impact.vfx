@@ -1,0 +1,142 @@
+{
+  "format": 0,
+  "id": "ice_shard_impact",
+  "description": "Hard-surface bullet or melee impact: star flash, a cone of stretched sparks, a puff of dust and a light pulse.",
+  "duration": 0.7,
+  "bounds_radius": 2.8,
+  "tags": ["impact", "spark", "metal"],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#9fe8ff",
+      "description": "Main color"
+    },
+    "power": {
+      "type": "float",
+      "default": 2,
+      "min": 1,
+      "max": 6,
+      "description": "Spark brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "flash",
+      "type": "mesh",
+      "duration": 0.08,
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 0.6,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:flare_6pt",
+        "color": "$tint",
+        "intensity": 6
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.2], [0.03, 1.2], [0.08, 0.6]],
+          "ease": "out_quad"
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.08, 0]]
+        }
+      }
+    },
+    {
+      "id": "sparks",
+      "type": "particles",
+      "emit": {
+        "burst": 24,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.05
+        },
+        "direction": [0, 1, 0],
+        "spread": 70
+      },
+      "lifetime": {
+        "min": 0.25,
+        "max": 0.5
+      },
+      "motion": {
+        "speed": {
+          "min": 2.5,
+          "max": 5
+        },
+        "gravity": [0, -12, 0],
+        "drag": 2.5,
+        "align": "velocity",
+        "stretch": 3
+      },
+      "size": {
+        "base": {
+          "min": 0.1,
+          "max": 0.18
+        },
+        "over_life": [[0, 1], [1, 0]]
+      },
+      "color": {
+        "over_life": [[0, "#ffffff", 1], [0.3, "#7fdcff", 1], [1, "#2a6bd8", 0]],
+        "intensity": "$power"
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:spark_streak"
+      },
+      "max_particles": 32
+    },
+    {
+      "id": "dust",
+      "type": "particles",
+      "emit": {
+        "burst": 6,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.05
+        },
+        "direction": [0, 1, 0],
+        "spread": 50
+      },
+      "lifetime": {
+        "min": 0.5,
+        "max": 0.7
+      },
+      "motion": {
+        "speed": {
+          "min": 0.3,
+          "max": 0.7
+        },
+        "drag": 3
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.4,
+          "max": 0.6
+        },
+        "over_life": [[0, 0.5], [1, 1.4]]
+      },
+      "color": {
+        "over_life": [[0, "#a8e6ff", 0.5], [1, "#6fb8e8", 0]]
+      },
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "lib:smoke_puff_2x2"
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "duration": 0.12,
+      "color": "$tint",
+      "range": 3,
+      "energy": {
+        "keys": [[0, 3], [0.12, 0]]
+      }
+    }
+  ]
+}

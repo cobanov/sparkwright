@@ -1,0 +1,104 @@
+{
+  "format": 0,
+  "id": "fireball_projectile",
+  "description": "Looping energy projectile to attach to a moving node: a pulsing core, a fresnel shell and a world-space trail of motes.",
+  "duration": 1,
+  "loop": true,
+  "bounds_radius": 1.5,
+  "tags": ["projectile", "magic", "loop"],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#ff7a1a",
+      "description": "Main color"
+    },
+    "power": {
+      "type": "float",
+      "default": 3,
+      "min": 0.5,
+      "max": 8,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "core",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 0.8,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:energy_orb",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.9], [0.5, 1.1], [1, 0.9]],
+          "ease": "in_out_quad"
+        },
+        "rotation": {
+          "keys": [[0, 0], [1, 180]]
+        }
+      }
+    },
+    {
+      "id": "shell",
+      "type": "mesh",
+      "mesh": "lib:sphere",
+      "size": 0.35,
+      "material": {
+        "shader": "fresnel",
+        "color": "$tint",
+        "intensity": 2,
+        "fresnel_power": 3
+      }
+    },
+    {
+      "id": "trail",
+      "type": "particles",
+      "space": "world",
+      "emit": {
+        "rate": 45,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.08
+        }
+      },
+      "lifetime": {
+        "min": 0.6,
+        "max": 1
+      },
+      "motion": {
+        "speed": {
+          "min": 0.1,
+          "max": 0.4
+        },
+        "drag": 2
+      },
+      "size": {
+        "base": {
+          "min": 0.18,
+          "max": 0.32
+        },
+        "over_life": [[0, 1], [1, 0]]
+      },
+      "color": {
+        "over_life": [[0, "#ffffff", 1], [0.3, "$tint", 0.8], [1, "$tint", 0]],
+        "intensity": 2
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_soft"
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "color": "$tint",
+      "range": 2.5,
+      "energy": 1.5
+    }
+  ]
+}

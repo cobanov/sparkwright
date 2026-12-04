@@ -1,0 +1,1237 @@
+[
+  {
+    "id": "pistol_hit_metal",
+    "effect": "effects/pistol_hit_metal.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 18
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0026"
+      },
+      {
+        "name": "visible on bright",
+        "ok": false,
+        "detail": "peak_coverage=0.0012"
+      },
+      {
+        "name": "peak brightness at 0-0.05 s",
+        "ok": true,
+        "detail": 0.017
+      },
+      {
+        "name": "ends at 0.2-0.7 s",
+        "ok": true,
+        "detail": 0.233
+      },
+      {
+        "name": "size 0.3-2.5 m",
+        "ok": true,
+        "detail": 2
+      }
+    ],
+    "metric_score": 0.909,
+    "metric_pass": true,
+    "sheet": "renders/pistol_hit_metal/dark/sheet.png"
+  },
+  {
+    "id": "rifle_hit_dirt",
+    "effect": "effects/rifle_hit_dirt.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 22
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0114"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0082"
+      },
+      {
+        "name": "peak brightness at 0-0.25 s",
+        "ok": false,
+        "detail": 0.6
+      },
+      {
+        "name": "ends at 0.6-1.6 s",
+        "ok": true,
+        "detail": 1.05
+      },
+      {
+        "name": "size 0.5-4 m",
+        "ok": true,
+        "detail": 3.2
+      }
+    ],
+    "metric_score": 0.909,
+    "metric_pass": true,
+    "sheet": "renders/rifle_hit_dirt/dark/sheet.png"
+  },
+  {
+    "id": "shotgun_muzzle",
+    "effect": "effects/shotgun_muzzle.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": false,
+        "detail": 5
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 16
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0897"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0344"
+      },
+      {
+        "name": "peak brightness at 0-0.04 s",
+        "ok": true,
+        "detail": 0.017
+      },
+      {
+        "name": "ends at 0.2-0.8 s",
+        "ok": true,
+        "detail": 0.467
+      },
+      {
+        "name": "size 0.3-2.5 m",
+        "ok": true,
+        "detail": 2.43
+      }
+    ],
+    "metric_score": 0.909,
+    "metric_pass": true,
+    "sheet": "renders/shotgun_muzzle/dark/sheet.png"
+  },
+  {
+    "id": "grenade_explosion",
+    "effect": "effects/grenade_explosion.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 12",
+        "ok": true,
+        "detail": 5
+      },
+      {
+        "name": "peak particles <= 650",
+        "ok": true,
+        "detail": 44
+      },
+      {
+        "name": "emitters <= 6",
+        "ok": true,
+        "detail": 3
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0483"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0261"
+      },
+      {
+        "name": "peak brightness at 0-0.15 s",
+        "ok": false,
+        "detail": 0.217
+      },
+      {
+        "name": "ends at 1-2.6 s",
+        "ok": true,
+        "detail": 1.2
+      },
+      {
+        "name": "size 2-10 m",
+        "ok": true,
+        "detail": 4.52
+      }
+    ],
+    "metric_score": 0.909,
+    "metric_pass": true,
+    "sheet": "renders/grenade_explosion/dark/sheet.png"
+  },
+  {
+    "id": "barrel_explosion_big",
+    "effect": "effects/barrel_explosion_big.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 12",
+        "ok": true,
+        "detail": 5
+      },
+      {
+        "name": "peak particles <= 650",
+        "ok": true,
+        "detail": 58
+      },
+      {
+        "name": "emitters <= 6",
+        "ok": true,
+        "detail": 3
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0755"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.039"
+      },
+      {
+        "name": "peak brightness at 0-0.25 s",
+        "ok": false,
+        "detail": 0.383
+      },
+      {
+        "name": "ends at 1.5-4 s",
+        "ok": true,
+        "detail": 2.483
+      },
+      {
+        "name": "size 3-14 m",
+        "ok": true,
+        "detail": 10.39
+      }
+    ],
+    "metric_score": 0.909,
+    "metric_pass": true,
+    "sheet": "renders/barrel_explosion_big/dark/sheet.png"
+  },
+  {
+    "id": "fireball_projectile",
+    "effect": "effects/fireball_projectile.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=true"
+      },
+      {
+        "name": "draw calls <= 8",
+        "ok": true,
+        "detail": 3
+      },
+      {
+        "name": "peak particles <= 220",
+        "ok": true,
+        "detail": 37
+      },
+      {
+        "name": "emitters <= 4",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0729"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0333"
+      },
+      {
+        "name": "size 0.2-3 m",
+        "ok": true,
+        "detail": 2.16
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/fireball_projectile/dark/sheet.png"
+  },
+  {
+    "id": "ice_shard_impact",
+    "effect": "effects/ice_shard_impact.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 8",
+        "ok": true,
+        "detail": 3
+      },
+      {
+        "name": "peak particles <= 220",
+        "ok": true,
+        "detail": 30
+      },
+      {
+        "name": "emitters <= 4",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0257"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0055"
+      },
+      {
+        "name": "peak brightness at 0-0.1 s",
+        "ok": true,
+        "detail": 0.017
+      },
+      {
+        "name": "ends at 0.4-1.2 s",
+        "ok": true,
+        "detail": 0.583
+      },
+      {
+        "name": "size 0.5-4 m",
+        "ok": true,
+        "detail": 1.89
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/ice_shard_impact/dark/sheet.png"
+  },
+  {
+    "id": "sword_swing_fire",
+    "effect": "effects/sword_swing_fire.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": true,
+        "detail": 3
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 18
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.1169"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0568"
+      },
+      {
+        "name": "peak brightness at 0.03-0.2 s",
+        "ok": true,
+        "detail": 0.1
+      },
+      {
+        "name": "ends at 0.25-0.6 s",
+        "ok": true,
+        "detail": 0.3
+      },
+      {
+        "name": "size 0.6-3 m",
+        "ok": false,
+        "detail": 3.26
+      }
+    ],
+    "metric_score": 0.909,
+    "metric_pass": true,
+    "sheet": "renders/sword_swing_fire/dark/sheet.png"
+  },
+  {
+    "id": "dagger_stab",
+    "effect": "effects/dagger_stab.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": true,
+        "detail": 3
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 11
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0048"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.002"
+      },
+      {
+        "name": "peak brightness at 0-0.06 s",
+        "ok": true,
+        "detail": 0.017
+      },
+      {
+        "name": "ends at 0.2-0.7 s",
+        "ok": true,
+        "detail": 0.533
+      },
+      {
+        "name": "size 0.2-2 m",
+        "ok": true,
+        "detail": 0.85
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/dagger_stab/dark/sheet.png"
+  },
+  {
+    "id": "heal_burst",
+    "effect": "effects/heal_burst.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 8",
+        "ok": true,
+        "detail": 4
+      },
+      {
+        "name": "peak particles <= 220",
+        "ok": true,
+        "detail": 36
+      },
+      {
+        "name": "emitters <= 4",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.059"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0333"
+      },
+      {
+        "name": "peak brightness at 0.05-0.6 s",
+        "ok": true,
+        "detail": 0.367
+      },
+      {
+        "name": "ends at 0.8-2 s",
+        "ok": false,
+        "detail": 2.15
+      },
+      {
+        "name": "size 0.8-4 m",
+        "ok": true,
+        "detail": 2.23
+      }
+    ],
+    "metric_score": 0.909,
+    "metric_pass": true,
+    "sheet": "renders/heal_burst/dark/sheet.png"
+  },
+  {
+    "id": "poison_cloud",
+    "effect": "effects/poison_cloud.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=true"
+      },
+      {
+        "name": "draw calls <= 8",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "peak particles <= 220",
+        "ok": true,
+        "detail": 34
+      },
+      {
+        "name": "emitters <= 4",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0618"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.031"
+      },
+      {
+        "name": "size 1-6 m",
+        "ok": true,
+        "detail": 4.62
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/poison_cloud/dark/sheet.png"
+  },
+  {
+    "id": "shield_hit",
+    "effect": "effects/shield_hit.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": true,
+        "detail": 4
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 0
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": true,
+        "detail": 0
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.274"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.2045"
+      },
+      {
+        "name": "peak brightness at 0-0.15 s",
+        "ok": true,
+        "detail": 0.05
+      },
+      {
+        "name": "ends at 0.3-1 s",
+        "ok": true,
+        "detail": 0.85
+      },
+      {
+        "name": "size 1-4 m",
+        "ok": true,
+        "detail": 3.71
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/shield_hit/dark/sheet.png"
+  },
+  {
+    "id": "coin_pickup",
+    "effect": "effects/coin_pickup.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": true,
+        "detail": 3
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 12
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0383"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0123"
+      },
+      {
+        "name": "peak brightness at 0-0.15 s",
+        "ok": true,
+        "detail": 0.067
+      },
+      {
+        "name": "ends at 0.3-0.9 s",
+        "ok": true,
+        "detail": 0.5
+      },
+      {
+        "name": "size 0.3-2.5 m",
+        "ok": true,
+        "detail": 2.03
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/coin_pickup/dark/sheet.png"
+  },
+  {
+    "id": "level_up",
+    "effect": "effects/level_up.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 8",
+        "ok": true,
+        "detail": 4
+      },
+      {
+        "name": "peak particles <= 220",
+        "ok": true,
+        "detail": 95
+      },
+      {
+        "name": "emitters <= 4",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0323"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0156"
+      },
+      {
+        "name": "peak brightness at 0.1-0.7 s",
+        "ok": true,
+        "detail": 0.267
+      },
+      {
+        "name": "ends at 1-2.5 s",
+        "ok": true,
+        "detail": 1.867
+      },
+      {
+        "name": "size 1-6 m",
+        "ok": true,
+        "detail": 5.18
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/level_up/dark/sheet.png"
+  },
+  {
+    "id": "lightning_bolt",
+    "effect": "effects/lightning_bolt.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 8",
+        "ok": true,
+        "detail": 4
+      },
+      {
+        "name": "peak particles <= 220",
+        "ok": true,
+        "detail": 28
+      },
+      {
+        "name": "emitters <= 4",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0519"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0307"
+      },
+      {
+        "name": "peak brightness at 0-0.1 s",
+        "ok": true,
+        "detail": 0.017
+      },
+      {
+        "name": "ends at 0.3-1 s",
+        "ok": true,
+        "detail": 0.567
+      },
+      {
+        "name": "size 1-8 m",
+        "ok": true,
+        "detail": 7.49
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/lightning_bolt/dark/sheet.png"
+  },
+  {
+    "id": "torch_flame",
+    "effect": "effects/torch_flame.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=true"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": true,
+        "detail": 3
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 29
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": false,
+        "detail": 3
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0842"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0411"
+      },
+      {
+        "name": "size 0.2-2 m",
+        "ok": false,
+        "detail": 2.02
+      }
+    ],
+    "metric_score": 0.778,
+    "metric_pass": false,
+    "sheet": "renders/torch_flame/dark/sheet.png"
+  },
+  {
+    "id": "chimney_smoke",
+    "effect": "effects/chimney_smoke.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=true"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 18
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "visible on mid",
+        "ok": true,
+        "detail": "peak_coverage=0.0125"
+      },
+      {
+        "name": "size 1-8 m",
+        "ok": true,
+        "detail": 2.54
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/chimney_smoke/dark/sheet.png"
+  },
+  {
+    "id": "teleport_out",
+    "effect": "effects/teleport_out.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 8",
+        "ok": true,
+        "detail": 4
+      },
+      {
+        "name": "peak particles <= 220",
+        "ok": true,
+        "detail": 36
+      },
+      {
+        "name": "emitters <= 4",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0741"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0424"
+      },
+      {
+        "name": "peak brightness at 0.1-0.6 s",
+        "ok": true,
+        "detail": 0.483
+      },
+      {
+        "name": "ends at 0.5-1.5 s",
+        "ok": true,
+        "detail": 0.883
+      },
+      {
+        "name": "size 0.5-4 m",
+        "ok": true,
+        "detail": 3.62
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/teleport_out/dark/sheet.png"
+  },
+  {
+    "id": "enemy_death_dissolve",
+    "effect": "effects/enemy_death_dissolve.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 8",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "peak particles <= 220",
+        "ok": true,
+        "detail": 45
+      },
+      {
+        "name": "emitters <= 4",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0503"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0346"
+      },
+      {
+        "name": "peak brightness at 0.05-1 s",
+        "ok": true,
+        "detail": 0.817
+      },
+      {
+        "name": "ends at 0.8-2.5 s",
+        "ok": true,
+        "detail": 1.85
+      },
+      {
+        "name": "size 0.5-4 m",
+        "ok": true,
+        "detail": 2.37
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/enemy_death_dissolve/dark/sheet.png"
+  },
+  {
+    "id": "magic_missile_hit",
+    "effect": "effects/magic_missile_hit.vfx",
+    "checks": [
+      {
+        "name": "lint has no errors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "lint has no warnings",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "looping matches the brief",
+        "ok": true,
+        "detail": "loop=false"
+      },
+      {
+        "name": "draw calls <= 4",
+        "ok": true,
+        "detail": 3
+      },
+      {
+        "name": "peak particles <= 60",
+        "ok": true,
+        "detail": 20
+      },
+      {
+        "name": "emitters <= 2",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "visible on dark",
+        "ok": true,
+        "detail": "peak_coverage=0.0162"
+      },
+      {
+        "name": "visible on bright",
+        "ok": true,
+        "detail": "peak_coverage=0.0042"
+      },
+      {
+        "name": "peak brightness at 0-0.1 s",
+        "ok": true,
+        "detail": 0.017
+      },
+      {
+        "name": "ends at 0.3-1 s",
+        "ok": true,
+        "detail": 0.317
+      },
+      {
+        "name": "size 0.4-3 m",
+        "ok": true,
+        "detail": 2.09
+      }
+    ],
+    "metric_score": 1,
+    "metric_pass": true,
+    "sheet": "renders/magic_missile_hit/dark/sheet.png"
+  }
+]

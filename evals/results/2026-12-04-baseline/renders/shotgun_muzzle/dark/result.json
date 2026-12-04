@@ -1,0 +1,463 @@
+{
+  "adapter": "Apple M4 Pro (Apple9)",
+  "background": "dark",
+  "camera": "three_quarter",
+  "duration": 0.55,
+  "fps": 60,
+  "frames": [],
+  "metrics": [
+    {
+      "clipped": 0.0041,
+      "coverage": 0.0897,
+      "extent_m": [
+        2.43,
+        2.05
+      ],
+      "mean_luminance": 0.1096,
+      "overdraw_est": 0.4,
+      "particles_est": 10.0,
+      "peak_luminance": 0.998,
+      "t": 0.0166666666666667
+    },
+    {
+      "clipped": 0.0016,
+      "coverage": 0.0681,
+      "extent_m": [
+        2.31,
+        1.93
+      ],
+      "mean_luminance": 0.1033,
+      "overdraw_est": 0.41,
+      "particles_est": 16.0,
+      "peak_luminance": 0.9887,
+      "t": 0.0333333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0157,
+      "extent_m": [
+        1.78,
+        1.55
+      ],
+      "mean_luminance": 0.0912,
+      "overdraw_est": 0.3,
+      "particles_est": 16.0,
+      "peak_luminance": 0.8679,
+      "t": 0.05
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0031,
+      "extent_m": [
+        0.49,
+        0.45
+      ],
+      "mean_luminance": 0.0871,
+      "overdraw_est": 0.06,
+      "particles_est": 16.0,
+      "peak_luminance": 0.6129,
+      "t": 0.0666666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0036,
+      "extent_m": [
+        0.57,
+        0.53
+      ],
+      "mean_luminance": 0.0872,
+      "overdraw_est": 0.07,
+      "particles_est": 15.6,
+      "peak_luminance": 0.6246,
+      "t": 0.0833333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0038,
+      "extent_m": [
+        0.72,
+        0.64
+      ],
+      "mean_luminance": 0.0873,
+      "overdraw_est": 0.07,
+      "particles_est": 13.1,
+      "peak_luminance": 0.6274,
+      "t": 0.1
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0043,
+      "extent_m": [
+        0.83,
+        0.72
+      ],
+      "mean_luminance": 0.0874,
+      "overdraw_est": 0.08,
+      "particles_est": 10.6,
+      "peak_luminance": 0.6196,
+      "t": 0.116666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0038,
+      "extent_m": [
+        0.76,
+        0.8
+      ],
+      "mean_luminance": 0.0875,
+      "overdraw_est": 0.08,
+      "particles_est": 8.5,
+      "peak_luminance": 0.6196,
+      "t": 0.133333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0038,
+      "extent_m": [
+        0.99,
+        0.68
+      ],
+      "mean_luminance": 0.0875,
+      "overdraw_est": 0.09,
+      "particles_est": 6.0,
+      "peak_luminance": 0.6157,
+      "t": 0.15
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0041,
+      "extent_m": [
+        0.38,
+        0.34
+      ],
+      "mean_luminance": 0.0876,
+      "overdraw_est": 0.1,
+      "particles_est": 6.0,
+      "peak_luminance": 0.6126,
+      "t": 0.166666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0046,
+      "extent_m": [
+        0.38,
+        0.34
+      ],
+      "mean_luminance": 0.0877,
+      "overdraw_est": 0.1,
+      "particles_est": 6.0,
+      "peak_luminance": 0.6117,
+      "t": 0.183333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.005,
+      "extent_m": [
+        0.42,
+        0.38
+      ],
+      "mean_luminance": 0.0878,
+      "overdraw_est": 0.11,
+      "particles_est": 6.0,
+      "peak_luminance": 0.6078,
+      "t": 0.2
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0052,
+      "extent_m": [
+        0.42,
+        0.38
+      ],
+      "mean_luminance": 0.0878,
+      "overdraw_est": 0.12,
+      "particles_est": 6.0,
+      "peak_luminance": 0.6011,
+      "t": 0.216666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0054,
+      "extent_m": [
+        0.42,
+        0.38
+      ],
+      "mean_luminance": 0.0879,
+      "overdraw_est": 0.13,
+      "particles_est": 6.0,
+      "peak_luminance": 0.6011,
+      "t": 0.233333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.006,
+      "extent_m": [
+        0.45,
+        0.42
+      ],
+      "mean_luminance": 0.088,
+      "overdraw_est": 0.14,
+      "particles_est": 6.0,
+      "peak_luminance": 0.5972,
+      "t": 0.25
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0064,
+      "extent_m": [
+        0.45,
+        0.42
+      ],
+      "mean_luminance": 0.088,
+      "overdraw_est": 0.15,
+      "particles_est": 6.0,
+      "peak_luminance": 0.5933,
+      "t": 0.266666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0067,
+      "extent_m": [
+        0.45,
+        0.42
+      ],
+      "mean_luminance": 0.0881,
+      "overdraw_est": 0.15,
+      "particles_est": 6.0,
+      "peak_luminance": 0.5843,
+      "t": 0.283333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0072,
+      "extent_m": [
+        0.49,
+        0.45
+      ],
+      "mean_luminance": 0.0881,
+      "overdraw_est": 0.16,
+      "particles_est": 6.0,
+      "peak_luminance": 0.5728,
+      "t": 0.3
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0076,
+      "extent_m": [
+        0.49,
+        0.45
+      ],
+      "mean_luminance": 0.0882,
+      "overdraw_est": 0.17,
+      "particles_est": 6.0,
+      "peak_luminance": 0.558,
+      "t": 0.316666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0077,
+      "extent_m": [
+        0.49,
+        0.45
+      ],
+      "mean_luminance": 0.0882,
+      "overdraw_est": 0.18,
+      "particles_est": 6.0,
+      "peak_luminance": 0.5451,
+      "t": 0.333333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.008,
+      "extent_m": [
+        0.49,
+        0.53
+      ],
+      "mean_luminance": 0.0882,
+      "overdraw_est": 0.2,
+      "particles_est": 6.0,
+      "peak_luminance": 0.5255,
+      "t": 0.35
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0084,
+      "extent_m": [
+        0.53,
+        0.53
+      ],
+      "mean_luminance": 0.0881,
+      "overdraw_est": 0.21,
+      "particles_est": 6.0,
+      "peak_luminance": 0.5022,
+      "t": 0.366666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0087,
+      "extent_m": [
+        0.53,
+        0.53
+      ],
+      "mean_luminance": 0.088,
+      "overdraw_est": 0.22,
+      "particles_est": 6.0,
+      "peak_luminance": 0.4892,
+      "t": 0.383333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0087,
+      "extent_m": [
+        0.53,
+        0.53
+      ],
+      "mean_luminance": 0.0879,
+      "overdraw_est": 0.23,
+      "particles_est": 6.0,
+      "peak_luminance": 0.4892,
+      "t": 0.4
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0089,
+      "extent_m": [
+        0.53,
+        0.53
+      ],
+      "mean_luminance": 0.0877,
+      "overdraw_est": 0.24,
+      "particles_est": 6.0,
+      "peak_luminance": 0.4892,
+      "t": 0.416666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0083,
+      "extent_m": [
+        0.53,
+        0.49
+      ],
+      "mean_luminance": 0.0875,
+      "overdraw_est": 0.24,
+      "particles_est": 5.8,
+      "peak_luminance": 0.4892,
+      "t": 0.433333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0078,
+      "extent_m": [
+        0.49,
+        0.49
+      ],
+      "mean_luminance": 0.0872,
+      "overdraw_est": 0.17,
+      "particles_est": 4.0,
+      "peak_luminance": 0.4892,
+      "t": 0.45
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0061,
+      "extent_m": [
+        0.45,
+        0.42
+      ],
+      "mean_luminance": 0.0869,
+      "overdraw_est": 0.1,
+      "particles_est": 2.3,
+      "peak_luminance": 0.4892,
+      "t": 0.466666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0005,
+      "extent_m": [
+        0.15,
+        0.15
+      ],
+      "mean_luminance": 0.0866,
+      "overdraw_est": 0.03,
+      "particles_est": 0.8,
+      "peak_luminance": 0.4892,
+      "t": 0.483333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0,
+      "extent_m": [
+        0.0,
+        0.0
+      ],
+      "mean_luminance": 0.0864,
+      "overdraw_est": 0.0,
+      "particles_est": 0.0,
+      "peak_luminance": 0.4892,
+      "t": 0.5
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0,
+      "extent_m": [
+        0.0,
+        0.0
+      ],
+      "mean_luminance": 0.0864,
+      "overdraw_est": 0.0,
+      "particles_est": 0.0,
+      "peak_luminance": 0.4892,
+      "t": 0.516666666666667
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0,
+      "extent_m": [
+        0.0,
+        0.0
+      ],
+      "mean_luminance": 0.0864,
+      "overdraw_est": 0.0,
+      "particles_est": 0.0,
+      "peak_luminance": 0.4892,
+      "t": 0.533333333333333
+    },
+    {
+      "clipped": 0.0,
+      "coverage": 0.0,
+      "extent_m": [
+        0.0,
+        0.0
+      ],
+      "mean_luminance": 0.0864,
+      "overdraw_est": 0.0,
+      "particles_est": 0.0,
+      "peak_luminance": 0.4892,
+      "t": 0.55
+    }
+  ],
+  "ms_capture": 669,
+  "ms_total": 729,
+  "radius": 1.5,
+  "rendering_driver": "metal",
+  "rendering_method": "forward_plus",
+  "result_json": "/Users/cobanov/Documents/sparkwright/evals/results/2026-12-04-baseline/renders/shotgun_muzzle/dark/result.json",
+  "sheet": "/Users/cobanov/Documents/sparkwright/evals/results/2026-12-04-baseline/renders/shotgun_muzzle/dark/sheet.png",
+  "size": [
+    512,
+    512
+  ],
+  "stats": {
+    "draw_calls": 5,
+    "emitters": 2,
+    "end_time": 0.5,
+    "lights": 1,
+    "max_particles": 16,
+    "meshes": 3,
+    "peak_overdraw": 0.41,
+    "peak_particles": 16,
+    "peak_sprite_area_m2": 2.91,
+    "peak_time": 0.033
+  },
+  "warnings": []
+}

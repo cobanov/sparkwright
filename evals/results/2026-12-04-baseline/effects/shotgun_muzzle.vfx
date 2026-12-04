@@ -1,0 +1,181 @@
+{
+  "format": 0,
+  "id": "shotgun_muzzle",
+  "description": "Gun muzzle flash pointing along -Z: crossed petals, a core glow, quick sparks and a smoke wisp.",
+  "duration": 0.5,
+  "bounds_radius": 1.5,
+  "tags": ["weapon", "muzzle", "flash"],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#fff0a0",
+      "description": "Main color"
+    },
+    "power": {
+      "type": "float",
+      "default": 4,
+      "min": 1,
+      "max": 8,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "core",
+      "type": "mesh",
+      "duration": 0.06,
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 0.8,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.6], [0.02, 1.2], [0.06, 0.4]]
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.06, 0]]
+        }
+      }
+    },
+    {
+      "id": "petal_a",
+      "type": "mesh",
+      "duration": 0.06,
+      "transform": {
+        "position": [0, 0, -0.25],
+        "rotation": [90, 0, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 1,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:muzzle_petal",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.5], [0.02, 1.1], [0.06, 0.8]]
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.06, 0]]
+        }
+      }
+    },
+    {
+      "id": "petal_b",
+      "type": "mesh",
+      "duration": 0.06,
+      "transform": {
+        "position": [0, 0, -0.25],
+        "rotation": [90, 0, 90]
+      },
+      "mesh": "lib:plane",
+      "size": 1,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:muzzle_petal",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.5], [0.02, 1.1], [0.06, 0.8]]
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.06, 0]]
+        }
+      }
+    },
+    {
+      "id": "sparks",
+      "type": "particles",
+      "emit": {
+        "burst": 10,
+        "direction": [0, 0, -1],
+        "spread": 30
+      },
+      "lifetime": {
+        "min": 0.08,
+        "max": 0.15
+      },
+      "motion": {
+        "speed": {
+          "min": 6,
+          "max": 10
+        },
+        "align": "velocity",
+        "stretch": 4
+      },
+      "size": {
+        "base": {
+          "min": 0.02,
+          "max": 0.04
+        }
+      },
+      "color": {
+        "over_life": [[0, "#ffffff", 1], [1, "$tint", 0]],
+        "intensity": 3
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:spark_streak"
+      }
+    },
+    {
+      "id": "smoke",
+      "type": "particles",
+      "start": 0.03,
+      "emit": {
+        "burst": 6,
+        "direction": [0, 0, -1],
+        "spread": 20
+      },
+      "lifetime": {
+        "min": 0.4,
+        "max": 0.46
+      },
+      "motion": {
+        "speed": {
+          "min": 0.6,
+          "max": 1.2
+        },
+        "drag": 2,
+        "gravity": [0, 0.5, 0]
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.3,
+          "max": 0.45
+        },
+        "over_life": [[0, 0.6], [1, 1.5]]
+      },
+      "color": {
+        "over_life": [[0, "#8a8680", 0.2], [0.15, "#8a8680", 0.65], [1, "#8a8680", 0]]
+      },
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "lib:smoke_puff_2x2"
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "duration": 0.06,
+      "color": "$tint",
+      "range": 3,
+      "energy": {
+        "keys": [[0, 4], [0.06, 0]]
+      }
+    }
+  ]
+}

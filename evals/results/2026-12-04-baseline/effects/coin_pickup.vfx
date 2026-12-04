@@ -1,0 +1,124 @@
+{
+  "format": 0,
+  "id": "coin_pickup",
+  "description": "Looping pickup marker: a soft glow, orbiting star glints and a slow pulse ring on the ground.",
+  "duration": 0.7,
+  "loop": false,
+  "bounds_radius": 2,
+  "tags": ["pickup", "sparkle", "loop"],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#ffe060",
+      "description": "Main color"
+    },
+    "power": {
+      "type": "float",
+      "default": 1.5,
+      "min": 0.5,
+      "max": 6,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "glow",
+      "type": "mesh",
+      "transform": {
+        "position": [0, 0.5, 0]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 0.8,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.5], [0.06, 1.5], [0.4, 0.8]],
+          "ease": "out_quad"
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.06, 1], [0.45, 0]],
+          "ease": "out_quad"
+        }
+      }
+    },
+    {
+      "id": "glints",
+      "type": "particles",
+      "transform": {
+        "position": [0, 0.5, 0]
+      },
+      "emit": {
+        "burst": 12,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.08
+        },
+        "direction": [0, 1, 0],
+        "spread": 180
+      },
+      "lifetime": {
+        "min": 0.35,
+        "max": 0.6
+      },
+      "motion": {
+        "speed": {
+          "min": 2.5,
+          "max": 4
+        },
+        "drag": 3.5,
+        "gravity": [0, -0.5, 0]
+      },
+      "rotation": {
+        "min": 0,
+        "max": 45
+      },
+      "size": {
+        "base": {
+          "min": 0.3,
+          "max": 0.5
+        },
+        "over_life": [[0, 0.5], [0.15, 1], [1, 0]]
+      },
+      "color": {
+        "base": "#ffffff",
+        "over_life": [[0, "$tint", 1], [1, "$tint", 1]],
+        "intensity": 3
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:star_flare"
+      }
+    },
+    {
+      "id": "ring",
+      "type": "mesh",
+      "transform": {
+        "position": [0, 0.03, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 1,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:ring_hard",
+        "color": "$tint",
+        "intensity": 1.5
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.3], [0.5, 1.3]],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [[0, 0.8], [0.5, 0]],
+          "ease": "out_quad"
+        }
+      }
+    }
+  ]
+}

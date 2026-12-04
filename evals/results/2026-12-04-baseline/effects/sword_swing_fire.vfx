@@ -1,0 +1,133 @@
+{
+  "format": 0,
+  "id": "sword_swing_fire",
+  "description": "Weapon swing: a sweep arc revealed head-first, a softer lagging arc and a brief light.",
+  "duration": 0.4,
+  "bounds_radius": 1.5,
+  "tags": ["melee", "slash"],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#ff5a1a",
+      "description": "Main color"
+    },
+    "power": {
+      "type": "float",
+      "default": 5,
+      "min": 1,
+      "max": 8,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "arc",
+      "type": "mesh",
+      "transform": {
+        "position": [0, 0.9, 0],
+        "rotation": [40, 0, -25]
+      },
+      "mesh": "lib:slash_arc",
+      "material": {
+        "shader": "sweep",
+        "color": "$tint",
+        "edge_color": "#ffffff",
+        "intensity": "$power",
+        "tail": 0.55,
+        "noise": "lib:noise_streaks"
+      },
+      "animate": {
+        "progress": {
+          "keys": [[0, 0], [0.12, 1], [0.3, 1.6]],
+          "ease": "out_quad"
+        },
+        "alpha": {
+          "keys": [[0.18, 1], [0.35, 0]]
+        }
+      }
+    },
+    {
+      "id": "arc_glow",
+      "type": "mesh",
+      "transform": {
+        "position": [0, 0.9, 0],
+        "rotation": [40, 0, -25],
+        "scale": [0.9, 1, 0.9]
+      },
+      "mesh": "lib:slash_arc",
+      "material": {
+        "shader": "sweep",
+        "color": "#ff7a30",
+        "edge_color": "#ffb070",
+        "intensity": 2,
+        "tail": 0.8,
+        "noise": "lib:noise_perlin"
+      },
+      "animate": {
+        "progress": {
+          "keys": [[0.02, 0], [0.15, 1], [0.36, 1.85]],
+          "ease": "out_quad"
+        },
+        "alpha": {
+          "keys": [[0.2, 1], [0.4, 0]]
+        }
+      }
+    },
+    {
+      "id": "embers",
+      "type": "particles",
+      "transform": {
+        "position": [0, 1, 0]
+      },
+      "emit": {
+        "burst": 18,
+        "shape": {
+          "type": "sphere",
+          "radius": 1
+        },
+        "direction": [0, 1, 0],
+        "spread": 90
+      },
+      "lifetime": {
+        "min": 0.2,
+        "max": 0.4
+      },
+      "motion": {
+        "speed": {
+          "min": 0.3,
+          "max": 1.2
+        },
+        "gravity": [0, 1, 0],
+        "drag": 2
+      },
+      "size": {
+        "base": {
+          "min": 0.12,
+          "max": 0.22
+        },
+        "over_life": [[0, 1], [1, 0]]
+      },
+      "color": {
+        "over_life": [[0, "#ffd070", 1], [0.4, "#ff6a1a", 1], [1, "#a01800", 0]],
+        "intensity": 2
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_soft"
+      },
+      "max_particles": 18
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "transform": {
+        "position": [0, 0.9, -0.6]
+      },
+      "color": "$tint",
+      "range": 3,
+      "energy": {
+        "keys": [[0, 0], [0.06, 1.5], [0.25, 0]]
+      }
+    }
+  ]
+}

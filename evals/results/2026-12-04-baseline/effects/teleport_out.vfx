@@ -1,0 +1,165 @@
+{
+  "format": 0,
+  "id": "teleport_out",
+  "description": "Spell release: a sigil that spins open, a radial star burst of motes, a shockwave ring and a light.",
+  "duration": 1.1,
+  "bounds_radius": 3,
+  "tags": ["magic", "burst", "spell"],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#b070ff",
+      "description": "Main color"
+    },
+    "accent": {
+      "type": "color",
+      "default": "#ffffff",
+      "description": "Core color"
+    },
+    "power": {
+      "type": "float",
+      "default": 3,
+      "min": 0.5,
+      "max": 8,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "sigil",
+      "type": "mesh",
+      "duration": 0.9,
+      "transform": {
+        "position": [0, 0.04, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 2.2,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:sigil_ring",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.3], [0.2, 1]],
+          "ease": "out_cubic"
+        },
+        "rotation": {
+          "keys": [[0, 0], [0.7, 120]],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [[0, 0], [0.1, 1], [0.5, 1], [0.9, 0]]
+        }
+      }
+    },
+    {
+      "id": "core",
+      "type": "mesh",
+      "start": 0.3,
+      "duration": 0.25,
+      "transform": {
+        "position": [0, 0.8, 0]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1.2,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:star_flare",
+        "color": "$accent",
+        "intensity": 5
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.2], [0.05, 1.2], [0.25, 0.5]]
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.25, 0]]
+        }
+      }
+    },
+    {
+      "id": "motes",
+      "type": "particles",
+      "start": 0,
+      "transform": {
+        "position": [0, 0.8, 0]
+      },
+      "emit": {
+        "burst": 36,
+        "shape": {
+          "type": "sphere_surface",
+          "radius": 1.3
+        },
+        "spread": 180
+      },
+      "lifetime": {
+        "min": 0.28,
+        "max": 0.36
+      },
+      "motion": {
+        "speed": 0,
+        "radial_speed": {
+          "min": -5.5,
+          "max": -4
+        }
+      },
+      "size": {
+        "base": {
+          "min": 0.18,
+          "max": 0.28
+        },
+        "over_life": [[0, 0.6], [0.7, 1], [1, 0.3]]
+      },
+      "color": {
+        "over_life": [[0, "$accent", 1], [0.3, "$tint", 1], [1, "$tint", 0]],
+        "intensity": "$power"
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight"
+      }
+    },
+    {
+      "id": "wave",
+      "type": "mesh",
+      "start": 0.3,
+      "duration": 0.4,
+      "transform": {
+        "position": [0, 0.8, 0]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:shockwave",
+        "color": "$tint",
+        "intensity": 2
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.3], [0.4, 3]],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.4, 0]]
+        }
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "transform": {
+        "position": [0, 0.8, 0]
+      },
+      "color": "$tint",
+      "range": 4,
+      "energy": {
+        "keys": [[0, 0.5], [0.3, 4], [0.7, 0]]
+      }
+    }
+  ]
+}

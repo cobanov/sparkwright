@@ -1,0 +1,3 @@
+#!/bin/sh
+# The sparkwright CLI, run from source.
+exec node "$(dirname "$0")/../../tools/cli/src/cli.ts" "$@"

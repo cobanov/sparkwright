@@ -1,0 +1,166 @@
+{
+  "format": 0,
+  "id": "heal_burst",
+  "description": "Looping heal on a character: a ground sigil, rising soft motes and a few plus-shaped glints.",
+  "duration": 2.2,
+  "loop": false,
+  "bounds_radius": 2,
+  "tags": ["buff", "heal", "aura", "loop"],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#5dff8a",
+      "description": "Main color"
+    },
+    "power": {
+      "type": "float",
+      "default": 2,
+      "min": 0.5,
+      "max": 6,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "sigil",
+      "type": "mesh",
+      "transform": {
+        "position": [0, 0.03, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 1.6,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:sigil_ring",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "rotation": {
+          "keys": [[0, 0], [2.2, 70]]
+        },
+        "alpha": {
+          "keys": [[0, 0], [0.25, 1], [1.6, 0.8], [2.2, 0]],
+          "ease": "in_out_quad"
+        }
+      }
+    },
+    {
+      "id": "column",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "billboard": "y_axis",
+      "size": [0.9, 1.8, 1],
+      "transform": {
+        "position": [0, 0.9, 0]
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:gradient_vertical",
+        "color": "$tint",
+        "intensity": 0.45
+      },
+      "animate": {
+        "alpha": {
+          "keys": [[0, 0], [0.3, 0.7], [1.2, 0.35], [2, 0]],
+          "ease": "out_quad"
+        },
+        "scale": {
+          "keys": [[0, 0.6], [0.4, 1], [2, 1.1]],
+          "ease": "out_quad"
+        }
+      }
+    },
+    {
+      "id": "motes",
+      "type": "particles",
+      "emit": {
+        "burst": 30,
+        "shape": {
+          "type": "ring",
+          "radius": 0.6,
+          "inner_radius": 0.1
+        },
+        "direction": [0, 1, 0],
+        "spread": 10
+      },
+      "lifetime": {
+        "min": 1.2,
+        "max": 1.9
+      },
+      "motion": {
+        "speed": {
+          "min": 0.6,
+          "max": 1.2
+        },
+        "drag": 0.5
+      },
+      "size": {
+        "base": {
+          "min": 0.1,
+          "max": 0.18
+        },
+        "over_life": [[0, 0], [0.2, 1], [1, 0]]
+      },
+      "color": {
+        "over_life": [[0, "$tint", 0], [0.2, "$tint", 1], [1, "#ffffff", 0]],
+        "intensity": "$power"
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight"
+      }
+    },
+    {
+      "id": "glints",
+      "type": "particles",
+      "emit": {
+        "burst": 6,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.6
+        },
+        "direction": [0, 1, 0],
+        "spread": 20
+      },
+      "transform": {
+        "position": [0, 0.9, 0]
+      },
+      "lifetime": {
+        "min": 0.8,
+        "max": 1.4
+      },
+      "motion": {
+        "speed": {
+          "min": 0.2,
+          "max": 0.5
+        }
+      },
+      "size": {
+        "base": {
+          "min": 0.15,
+          "max": 0.22
+        },
+        "over_life": [[0, 0], [0.3, 1], [1, 0]]
+      },
+      "color": {
+        "base": "$tint",
+        "intensity": 3
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:shape_cross"
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "transform": {
+        "position": [0, 0.5, 0]
+      },
+      "color": "$tint",
+      "range": 2.5,
+      "energy": 0.8
+    }
+  ]
+}

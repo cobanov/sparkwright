@@ -19,7 +19,9 @@ How "agent-native" is measured rather than claimed (PLAN section 11).
 2. Give an agent the skill (`skills/sparkwright-vfx/`) and either the CLI or the MCP
    server, a scratch directory inside a Godot project with the addon, and one brief's
    text. No other help.
-3. Score each result: `node evals/score.mjs <effect.vfx> evals/briefs/<brief>.json`.
+3. Score each result: `node evals/score.mjs <effect.vfx> evals/briefs/<brief>.json`, or a
+   whole run with `node evals/run_scores.mjs results/<run>` (expects `effects/<id>.vfx`).
+   `workspace/` is a ready Godot project with the addon and an `sw` CLI wrapper.
 4. Run the rubric review on the sheets.
 5. Record everything under `results/` and update the table below.
 
@@ -29,3 +31,4 @@ Run on every model or skill change.
 
 | Run | Setup | Briefs | Metric pass | Rubric ≥ 3 | Pass |
 |---|---|---|---|---|---|
+| [2026-12-04-baseline](results/2026-12-04-baseline/summary.md) | skill + CLI, 4 agents × 5 briefs | 20 | 19 | 14 | 13 |

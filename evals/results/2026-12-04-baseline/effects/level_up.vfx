@@ -1,0 +1,181 @@
+{
+  "format": 0,
+  "id": "level_up",
+  "description": "Looping heal on a character: a ground sigil, rising soft motes and a few plus-shaped glints.",
+  "duration": 1.8,
+  "loop": false,
+  "bounds_radius": 6,
+  "tags": ["buff", "heal", "aura", "loop"],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#ffc830",
+      "description": "Main color"
+    },
+    "power": {
+      "type": "float",
+      "default": 2,
+      "min": 0.5,
+      "max": 6,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "sigil",
+      "type": "mesh",
+      "transform": {
+        "position": [0, 0.03, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 1.6,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:sigil_ring",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.3], [0.5, 3]],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.15, 1], [0.7, 0]],
+          "ease": "out_quad"
+        }
+      }
+    },
+    {
+      "id": "pillar",
+      "type": "mesh",
+      "transform": {
+        "position": [0, 2, 0]
+      },
+      "mesh": "lib:cylinder",
+      "size": [1.2, 4, 1.2],
+      "material": {
+        "shader": "fresnel",
+        "color": "$tint",
+        "intensity": 3.5,
+        "fresnel_power": 3
+      },
+      "animate": {
+        "alpha": {
+          "keys": [[0, 0], [0.12, 1], [0.9, 0.7], [1.6, 0]],
+          "ease": "out_quad"
+        },
+        "scale": {
+          "keys": [
+            [
+              0,
+              [0.3, 1, 0.3]
+            ],
+            [
+              0.2,
+              [1, 1, 1]
+            ],
+            [
+              1.6,
+              [0.7, 1, 0.7]
+            ]
+          ],
+          "ease": "out_cubic"
+        }
+      }
+    },
+    {
+      "id": "motes",
+      "type": "particles",
+      "emit": {
+        "rate": 70,
+        "shape": {
+          "type": "ring",
+          "radius": 0.9,
+          "inner_radius": 0.5
+        },
+        "direction": [0, 1, 0],
+        "spread": 6
+      },
+      "lifetime": {
+        "min": 1,
+        "max": 1.5
+      },
+      "motion": {
+        "speed": {
+          "min": 2.5,
+          "max": 4
+        },
+        "drag": 0.3
+      },
+      "size": {
+        "base": {
+          "min": 0.2,
+          "max": 0.38
+        },
+        "over_life": [[0, 0], [0.2, 1], [1, 0]]
+      },
+      "color": {
+        "over_life": [[0, "$tint", 1], [0.7, "$tint", 1], [1, "#ffffff", 0]],
+        "intensity": "$power"
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight"
+      },
+      "duration": 1.1
+    },
+    {
+      "id": "glints",
+      "type": "particles",
+      "emit": {
+        "rate": 25,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.6
+        },
+        "direction": [0, 1, 0],
+        "spread": 20
+      },
+      "transform": {
+        "position": [0, 0.9, 0]
+      },
+      "lifetime": {
+        "min": 0.6,
+        "max": 0.9
+      },
+      "motion": {
+        "speed": {
+          "min": 0.2,
+          "max": 0.5
+        }
+      },
+      "size": {
+        "base": {
+          "min": 0.15,
+          "max": 0.22
+        },
+        "over_life": [[0, 0], [0.3, 1], [1, 0]]
+      },
+      "color": {
+        "base": "$tint",
+        "intensity": 3
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:shape_cross"
+      },
+      "duration": 1.1
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "transform": {
+        "position": [0, 0.5, 0]
+      },
+      "color": "$tint",
+      "range": 2.5,
+      "energy": 0.8
+    }
+  ]
+}

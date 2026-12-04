@@ -1,0 +1,68 @@
+{
+  "format": 0,
+  "id": "chimney_smoke",
+  "description": "Looping dark smoke plume for wreckage or chimneys, drifting with a light wind.",
+  "duration": 3,
+  "loop": true,
+  "bounds_radius": 4,
+  "tags": ["smoke", "ambient", "loop"],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#8c8c8c",
+      "description": "Smoke color"
+    }
+  },
+  "layers": [
+    {
+      "id": "smoke",
+      "type": "particles",
+      "space": "world",
+      "emit": {
+        "rate": 6,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.25
+        },
+        "direction": [0, 1, 0],
+        "spread": 12
+      },
+      "lifetime": {
+        "min": 2.6,
+        "max": 3.4
+      },
+      "motion": {
+        "speed": {
+          "min": 0.35,
+          "max": 0.6
+        },
+        "drag": 0.4,
+        "gravity": [0.8, 0.25, 0]
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.6,
+          "max": 0.9
+        },
+        "over_life": [[0, 0.5], [1, 2.4]]
+      },
+      "color": {
+        "over_life": [[0, "$tint", 0], [0.15, "$tint", 0.7], [1, "$tint", 0]]
+      },
+      "material": {
+        "shader": "flipbook",
+        "blend": "alpha",
+        "texture": "lib:smoke_billow_4x4",
+        "flipbook": {
+          "columns": 4,
+          "rows": 4,
+          "mode": "random"
+        }
+      }
+    }
+  ]
+}

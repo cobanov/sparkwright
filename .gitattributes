@@ -1,0 +1,22 @@
+# Normalize line endings; Godot writes LF.
+* text=auto eol=lf
+
+# Godot text resources
+*.gd      text eol=lf diff=gdscript
+*.gdshader text eol=lf
+*.tscn    text eol=lf merge=union
+*.tres    text eol=lf merge=union
+*.godot   text eol=lf
+*.import  text eol=lf
+*.vfx     text eol=lf linguist-language=JSON
+
+# Binary assets
+*.png  binary
+*.jpg  binary
+*.webp binary
+*.exr  binary
+*.glb  binary
+*.gif  binary
+*.webm binary
+*.ttf  binary
+*.otf  binary

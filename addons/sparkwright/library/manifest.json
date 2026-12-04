@@ -1527,10 +1527,10 @@
       }
     },
     {
-      "id": "slash_arc",
+      "id": "sword_slash",
       "kind": "archetype",
-      "path": "addons/sparkwright/library/archetypes/slash_arc.vfx",
-      "preview": "addons/sparkwright/library/archetypes/previews/slash_arc.png",
+      "path": "addons/sparkwright/library/archetypes/sword_slash.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/sword_slash.png",
       "description": "Weapon swing: a sweep arc revealed head-first, a softer lagging arc and a brief light.",
       "tags": [
         "melee",

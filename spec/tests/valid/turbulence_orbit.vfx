@@ -1,0 +1,79 @@
+{
+  "format": 0,
+  "id": "turbulence_orbit",
+  "duration": 1.5,
+  "layers": [
+    {
+      "id": "embers",
+      "type": "particles",
+      "emit": {
+        "rate": 10
+      },
+      "lifetime": {
+        "min": 0.8,
+        "max": 1.2
+      },
+      "motion": {
+        "speed": {
+          "min": 0.5,
+          "max": 1
+        },
+        "gravity": [
+          0,
+          0.5,
+          0
+        ],
+        "turbulence": {
+          "strength": {
+            "min": 0.05,
+            "max": 0.2
+          },
+          "scale": 0.4,
+          "speed": [
+            0,
+            0.6,
+            0
+          ],
+          "over_life": [
+            [
+              0,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:spark_dot"
+      }
+    },
+    {
+      "id": "swirl",
+      "type": "particles",
+      "emit": {
+        "burst": 20,
+        "shape": {
+          "type": "ring",
+          "radius": 1,
+          "inner_radius": 0.8
+        }
+      },
+      "lifetime": 1,
+      "motion": {
+        "radial_speed": -0.5,
+        "orbit": {
+          "min": 120,
+          "max": 200
+        }
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight"
+      }
+    }
+  ]
+}

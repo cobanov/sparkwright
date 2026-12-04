@@ -72,6 +72,20 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 		pm.radial_velocity_max = rs.y
 	if motion.has("inherit_velocity"):
 		pm.inherit_velocity_ratio = float(motion.inherit_velocity)
+	if motion.has("turbulence"):
+		_turbulence(pm, motion.turbulence)
+	if motion.has("orbit"):
+		# Godot counts orbit in turns per second and, in 3D, rotates around each axis by
+		# the matching channel of an XYZ curve; only Y is used (around the layer's up).
+		var ob := SwValues.range_of(motion.orbit)
+		pm.orbit_velocity_min = ob.x / 360.0
+		pm.orbit_velocity_max = ob.y / 360.0
+		var axes := CurveXYZTexture.new()
+		axes.width = 32
+		axes.curve_x = SwBuilderUtil._curve([[0, 0], [1, 0]])
+		axes.curve_y = SwBuilderUtil._curve([[0, 1], [1, 1]])
+		axes.curve_z = SwBuilderUtil._curve([[0, 0], [1, 0]])
+		pm.orbit_velocity_curve = axes
 	if layer.has("rotation"):
 		var rot := SwValues.range_of(layer.rotation)
 		pm.angle_min = rot.x
@@ -104,7 +118,7 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 	var mesh: Mesh = (mr.resource as Mesh).duplicate()
 	var is_quad := mesh is QuadMesh
 	var billboard := "velocity" if align_velocity else ("particles" if is_quad else "none")
-	var md := SwBuilderUtil.material(mat_data, ctx, layer.id, billboard, true)
+	var md := SwBuilderUtil.material(mat_data, ctx, layer.id, billboard, true, true)
 	var mat: ShaderMaterial = md.material
 	var inten = color.get("intensity", 1.0)
 	var mat_inten = mat_data.get("intensity", 1.0)
@@ -179,6 +193,34 @@ static func timeline(layer: Dictionary, node: Node, ctx: SwBuildContext) -> void
 	if layer.emit.has("rate") and layer.has("duration"):
 		keys.append([start + float(layer.duration), false])
 	ctx.track(p, "emitting", keys, "linear", true)
+
+
+## Godot's turbulence slider (0-10) maps to the noise frequency the particle shader
+## uses as pow(slider, 0.25) * 4 / pow(10, 0.25) - 4 (checked on 4.7.2 through
+## RenderingServer.material_get_param). The format gives the feature size in meters,
+## about one noise period, so slider = ((4 - 1 / size) * pow(10, 0.25) / 4) ^ 4.
+const TURB_MIN_FEATURE := 0.25
+
+
+static func turbulence_slider(feature_m: float) -> float:
+	var f := maxf(feature_m, TURB_MIN_FEATURE)
+	return clampf(pow((4.0 - 1.0 / f) * pow(10.0, 0.25) / 4.0, 4.0), 0.0, 10.0)
+
+
+static func turbulence_frequency(slider: float) -> float:
+	return absf(pow(slider, 0.25) * 4.0 / pow(10.0, 0.25) - 4.0)
+
+
+static func _turbulence(pm: ParticleProcessMaterial, tb: Dictionary) -> void:
+	pm.turbulence_enabled = true
+	var st := SwValues.range_of(tb.strength)
+	pm.turbulence_influence_min = st.x
+	pm.turbulence_influence_max = st.y
+	pm.turbulence_noise_scale = turbulence_slider(float(tb.get("scale", 1.0)))
+	# The noise field moves by speed / frequency in world space.
+	pm.turbulence_noise_speed = SwValues.vec3(tb.get("speed"), Vector3.ZERO) * turbulence_frequency(pm.turbulence_noise_scale)
+	if tb.has("over_life"):
+		pm.turbulence_influence_over_life = SwBuilderUtil.curve_texture(tb.over_life)
 
 
 static func _shape(pm: ParticleProcessMaterial, emit: Dictionary) -> void:

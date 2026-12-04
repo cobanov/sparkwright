@@ -122,6 +122,18 @@ draw shader.
   sparks and streaks. Otherwise particles face the camera.
 - `rotation`: initial billboard rotation, scalar degrees (`{min: 0, max: 360}` for
   random).
+- `motion.turbulence` *(experimental)*: `{strength, scale, speed, over_life}`.
+  Each frame the particle's velocity direction is blended toward a curl noise
+  field by `strength` (0–1, or `{min, max}` per particle); its speed is kept.
+  `scale` is the noise feature size in meters (default 1, at least 0.25 is
+  honored), `speed` (vec3, m/s, default zero) drifts the field, `over_life`
+  multiplies the strength over the particle's life. Compiled to Godot's particle
+  turbulence (influence, noise scale and speed converted from meters). The blend is
+  per frame, so its effect depends on the frame rate; tuned at 60 fps.
+- `motion.orbit` *(experimental)*: degrees per second around the layer's Y axis
+  through the emitter origin, counter-clockwise seen from +Y; scalar or `{min,
+  max}`. Compiled to `orbit_velocity` restricted to Y. Values below 3.6 (0.01
+  turns/s) have no effect in Godot (lint warning).
 
 **Appearance.**
 
@@ -159,7 +171,8 @@ draw shader.
   (0–1, multiplies the material alpha), `intensity` (multiplies the material
   intensity), `color` (tints), `progress` (template input, e.g. `sweep` head
   position or `dissolve` amount), `rotation` (degrees: roll for `camera`
-  billboards, rotation around local Y otherwise).
+  billboards, rotation around local Y otherwise), `erosion` *(experimental, 0–1,
+  needs `material.erosion`)*.
 
 **`light`** compiles to an `OmniLight3D`.
 
@@ -176,8 +189,8 @@ distance and turns around that axis to face the camera.
   Equal points are a lint error.
 - `width`: meters, default 0.2. UV.x runs across the beam and UV.y along it, so a
   `scroll_distort` template with a `scroll` in V flows along the beam.
-- `animate`: `alpha`, `intensity`, `color` as for meshes; `width` (multiplier of
-  `width`) and `progress` (template input, as for meshes).
+- `animate`: `alpha`, `intensity`, `color`, `erosion` as for meshes; `width`
+  (multiplier of `width`) and `progress` (template input, as for meshes).
 
 **`trail`** draws a ribbon behind the effect while it moves (`SwTrail`, an
 `ImmediateMesh` rebuilt every frame in world space). A still effect draws nothing.
@@ -236,7 +249,7 @@ double-sided.
 |---|---|---|
 | `unlit_additive` | add | `texture`, `color`, `intensity` |
 | `unlit_alpha` | alpha | `texture`, `color`, `intensity` |
-| `flipbook` | `blend` (default add) | `texture`, `flipbook {columns, rows, mode}` |
+| `flipbook` | `blend` (default add) | `texture`, `flipbook {columns, rows, mode, blend}` |
 | `dissolve` | alpha | `texture`, `noise`, `edge_color`, `edge_width`; `animate.progress` 0→1 dissolves |
 | `scroll_distort` | `blend` | `texture`, `noise`, `scroll [u, v]` (UV/s), `distortion` |
 | `fresnel` | add | `color`, `intensity`, `fresnel_power`; bright at grazing angles (shields, rims) |
@@ -246,8 +259,41 @@ double-sided.
 - `texture` defaults to `proc:white`; its alpha channel masks the shape.
 - `flipbook` metadata may come from the library manifest; `mode` is `random` (one
   frame per particle), `over_life` (plays once over the particle's life) or `fixed`.
+  With `over_life`, `flipbook.blend` (default true) crossfades the two frames around
+  the current position; `false` steps from frame to frame.
 - `soft: d` fades the material out within `d` meters of opaque geometry behind it.
 - Templates that do not use a field ignore it, and lint warns.
+
+The following options work on every template except `custom` *(experimental)*.
+They are applied in this order: distortion, texture sampling, erosion, gradient map,
+then the template's own effect (dissolve, sweep, fresnel).
+
+- `distort`: one or two noise layers `{noise, scale, scroll, strength}` that offset
+  the texture lookup. `noise` defaults to `lib:noise_perlin`; `scale` (number or
+  `[u, v]`, default 1) tiles it, `scroll` (`[u, v]` UV per second, default zero)
+  pans it, `strength` (0–0.5) is the offset in UV. The first layer's noise is also
+  the noise read by `erosion.noise` and `gradient_map.noise`; when those are set
+  without any `distort` layer, an implicit still `lib:noise_perlin` layer with
+  strength 0 is added.
+- `erosion`: `{over_life, softness, noise}`. The density of a pixel is the
+  texture's luminance (Rec. 709) times its alpha, multiplied by `1 − noise + noise ×
+  n` where `n` is the distortion noise. The erosion amount `e` (0 = whole, 1 =
+  gone) comes from `over_life` (`[[age, amount], ...]`, particles only, default
+  `[[0, 0], [1, 1]]`) or, on meshes and beams, from `animate.erosion` (default 0).
+  Opacity is multiplied by `smoothstep(lo, lo + softness, density)` with
+  `lo = e × (1 + softness) − softness`, so `e = 0` keeps everything and `e = 1`
+  removes everything. `softness` defaults to 0.1, `noise` to 0.
+- `gradient_map`: `{stops, heat_over_life, noise}`. `stops` is a ramp of
+  `[t, color, alpha?]` (2–16 stops, `t` ascending in 0–1); colors may be
+  parameters, at most two different parameters per ramp (lint error otherwise).
+  The ramp is interpolated in linear color. Its index is the eroded density (before
+  the erosion mask) times `1 − noise + noise × n`, times the erosion mask, times
+  `heat_over_life` sampled at the particle's age (particles only, values 0–2,
+  default 1). The ramp color times `intensity` replaces the texture color, material
+  `color` and the color of `color.base` and `color.over_life`; the ramp's alpha
+  multiplies opacity, and the particle alpha still applies.
+- Mesh and beam layers keep their erosion amount and ramp parameters in instance
+  uniforms, so spawns with different parameter values share one material.
 
 ## 9. Determinism
 
@@ -285,6 +331,7 @@ the mesh times its peak scale, a beam or trail width, the decal footprint).
 | Dynamic timing (info) | a mesh or beam `scale`/`width` track grows by more than 1.5× between its first keys with linear ease |
 | Importance | `ambient`: primary peak alpha > 0.75; `basic`: `bounds_radius` > 1.5; `defensive`: primary saturation > 0.75 and alpha > 0.8; `damage`, `major`, `ultimate`: primary alpha < 0.6 (and saturation < 0.3, info); `ultimate`: `bounds_radius` < 2 (info). Without roles every drawn layer counts as primary. |
 | Area | a circle without `radius` or a rect without `size` (error); the area reaches beyond `bounds_radius`; no ground-level layer (a decal, a flat trail, or a mesh without billboard using `lib:plane` or a `plane`, `ring` or `disc` proc mesh) |
+| Erosion | a particles, mesh or beam layer without `material.erosion` (and not `dissolve` or `custom`) belongs to fire, flame, smoke or magic (by its texture's tags or the effect's tags, and its texture is not a glow, spark, flash, streak, star, ring, orb or shockwave), is at least 0.3 m, ends with alpha ≤ 0.1 and takes at least 0.25 s for its last fade |
 
 `render` adds measured checks: `area_fill` (drawn width over area width; warns below
 0.8 and above 1.35), and the timing shape `attack_s`, `half_life_s` and `linger_s`

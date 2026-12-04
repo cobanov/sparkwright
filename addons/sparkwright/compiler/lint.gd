@@ -6,6 +6,17 @@ extends RefCounted
 ## Result items: {severity: "error"|"warning"|"info", layer, pointer, message, fix}.
 
 const SATURATED_INTENSITY := 3.0
+## Fire, smoke and magic read as procedural when they fade by alpha alone (ADR 0019).
+## A layer counts when its texture, or the effect, carries one of these tags and the
+## texture is not a point light (glows, sparks, flares, rings fade correctly).
+const EROSION_TAGS := ["fire", "flame", "smoke", "magic"]
+const POINT_TAGS := ["glow", "spark", "flash", "dot", "streak", "star", "ring", "shockwave", "orb"]
+## Elements smaller than this (meters) are sparks and motes; fading them is fine.
+const EROSION_MIN_SIZE := 0.3
+## Fades shorter than this (seconds) are flashes; erosion would not be visible.
+const EROSION_MIN_FADE := 0.25
+## Godot ignores orbit speeds below 0.01 turns per second.
+const MIN_ORBIT_DEG := 3.6
 const TEMPLATE_ONLY := {
 	"flipbook": ["flipbook"],
 	"noise": ["dissolve", "scroll_distort", "sweep"],
@@ -63,7 +74,8 @@ static func run(data: Dictionary, source_path: String = "") -> Array[Dictionary]
 				out.append(_m("error", lid, lp + "/type", "layer type '%s' is not registered" % type, "enable the addon that provides it, or remove the layer"))
 			continue
 		if L.has("material"):
-			_check_material(L.material, lp + "/material", lid, out)
+			_check_material(L.material, lp + "/material", lid, out, type)
+			_check_erosion_wanted(data, L, lp, lid, out)
 		if L.has("mesh") and not (L.mesh is Dictionary):
 			var mr := SwLibrary.mesh(L.mesh)
 			if mr.resource == null:
@@ -186,6 +198,29 @@ static func _check_particles(L: Dictionary, lp: String, lid: String, duration: f
 	if not SwValues.is_param(inten) and float(inten) > SATURATED_INTENSITY:
 		out.append(_m("warning", lid, lp + "/color/intensity", "layer '%s' intensity %s washes saturated colors toward white under tone mapping" % [lid, _n(float(inten))],
 			"keep intensity at or below %s and let glow carry brightness" % _n(SATURATED_INTENSITY)))
+	if L.get("material", {}).has("gradient_map"):
+		var col: Dictionary = L.get("color", {})
+		var tinted := col.has("base") and not _is_white(col.base)
+		for p in col.get("over_life", []):
+			tinted = tinted or not _is_white(p[1])
+		if tinted:
+			out.append(_m("warning", lid, lp + "/color", "layer '%s': with gradient_map the colors of color.base and color.over_life are ignored; only their alpha applies" % lid,
+				"set the colors to #ffffff and put the hues into gradient_map.stops; use heat_over_life to cool particles down"))
+	if motion.has("turbulence"):
+		var tb: Dictionary = motion.turbulence
+		var min_f: float = SwRegistry.CORE.particles.TURB_MIN_FEATURE
+		if float(tb.get("scale", 1.0)) < min_f:
+			out.append(_m("warning", lid, lp + "/motion/turbulence/scale", "layer '%s': turbulence features smaller than %sm are not possible; %sm is used" % [lid, _n(min_f), _n(min_f)],
+				"raise scale to %s or more" % _n(min_f)))
+		if speed.y <= 0.0 and not motion.has("gravity") and not motion.has("radial_speed"):
+			out.append(_m("warning", lid, lp + "/motion/turbulence", "layer '%s': turbulence only turns moving particles; these do not move" % lid,
+				"give them motion.speed or gravity"))
+		if tb.has("over_life"):
+			_check_life(tb.over_life, lp + "/motion/turbulence/over_life", lid, out)
+	if motion.has("orbit"):
+		var ob := SwValues.range_of(motion.orbit)
+		if maxf(absf(ob.x), absf(ob.y)) < MIN_ORBIT_DEG:
+			out.append(_m("warning", lid, lp + "/motion/orbit", "layer '%s': orbit below %s degrees per second has no effect" % [lid, _n(MIN_ORBIT_DEG)], "use at least 30 for a visible swirl, or remove orbit"))
 	if L.get("instancing", "instance") == "shared":
 		out.append(_m("info", lid, lp + "/instancing", "layer '%s' uses experimental shared instancing" % lid, "only particle layers can be shared; mesh and light layers stay per instance"))
 
@@ -196,6 +231,8 @@ static func _check_mesh(L: Dictionary, lp: String, lid: String, out: Array[Dicti
 	for name in anim:
 		_check_keys(anim[name]["keys"], "%s/animate/%s/keys" % [lp, name], lid, float(L.get("duration", 1e9)), out)
 	var shader: String = L.material.get("shader", "")
+	if anim.has("erosion") and not L.material.has("erosion"):
+		out.append(_m("warning", lid, lp + "/animate/erosion", "layer '%s' animates erosion but its material has no erosion" % lid, "add material.erosion (for example {\"softness\": 0.1})"))
 	if anim.has("progress") and not shader in ["dissolve", "sweep", "flipbook"]:
 		out.append(_m("warning", lid, lp + "/animate/progress", "layer '%s' animates progress but shader '%s' does not use it" % [lid, shader], "use dissolve, sweep or flipbook, or remove the track"))
 	var bb: String = L.get("billboard", "none")
@@ -207,7 +244,7 @@ static func _check_mesh(L: Dictionary, lp: String, lid: String, out: Array[Dicti
 		out.append(_m("warning", lid, lp + "/material/intensity", "layer '%s' intensity %s is very high; expect a white blown-out shape" % [lid, _n(float(inten))], "try 2-6"))
 
 
-static func _check_material(m: Dictionary, mp: String, lid: String, out: Array[Dictionary]) -> void:
+static func _check_material(m: Dictionary, mp: String, lid: String, out: Array[Dictionary], layer_type: String = "particles") -> void:
 	var shader: String = m.shader
 	if shader == "custom":
 		if not m.has("path"):
@@ -231,6 +268,33 @@ static func _check_material(m: Dictionary, mp: String, lid: String, out: Array[D
 				out.append(_m("error", lid, "%s/%s" % [mp, k], "layer '%s': %s" % [lid, r.error], "pick an id from the catalog"))
 	if m.has("soft"):
 		out.append(_m("info", lid, mp + "/soft", "layer '%s': soft particles need the depth texture (Forward+ and Mobile only)" % lid, "they render hard-edged on Compatibility"))
+	for i in m.get("distort", []).size():
+		var d: Dictionary = m.distort[i]
+		if d.has("noise") and SwLibrary.texture(d.noise).resource == null:
+			out.append(_m("error", lid, "%s/distort/%d/noise" % [mp, i], "layer '%s': %s" % [lid, SwLibrary.texture(d.noise).error], "pick a noise texture from the catalog"))
+	var ero: Dictionary = m.get("erosion", {})
+	if m.has("erosion"):
+		if ero.has("over_life") and layer_type != "particles":
+			out.append(_m("error", lid, mp + "/erosion/over_life", "layer '%s': erosion.over_life is for particles; a %s layer has no particle age" % [lid, layer_type],
+				"remove over_life and animate the amount with animate.erosion keys"))
+		if layer_type in ["trail", "decal"]:
+			out.append(_m("warning", lid, mp + "/erosion", "layer '%s': a %s has no erosion clock, so erosion has no effect" % [lid, layer_type], "remove erosion"))
+		if ero.has("over_life"):
+			_check_life(ero.over_life, mp + "/erosion/over_life", lid, out)
+		if float(ero.get("softness", 0.1)) < 0.02 and float(ero.get("noise", 0.0)) <= 0.0:
+			out.append(_m("info", lid, mp + "/erosion/softness", "layer '%s': a very hard erosion edge on a smooth texture looks like a shrinking cut-out" % lid,
+				"raise softness to 0.05-0.2 or add erosion.noise"))
+	if m.has("gradient_map"):
+		var gm: Dictionary = m.gradient_map
+		var names := SwBuilderUtil.ramp_params(m)
+		if names.size() > SwShaderGen.MAX_RAMP_PARAMS:
+			out.append(_m("error", lid, mp + "/gradient_map/stops", "layer '%s': gradient_map stops use %d parameters (%s); at most %d are supported" % [lid, names.size(), ", ".join(names), SwShaderGen.MAX_RAMP_PARAMS],
+				"use fixed colors for the other stops"))
+		if m.has("color"):
+			out.append(_m("warning", lid, mp + "/color", "layer '%s': material color is ignored with gradient_map; the ramp decides the color" % lid, "move the color into gradient_map.stops"))
+		if gm.has("heat_over_life") and layer_type != "particles":
+			out.append(_m("warning", lid, mp + "/gradient_map/heat_over_life", "layer '%s': heat_over_life is for particles; it is ignored on a %s layer" % [lid, layer_type], "remove heat_over_life"))
+		_check_life(gm.stops, mp + "/gradient_map/stops", lid, out)
 
 
 static func _check_keys(keys: Array, ptr: String, lid: String, layer_duration: float, out: Array[Dictionary]) -> void:
@@ -268,11 +332,58 @@ static func _check_params(node: Variant, ptr: String, lid: String, params: Dicti
 			out.append(_m("error", lid, ptr, "layer '%s' uses $%s, which is not declared" % [lid, name], "declare it under params or use a literal value"))
 			return
 		used[name] = true
-		var want := "color" if (field in ["color", "base", "edge_color", "over_life", "keys"]) else "float"
+		var want := "color" if (field in ["color", "base", "edge_color", "over_life", "keys", "stops"]) else "float"
 		if field == "keys" or field == "over_life":
 			want = "color"
 		if params[name].type != want:
 			out.append(_m("error", lid, ptr, "layer '%s': $%s is a %s parameter but this field needs a %s" % [lid, name, params[name].type, want], "bind a %s parameter here" % want))
+
+
+## Warns when a large fire, smoke or magic element fades out by alpha alone.
+static func _check_erosion_wanted(data: Dictionary, L: Dictionary, lp: String, lid: String, out: Array[Dictionary]) -> void:
+	var m: Dictionary = L.material
+	var shader := String(m.get("shader", ""))
+	if m.has("erosion") or shader in ["custom", "dissolve"] or not (String(L.type) in ["particles", "mesh", "beam"]):
+		return
+	var tex_tags: Array = SwLibrary.texture_tags(m.get("texture", ""))
+	for t in POINT_TAGS:
+		if t in tex_tags:
+			return
+	var hit := ""
+	for t in EROSION_TAGS:
+		if t in tex_tags or t in data.get("tags", []):
+			hit = t
+			break
+	if hit == "" or SwReadability._extent(L) < EROSION_MIN_SIZE:
+		return
+	var end_alpha := 1.0
+	var fade_time := 0.0
+	var ptr := lp
+	if String(L.type) == "particles":
+		var ol: Array = L.get("color", {}).get("over_life", [])
+		if not ol.is_empty():
+			var last: Array = ol[ol.size() - 1]
+			end_alpha = float(last[2]) if last.size() > 2 else 1.0
+			var before: Array = ol[maxi(ol.size() - 2, 0)]
+			fade_time = (float(last[0]) - float(before[0])) * SwValues.range_of(L.lifetime).y
+		ptr = lp + "/color/over_life"
+	else:
+		var anim: Dictionary = L.get("animate", {})
+		if anim.has("alpha"):
+			var keys: Array = anim.alpha["keys"]
+			end_alpha = float(keys[keys.size() - 1][1])
+			fade_time = float(keys[keys.size() - 1][0]) - float(keys[maxi(keys.size() - 2, 0)][0])
+		ptr = lp + "/animate/alpha"
+	if end_alpha > 0.1 or fade_time < EROSION_MIN_FADE:
+		return
+	var particles := String(L.type) == "particles"
+	var how := "\"over_life\": [[0, 0], [0.5, 0.15], [1, 1]], " if particles else ""
+	out.append(_m("warning", lid, ptr, "layer '%s' (%s) fades out by alpha only; it turns transparent as a whole, which reads as procedural" % [lid, hit],
+		"add material.erosion ({%s\"softness\": 0.15, \"noise\": 0.5} with a distort layer) so it burns away from its thin parts%s" % [how, "" if particles else ", and animate.erosion to 1 at the end"]))
+
+
+static func _is_white(c: Variant) -> bool:
+	return c is String and not SwValues.is_param(c) and Color.html(c).is_equal_approx(Color.WHITE)
 
 
 static func _m(severity: String, layer: String, pointer: String, message: String, fix: String) -> Dictionary:

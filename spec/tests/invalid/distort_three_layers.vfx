@@ -1,0 +1,29 @@
+{
+  "format": 0,
+  "id": "case",
+  "duration": 1.0,
+  "layers": [
+    {
+      "id": "p",
+      "type": "particles",
+      "emit": {
+        "burst": 3
+      },
+      "lifetime": 0.5,
+      "material": {
+        "shader": "unlit_additive",
+        "distort": [
+          {
+            "strength": 0.1
+          },
+          {
+            "strength": 0.1
+          },
+          {
+            "strength": 0.1
+          }
+        ]
+      }
+    }
+  ]
+}

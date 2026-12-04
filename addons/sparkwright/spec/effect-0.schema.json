@@ -430,6 +430,10 @@
             "fixed"
           ],
           "description": "random: a random frame per particle; over_life: play once over the particle's life; fixed: frame 0."
+        },
+        "blend": {
+          "type": "boolean",
+          "description": "Crossfade between neighbouring frames when the flipbook plays over life or progress. Default true; false steps frame by frame."
         }
       },
       "required": [
@@ -520,6 +524,15 @@
           "type": "string",
           "pattern": "^res://[^\\s]+\\.gdshader$",
           "description": "Only with shader: custom. Must exist in the project."
+        },
+        "erosion": {
+          "$ref": "#/$defs/erosion"
+        },
+        "gradient_map": {
+          "$ref": "#/$defs/gradient_map"
+        },
+        "distort": {
+          "$ref": "#/$defs/distort"
         }
       },
       "required": [
@@ -656,6 +669,14 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "turbulence": {
+          "$ref": "#/$defs/turbulence"
+        },
+        "orbit": {
+          "$ref": "#/$defs/scalar",
+          "description": "Degrees per second around the layer's up axis (+Y), counter-clockwise seen from above; swirls and vortices. Below 3.6 it has no effect.",
+          "x-stability": "experimental"
         }
       },
       "additionalProperties": false,
@@ -909,6 +930,11 @@
         },
         "color": {
           "$ref": "#/$defs/color_track"
+        },
+        "erosion": {
+          "$ref": "#/$defs/unit_track",
+          "description": "Erosion amount 0 (whole) to 1 (gone) for material.erosion.",
+          "x-stability": "experimental"
         }
       },
       "additionalProperties": false,
@@ -1185,6 +1211,11 @@
             },
             "progress": {
               "$ref": "#/$defs/track"
+            },
+            "erosion": {
+              "$ref": "#/$defs/unit_track",
+              "description": "Erosion amount 0 (whole) to 1 (gone) for material.erosion.",
+              "x-stability": "experimental"
             }
           },
           "additionalProperties": false
@@ -1640,6 +1671,255 @@
       ],
       "additionalProperties": false,
       "x-stability": "stable"
+    },
+    "key_unit": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/time"
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "unit_track": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key_unit"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
+        }
+      },
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "unit_life_curve": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "[[t, value], ...] with t normalized 0-1 over a particle's life and value 0-1."
+    },
+    "erosion": {
+      "type": "object",
+      "properties": {
+        "over_life": {
+          "$ref": "#/$defs/unit_life_curve",
+          "description": "Particles only: how far the shape is eaten away over life, 0 (whole) to 1 (gone). Default [[0, 0], [1, 1]]. Meshes and beams use animate.erosion instead."
+        },
+        "softness": {
+          "type": "number",
+          "minimum": 0.005,
+          "maximum": 1,
+          "description": "Width of the eroding edge in density units; small values burn with a crisp edge, large ones melt. Default 0.1."
+        },
+        "noise": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much the distortion noise breaks up the eroding edge (wisps and holes instead of a shrinking outline). Default 0."
+        }
+      },
+      "additionalProperties": false,
+      "x-stability": "experimental",
+      "description": "Alpha erosion: the texture's density (luminance x alpha) is thresholded by an amount that rises over the particle's life (or animate.erosion), so the shape burns away from its thin parts instead of turning transparent as a whole."
+    },
+    "ramp_stops": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "$ref": "#/$defs/color"
+          },
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 3
+      },
+      "minItems": 2,
+      "maxItems": 16,
+      "description": "[[density, color, alpha?], ...]; density 0 is the thinnest edge, 1 the hottest core. Colors may be parameters (at most two different ones)."
+    },
+    "gradient_map": {
+      "type": "object",
+      "properties": {
+        "stops": {
+          "$ref": "#/$defs/ramp_stops"
+        },
+        "heat_over_life": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "description": "Particles only: multiplies the density that indexes the ramp over life, so particles cool down the ramp (1 = unchanged). Default 1."
+        },
+        "noise": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much the distortion noise varies the ramp index inside the shape (internal flow of color). Default 0."
+        }
+      },
+      "required": [
+        "stops"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental",
+      "description": "Gradient map: the density after erosion picks the color from a ramp, so cores are hot and edges saturated and dark. Replaces texture color and tint (material color, color.base and the colors of color.over_life); alpha still multiplies."
+    },
+    "distort_layer": {
+      "type": "object",
+      "properties": {
+        "noise": {
+          "$ref": "#/$defs/ref",
+          "description": "Noise texture. Default lib:noise_perlin."
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 16
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 16
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ],
+          "description": "Noise tiling over the texture's UV. Default 1."
+        },
+        "scroll": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -8,
+            "maximum": 8
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Noise pan speed in UV per second. Default [0, 0]."
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "UV offset at full noise, in UV units."
+        }
+      },
+      "required": [
+        "strength"
+      ],
+      "additionalProperties": false
+    },
+    "distort": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/distort_layer"
+      },
+      "minItems": 1,
+      "maxItems": 2,
+      "x-stability": "experimental",
+      "description": "Up to two panning noise layers that move the texture lookup (internal flow), on any template."
+    },
+    "turbulence": {
+      "type": "object",
+      "properties": {
+        "strength": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "$ref": "#/$defs/range"
+            }
+          ],
+          "description": "0-1: how strongly the noise field steers each particle's velocity (Godot turbulence influence, applied per frame). {min, max} varies it per particle."
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "description": "Approximate size of the noise features in meters; at least 0.25. Default 1."
+        },
+        "speed": {
+          "$ref": "#/$defs/vec3",
+          "description": "How fast the noise field drifts, m/s (for example [0, 0.6, 0] for rising heat). Default [0, 0, 0]."
+        },
+        "over_life": {
+          "$ref": "#/$defs/life_curve",
+          "description": "Multiplies strength over the particle's life."
+        }
+      },
+      "required": [
+        "strength"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental",
+      "description": "Curl-noise turbulence: particles meander instead of flying straight. Speed is kept; only the direction changes."
     }
   }
 }

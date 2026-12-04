@@ -1,0 +1,48 @@
+{
+  "format": 0,
+  "id": "case",
+  "duration": 1.0,
+  "params": {
+    "a": {
+      "type": "color",
+      "default": "#000000"
+    },
+    "b": {
+      "type": "color",
+      "default": "#ff0000"
+    },
+    "c": {
+      "type": "color",
+      "default": "#ffffff"
+    }
+  },
+  "layers": [
+    {
+      "id": "p",
+      "type": "particles",
+      "emit": {
+        "burst": 3
+      },
+      "lifetime": 0.5,
+      "material": {
+        "shader": "unlit_additive",
+        "gradient_map": {
+          "stops": [
+            [
+              0,
+              "$a"
+            ],
+            [
+              0.5,
+              "$b"
+            ],
+            [
+              1,
+              "$c"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

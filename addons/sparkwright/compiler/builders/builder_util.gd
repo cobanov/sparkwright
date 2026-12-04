@@ -14,7 +14,9 @@ static func apply_transform(node: Node3D, layer: Dictionary) -> void:
 
 
 ## Builds a ShaderMaterial for a material object. Returns {"material", "flipbook"}.
-static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billboard: String, particles: bool) -> Dictionary:
+## `particles` multiplies by the particle/vertex COLOR; `particle_age` makes erosion and
+## heat follow each particle's age (particles layers only; ADR 0019).
+static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billboard: String, particles: bool, particle_age: bool = false) -> Dictionary:
 	var template: String = m.get("shader", "unlit_additive")
 	var mat := ShaderMaterial.new()
 	var flip := {}
@@ -38,9 +40,16 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 	if template == "flipbook" and flip.is_empty():
 		flip = {"columns": 1, "rows": 1}
 	var blend: String = m.get("blend", "alpha" if template == "unlit_alpha" else "add")
+	var ero: Dictionary = m.get("erosion", {})
+	var gm: Dictionary = m.get("gradient_map", {})
+	var layers := distort_layers(m)
+	var ramp_names := ramp_params(m)
 	mat.shader = SwShaderGen.shader({
 		"template": template, "blend": blend, "billboard": billboard,
-		"flipbook": not flip.is_empty(), "particles": particles, "soft": float(m.get("soft", 0.0)) > 0.0,
+		"flipbook": not flip.is_empty(), "flip_blend": bool(flip.get("blend", true)),
+		"particles": particles, "particle_age": particle_age, "soft": float(m.get("soft", 0.0)) > 0.0,
+		"erosion": m.has("erosion"), "gradient_map": m.has("gradient_map"),
+		"ramp_params": mini(ramp_names.size(), SwShaderGen.MAX_RAMP_PARAMS), "distort": layers.size(),
 	})
 	mat.resource_name = "%s_material" % layer_id
 	if tex:
@@ -72,7 +81,112 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 		mat.set_shader_parameter("scroll", Vector2(m.scroll[0], m.scroll[1]))
 	if m.has("soft"):
 		mat.set_shader_parameter("soft_distance", float(m.soft))
+	for i in layers.size():
+		var d: Dictionary = layers[i]
+		var dr := SwLibrary.texture(d.get("noise", "lib:noise_perlin"))
+		if dr.resource == null:
+			ctx.errors.append("layer %s: %s" % [layer_id, dr.error])
+		else:
+			mat.set_shader_parameter("distort%d_tex" % i, dr.resource)
+		var sc = d.get("scale", 1.0)
+		mat.set_shader_parameter("distort%d_scale" % i, Vector2(sc[0], sc[1]) if sc is Array else Vector2.ONE * float(sc))
+		var sr: Array = d.get("scroll", [0.0, 0.0])
+		mat.set_shader_parameter("distort%d_scroll" % i, Vector2(sr[0], sr[1]))
+		mat.set_shader_parameter("distort%d_strength" % i, float(d.get("strength", 0.05)))
+	if m.has("erosion"):
+		mat.set_shader_parameter("erosion_softness", float(ero.get("softness", 0.1)))
+		mat.set_shader_parameter("erosion_noise", float(ero.get("noise", 0.0)))
+	if m.has("gradient_map"):
+		var rt := ramp_textures(gm.stops, ramp_names)
+		mat.set_shader_parameter("ramp_tex", rt.ramp)
+		if rt.weights != null:
+			mat.set_shader_parameter("ramp_w_tex", rt.weights)
+		mat.set_shader_parameter("ramp_noise", float(gm.get("noise", 0.0)))
+	if particle_age and (m.has("erosion") or m.has("gradient_map")):
+		mat.set_shader_parameter("life_tex", life_texture(
+			ero.get("over_life", [[0, 0], [1, 1]]), gm.get("heat_over_life", [[0, 1], [1, 1]])))
 	return {"material": mat, "flipbook": flip}
+
+
+## The distortion layers a material compiles to. Erosion or gradient-map noise without
+## distort layers gets one still layer of lib:noise_perlin that only feeds the noise.
+static func distort_layers(m: Dictionary) -> Array:
+	var layers: Array = m.get("distort", []).slice(0, SwShaderGen.MAX_DISTORT)
+	var wants_noise := float(m.get("erosion", {}).get("noise", 0.0)) > 0.0 or float(m.get("gradient_map", {}).get("noise", 0.0)) > 0.0
+	if layers.is_empty() and wants_noise:
+		layers = [{"noise": "lib:noise_perlin", "scale": 1.0, "scroll": [0.0, 0.0], "strength": 0.0}]
+	return layers
+
+
+## Distinct parameter names referenced by gradient-map stops, in order of appearance.
+static func ramp_params(m: Dictionary) -> Array:
+	var names := []
+	for s in m.get("gradient_map", {}).get("stops", []):
+		if SwValues.is_param(s[1]):
+			var n := SwValues.param_name(s[1])
+			if not names.has(n):
+				names.append(n)
+	return names
+
+
+## Gradient map as two textures that keep the material shared between spawns with
+## different parameter values: `ramp` holds the fixed stops (parameter stops are black
+## there, with their alpha), `weights` holds how much of parameter 0 (red) and 1
+## (green) each luminance takes. The shader adds weights x the sw_rampN instance
+## uniforms. The ramp interpolates in linear space so the sum equals a linear blend.
+static func ramp_textures(stops: Array, names: Array) -> Dictionary:
+	var ga := Gradient.new()
+	ga.interpolation_color_space = Gradient.GRADIENT_COLOR_SPACE_LINEAR_SRGB
+	var gw := Gradient.new()
+	var offs := PackedFloat32Array()
+	var ca := PackedColorArray()
+	var cw := PackedColorArray()
+	for s in stops:
+		var alpha := float(s[2]) if s.size() > 2 else 1.0
+		offs.append(float(s[0]))
+		if SwValues.is_param(s[1]):
+			var k := names.find(SwValues.param_name(s[1]))
+			ca.append(Color(0, 0, 0, alpha))
+			cw.append(Color(1.0 if k == 0 else 0.0, 1.0 if k == 1 else 0.0, 0, 1))
+		else:
+			var c := Color.html(s[1])
+			c.a = alpha
+			ca.append(c)
+			cw.append(Color(0, 0, 0, 1))
+	ga.offsets = offs
+	ga.colors = ca
+	gw.offsets = offs
+	gw.colors = cw
+	var ta := GradientTexture1D.new()
+	ta.gradient = ga
+	ta.width = 256
+	var tw: GradientTexture1D = null
+	if not names.is_empty():
+		tw = GradientTexture1D.new()
+		tw.gradient = gw
+		tw.width = 256
+	return {"ramp": ta, "weights": tw}
+
+
+## Erosion (x) and gradient-map heat (y) over a particle's life in one texture.
+static func life_texture(erosion: Array, heat: Array) -> CurveXYZTexture:
+	var t := CurveXYZTexture.new()
+	t.width = 256
+	t.curve_x = _curve(erosion)
+	t.curve_y = _curve(heat)
+	t.curve_z = _curve([[0, 0], [1, 0]])
+	return t
+
+
+static func _curve(points: Array) -> Curve:
+	var c := Curve.new()
+	var mx := 1.0
+	for p in points:
+		mx = maxf(mx, float(p[1]))
+	c.max_value = mx
+	for p in points:
+		c.add_point(Vector2(p[0], p[1]), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
+	return c
 
 
 ## Parameter-bound material values become instance uniforms on `geom`.
@@ -85,18 +199,15 @@ static func bind_material_params(m: Dictionary, geom: GeometryInstance3D, ctx: S
 	if SwValues.is_param(i):
 		geom.set_instance_shader_parameter("sw_intensity", SwValues.number(i, ctx.params, 1.0))
 		ctx.bind(SwValues.param_name(i), geom, "instance_uniform", "sw_intensity")
+	var names := ramp_params(m)
+	for k in mini(names.size(), SwShaderGen.MAX_RAMP_PARAMS):
+		geom.set_instance_shader_parameter("sw_ramp%d" % k, SwValues.color("$" + names[k], ctx.params))
+		ctx.bind(names[k], geom, "instance_uniform", "sw_ramp%d" % k)
 
 
 static func curve_texture(points: Array) -> CurveTexture:
-	var c := Curve.new()
-	var mx := 1.0
-	for p in points:
-		mx = maxf(mx, float(p[1]))
-	c.max_value = mx
-	for p in points:
-		c.add_point(Vector2(p[0], p[1]), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
 	var t := CurveTexture.new()
-	t.curve = c
+	t.curve = _curve(points)
 	return t
 
 

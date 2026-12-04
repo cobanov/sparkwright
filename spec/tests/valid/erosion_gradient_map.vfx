@@ -1,0 +1,203 @@
+{
+  "format": 0,
+  "id": "erosion_gradient_map",
+  "duration": 1.0,
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#ff7a1e"
+    },
+    "accent": {
+      "type": "color",
+      "default": "#fff0c8"
+    }
+  },
+  "layers": [
+    {
+      "id": "flame",
+      "type": "particles",
+      "emit": {
+        "rate": 8
+      },
+      "lifetime": {
+        "min": 0.6,
+        "max": 0.9
+      },
+      "motion": {
+        "speed": 0.4,
+        "gravity": [
+          0,
+          1,
+          0
+        ]
+      },
+      "size": {
+        "base": 0.6
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#ffffff",
+            0
+          ],
+          [
+            0.1,
+            "#ffffff",
+            1
+          ],
+          [
+            1,
+            "#ffffff",
+            1
+          ]
+        ]
+      },
+      "material": {
+        "shader": "flipbook",
+        "texture": "lib:fire_4x4",
+        "flipbook": {
+          "columns": 4,
+          "rows": 4,
+          "mode": "over_life",
+          "blend": true
+        },
+        "erosion": {
+          "over_life": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0.1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "softness": 0.15,
+          "noise": 0.6
+        },
+        "gradient_map": {
+          "stops": [
+            [
+              0,
+              "#000000",
+              0
+            ],
+            [
+              0.4,
+              "#a01e02"
+            ],
+            [
+              0.7,
+              "$tint"
+            ],
+            [
+              1,
+              "$accent"
+            ]
+          ],
+          "heat_over_life": [
+            [
+              0,
+              1.2
+            ],
+            [
+              1,
+              0.5
+            ]
+          ],
+          "noise": 0.4
+        }
+      }
+    },
+    {
+      "id": "sigil",
+      "type": "mesh",
+      "mesh": "lib:plane",
+      "size": 2,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:sigil_ring",
+        "erosion": {
+          "softness": 0.1
+        },
+        "gradient_map": {
+          "stops": [
+            [
+              0,
+              "#000000"
+            ],
+            [
+              1,
+              "$tint"
+            ]
+          ]
+        }
+      },
+      "animate": {
+        "erosion": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.3,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ray",
+      "type": "beam",
+      "to": [
+        0,
+        2,
+        0
+      ],
+      "material": {
+        "shader": "scroll_distort",
+        "texture": "lib:beam_core",
+        "erosion": {
+          "noise": 0.5
+        }
+      },
+      "animate": {
+        "alpha": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "erosion": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "format": 0,
+  "id": "distort_layers",
+  "duration": 1.0,
+  "layers": [
+    {
+      "id": "cloud",
+      "type": "particles",
+      "emit": {
+        "burst": 4
+      },
+      "lifetime": 0.8,
+      "motion": {
+        "speed": 0.3
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#808080",
+            1
+          ],
+          [
+            1,
+            "#808080",
+            0
+          ]
+        ]
+      },
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "lib:smoke_puff_2x2",
+        "flipbook": {
+          "columns": 2,
+          "rows": 2,
+          "mode": "over_life",
+          "blend": false
+        },
+        "distort": [
+          {
+            "noise": "lib:noise_turbulence",
+            "scale": [
+              1.5,
+              0.8
+            ],
+            "scroll": [
+              0,
+              0.6
+            ],
+            "strength": 0.08
+          },
+          {
+            "scale": 2,
+            "strength": 0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "material": {
+        "shader": "dissolve",
+        "texture": "lib:energy_orb",
+        "distort": [
+          {
+            "noise": "lib:noise_caustic",
+            "scroll": [
+              0.2,
+              -0.3
+            ],
+            "strength": 0.05
+          }
+        ]
+      },
+      "animate": {
+        "progress": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

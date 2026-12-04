@@ -55,7 +55,8 @@
       "rotation": { "min": 0, "max": 360 },
       "size": { "base": { "min": 0.25, "max": 0.35 }, "over_life": [[0, 1], [1, 2.6]] },
       "color": { "over_life": [[0, "#a09a94", 0], [0.15, "#a09a94", 0.4], [1, "#8a8580", 0]] },
-      "material": { "shader": "unlit_alpha", "texture": "lib:smoke_puff_2x2" }
+      "material": { "shader": "unlit_alpha", "texture": "lib:smoke_puff_2x2",
+                    "erosion": { "over_life": [[0, 0], [0.5, 0.12], [1, 1]], "softness": 0.25, "noise": 0.5 } }
     },
     {
       "id": "light", "type": "light", "duration": 0.06,

@@ -4,6 +4,23 @@ Every change to the `.vfx` format is listed here, newest first, with the
 migration that upgrades older files. Tools read every past version and write only
 the current one.
 
+## Format 0 — 2026-12-05 additions (pre-1.0)
+
+Experimental shading and motion fields (ADR 0019). All are optional, so no
+migration is needed and files written before stay valid. Marked
+`"x-stability": "experimental"` in the schema.
+
+- Material, on every template except `custom`: `erosion` (`over_life`,
+  `softness`, `noise`), `gradient_map` (`stops`, `heat_over_life`, `noise`),
+  `distort` (one or two noise layers: `noise`, `scale`, `scroll`, `strength`).
+- `flipbook.blend` (boolean, default true).
+- `motion.turbulence` (`strength`, `scale`, `speed`, `over_life`) and
+  `motion.orbit`.
+- `animate.erosion` on `mesh` and `beam` layers.
+
+One visible change for existing files: `over_life` flipbooks now crossfade between
+frames instead of stepping. Set `"blend": false` in `flipbook` to keep the old look.
+
 ## Format 0 — 2026-12-04 (pre-1.0)
 
 First published version. Before 1.0 the format stays at version 0 and may change

@@ -51,16 +51,22 @@ static func _look(L: Dictionary, params: Dictionary) -> Dictionary:
 	var samples := []  # [color, alpha, intensity]
 	var mat: Dictionary = L.get("material", {})
 	var mcol := SwValues.color(mat.get("color"), params)
+	var gmap := mat.has("gradient_map")
+	if gmap:
+		# The ramp decides the color; its body (the middle of the ramp) is what most of
+		# the element shows.
+		mcol = _ramp_color(mat.gradient_map.stops, 0.5, params)
 	var minten := SwValues.number(mat.get("intensity", 1.0), params, 1.0)
 	match String(L.type):
 		"particles":
 			var c: Dictionary = L.get("color", {})
-			var base := SwValues.color(c.get("base"), params)
+			var base := Color.WHITE if gmap else SwValues.color(c.get("base"), params)
 			var inten := SwValues.number(c.get("intensity", 1.0), params, 1.0) * minten
 			if c.has("over_life"):
 				for p in c.over_life:
 					var a := float(p[2]) if p.size() > 2 else 1.0
-					samples.append([base * SwValues.color(p[1], params) * mcol, a, inten])
+					var pc := Color.WHITE if gmap else SwValues.color(p[1], params)
+					samples.append([base * pc * mcol, a, inten])
 			else:
 				samples.append([base * mcol, 1.0, inten])
 		"decal":
@@ -97,6 +103,18 @@ static func _look(L: Dictionary, params: Dictionary) -> Dictionary:
 	return {"id": String(L.id), "color": bc, "alpha": peak_alpha, "loud": best_loud,
 		"sat": bc.s, "max_sat": max_sat, "role": String(L.get("role", "")),
 		"bright": maxf(bc.r, maxf(bc.g, bc.b)) * float(best[2]), "extent": _extent(L)}
+
+
+## Color of gradient-map stops at density t (linear blend between neighbours).
+static func _ramp_color(stops: Array, t: float, params: Dictionary) -> Color:
+	var prev: Array = stops[0]
+	for s in stops:
+		if float(s[0]) >= t:
+			var span := float(s[0]) - float(prev[0])
+			var f := 0.0 if span <= 0.0 else (t - float(prev[0])) / span
+			return SwValues.color(prev[1], params).lerp(SwValues.color(s[1], params), f)
+		prev = s
+	return SwValues.color(prev[1], params)
 
 
 ## Rough size in meters of one element of the layer at its largest: a particle, the
@@ -220,6 +238,11 @@ static func _check_dissipation(L: Dictionary, i: int, duration: float, out: Arra
 			if col.has("over_life"):
 				var last: Array = col.over_life[col.over_life.size() - 1]
 				a_end = float(last[2]) if last.size() > 2 else 1.0
+			var ero: Dictionary = L.get("material", {}).get("erosion", {})
+			if L.get("material", {}).has("erosion"):
+				var eol: Array = ero.get("over_life", [[0, 0], [1, 1]])
+				if float(eol[eol.size() - 1][1]) >= 0.95:
+					a_end = 0.0  # eroded away completely
 			var s_end := 1.0
 			var size: Dictionary = L.get("size", {})
 			if size.has("over_life"):
@@ -238,6 +261,9 @@ static func _check_dissipation(L: Dictionary, i: int, duration: float, out: Arra
 			if String(mat.get("shader", "")) == "dissolve" and anim.has("progress"):
 				var pk: Array = anim.progress["keys"]
 				end_alpha = minf(end_alpha, 1.0 - float(pk[pk.size() - 1][1]))
+			if mat.has("erosion") and anim.has("erosion"):
+				var ek: Array = anim.erosion["keys"]
+				end_alpha = minf(end_alpha, 1.0 - float(ek[ek.size() - 1][1]))
 			var end_scale := 1.0
 			var strack := "width" if L.type == "beam" else "scale"
 			if anim.has(strack):

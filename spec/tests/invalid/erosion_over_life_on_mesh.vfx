@@ -1,0 +1,27 @@
+{
+  "format": 0,
+  "id": "case",
+  "duration": 1.0,
+  "layers": [
+    {
+      "id": "m",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "material": {
+        "shader": "unlit_additive",
+        "erosion": {
+          "over_life": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

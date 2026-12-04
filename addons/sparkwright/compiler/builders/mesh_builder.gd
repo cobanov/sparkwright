@@ -28,8 +28,8 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 	var anim: Dictionary = layer.get("animate", {})
 	if anim.has("scale"):
 		mi.scale = _scale_value(anim.scale["keys"][0][1], base)
-	for k in ["alpha", "intensity", "progress"]:
-		if anim.has(k):
+	for k in ["alpha", "intensity", "progress", "erosion"]:
+		if anim.has(k) and (k != "erosion" or layer.material.has("erosion")):
 			mi.set_instance_shader_parameter(_uniform(k), float(anim[k]["keys"][0][1]))
 	return pivot
 
@@ -45,6 +45,8 @@ static func timeline(layer: Dictionary, node: Node, ctx: SwBuildContext) -> void
 	var base := _base_scale(layer)
 	var anim: Dictionary = layer.get("animate", {})
 	for name in anim:
+		if name == "erosion" and not layer.material.has("erosion"):
+			continue  # no sw_erosion uniform without material.erosion (lint warns)
 		var tr: Dictionary = anim[name]
 		var ease: String = tr.get("ease", "linear")
 		var keys := []
@@ -75,7 +77,7 @@ static func timeline(layer: Dictionary, node: Node, ctx: SwBuildContext) -> void
 
 
 static func _uniform(anim_name: String) -> String:
-	return {"alpha": "sw_alpha", "intensity": "sw_gain", "progress": "sw_progress", "color": "sw_color"}[anim_name]
+	return {"alpha": "sw_alpha", "intensity": "sw_gain", "progress": "sw_progress", "color": "sw_color", "erosion": "sw_erosion"}[anim_name]
 
 
 static func _base_scale(layer: Dictionary) -> Vector3:

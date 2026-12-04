@@ -1,0 +1,24 @@
+{
+  "format": 0,
+  "id": "case",
+  "duration": 1.0,
+  "layers": [
+    {
+      "id": "p",
+      "type": "particles",
+      "emit": {
+        "burst": 3
+      },
+      "lifetime": 0.5,
+      "material": {
+        "shader": "flipbook",
+        "texture": "lib:fire_4x4",
+        "flipbook": {
+          "columns": 4,
+          "rows": 4,
+          "blend": "yes"
+        }
+      }
+    }
+  ]
+}

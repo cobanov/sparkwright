@@ -1,0 +1,30 @@
+{
+  "format": 0,
+  "id": "case",
+  "duration": 1.0,
+  "layers": [
+    {
+      "id": "m",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "material": {
+        "shader": "unlit_additive",
+        "erosion": {}
+      },
+      "animate": {
+        "erosion": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1.5
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -41,6 +41,14 @@ static func ids(kind: String) -> Array:
 
 
 
+## Manifest tags of a lib: texture; empty for other references.
+static func texture_tags(ref: Variant) -> Array:
+	if not (ref is String) or not String(ref).begins_with("lib:"):
+		return []
+	var a := asset(String(ref).substr(4))
+	return a.get("tags", []) if a.get("kind", "") == "texture" else []
+
+
 ## Returns {"resource": Resource or null, "error": String, "meta": Dictionary}.
 static func texture(ref: String) -> Dictionary:
 	if ref.begins_with("lib:"):

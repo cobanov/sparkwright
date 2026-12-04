@@ -19,6 +19,14 @@ func _enter_tree() -> void:
 		_reimport_stale.call_deferred()
 
 
+func _enable_plugin() -> void:
+	add_autoload_singleton("Sparkwright", "res://addons/sparkwright/runtime/sparkwright.gd")
+
+
+func _disable_plugin() -> void:
+	remove_autoload_singleton("Sparkwright")
+
+
 func _exit_tree() -> void:
 	remove_tool_menu_item("Sparkwright: Reimport all effects")
 	if _importer:

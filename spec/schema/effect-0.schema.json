@@ -1,0 +1,1033 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sparkwright.dev/schema/effect-0.schema.json",
+  "title": "Sparkwright effect, format 0",
+  "description": "Normative schema for .vfx files. Restricted to the JSON Schema subset listed in spec/schema/SUBSET.md (ADR 0005).",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": 0,
+      "description": "Integer format version (ADR 0006)."
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "space": {
+      "const": "3d"
+    },
+    "duration": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 60
+    },
+    "loop": {
+      "type": "boolean"
+    },
+    "bounds_radius": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 200
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "maxItems": 16
+    },
+    "params": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/param"
+        }
+      },
+      "additionalProperties": false,
+      "maxProperties": 16
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layer"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "ext": {
+      "$ref": "#/$defs/ext"
+    }
+  },
+  "required": [
+    "format",
+    "id",
+    "duration",
+    "layers"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "description": "Lowercase identifier: letters, digits, underscores; starts with a letter."
+    },
+    "param_ref": {
+      "type": "string",
+      "pattern": "^\\$[a-z][a-z0-9_]{0,63}$",
+      "description": "Binds the value to a declared parameter."
+    },
+    "hex_color": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "description": "sRGB hex color, #rrggbb or #rrggbbaa."
+    },
+    "color": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hex_color"
+        },
+        {
+          "$ref": "#/$defs/param_ref"
+        }
+      ]
+    },
+    "number_or_param": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/param_ref"
+        }
+      ]
+    },
+    "range": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "scalar": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/range"
+        }
+      ],
+      "description": "A number, or {min, max} for a uniform random value per particle or spawn."
+    },
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "^(lib:[a-z0-9_]+|proc:[a-z0-9_]+|res://[^\\s]+)$",
+      "description": "Asset reference: lib:<id> (shipped library), proc:<generator> (procedural) or res:// (the game's own asset)."
+    },
+    "ease": {
+      "enum": [
+        "linear",
+        "in_quad",
+        "out_quad",
+        "in_out_quad",
+        "in_cubic",
+        "out_cubic",
+        "in_out_cubic",
+        "in_expo",
+        "out_expo",
+        "in_out_expo",
+        "hold"
+      ]
+    },
+    "time": {
+      "type": "number",
+      "minimum": 0
+    },
+    "key_number": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/time"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "key_scale": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/time"
+        },
+        {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/vec3"
+            }
+          ]
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "key_color": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/time"
+        },
+        {
+          "$ref": "#/$defs/color"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "track": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key_number"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
+        }
+      },
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "scale_track": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key_scale"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
+        }
+      },
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "color_track": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key_color"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
+        }
+      },
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "life_curve": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "type": "number",
+            "minimum": 0
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "[[t, value], ...] with t normalized 0-1 over a particle's life."
+    },
+    "life_gradient": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "$ref": "#/$defs/color"
+          },
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 3
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "[[t, color, alpha?], ...] with t normalized 0-1 over a particle's life."
+    },
+    "ext": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9_-]*$": {}
+      },
+      "additionalProperties": false,
+      "description": "Vendor extensions: opaque, preserved verbatim by every tool (ADR 0007)."
+    },
+    "transform": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotation": {
+          "$ref": "#/$defs/vec3",
+          "description": "Euler degrees, applied in Godot's YXZ order."
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "$ref": "#/$defs/vec3"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "x-stability": "stable"
+    },
+    "flipbook": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "mode": {
+          "enum": [
+            "random",
+            "over_life",
+            "fixed"
+          ],
+          "description": "random: a random frame per particle; over_life: play once over the particle's life; fixed: frame 0."
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental"
+    },
+    "material": {
+      "type": "object",
+      "properties": {
+        "shader": {
+          "enum": [
+            "unlit_additive",
+            "unlit_alpha",
+            "flipbook",
+            "dissolve",
+            "scroll_distort",
+            "fresnel",
+            "sweep",
+            "custom"
+          ]
+        },
+        "blend": {
+          "enum": [
+            "add",
+            "alpha"
+          ],
+          "description": "Only for templates without a fixed blend (flipbook, dissolve, scroll_distort, fresnel, sweep). Default add."
+        },
+        "texture": {
+          "$ref": "#/$defs/ref"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "intensity": {
+          "$ref": "#/$defs/number_or_param"
+        },
+        "flipbook": {
+          "$ref": "#/$defs/flipbook"
+        },
+        "noise": {
+          "$ref": "#/$defs/ref",
+          "description": "Noise texture for dissolve, scroll_distort and sweep."
+        },
+        "edge_color": {
+          "$ref": "#/$defs/color"
+        },
+        "edge_width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "scroll": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "UV scroll speed per second (scroll_distort)."
+        },
+        "distortion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fresnel_power": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 16
+        },
+        "tail": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "description": "Length of the fading tail behind the sweep head, in UV units (sweep)."
+        },
+        "soft": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Soft-particle fade distance in meters; 0 disables."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^res://[^\\s]+\\.gdshader$",
+          "description": "Only with shader: custom. Must exist in the project."
+        }
+      },
+      "required": [
+        "shader"
+      ],
+      "additionalProperties": false,
+      "x-stability": "stable"
+    },
+    "emit_shape": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "point",
+            "sphere",
+            "sphere_surface",
+            "box",
+            "ring",
+            "cone"
+          ]
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "inner_radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "size": {
+          "$ref": "#/$defs/vec3"
+        },
+        "angle": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180,
+          "description": "cone only: spread in degrees around emit.direction."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "x-stability": "stable"
+    },
+    "burst": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "over": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "count",
+            "over"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "emit": {
+      "type": "object",
+      "properties": {
+        "burst": {
+          "$ref": "#/$defs/burst"
+        },
+        "rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "description": "Particles per second."
+        },
+        "shape": {
+          "$ref": "#/$defs/emit_shape"
+        },
+        "direction": {
+          "$ref": "#/$defs/vec3"
+        },
+        "spread": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180
+        }
+      },
+      "additionalProperties": false,
+      "x-stability": "stable"
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "speed": {
+          "$ref": "#/$defs/scalar"
+        },
+        "gravity": {
+          "$ref": "#/$defs/vec3"
+        },
+        "drag": {
+          "$ref": "#/$defs/scalar"
+        },
+        "align": {
+          "enum": [
+            "none",
+            "velocity"
+          ]
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 32,
+          "description": "Length/width ratio of velocity-aligned particles."
+        },
+        "spin": {
+          "$ref": "#/$defs/scalar",
+          "description": "Degrees per second around the view axis."
+        },
+        "radial_speed": {
+          "$ref": "#/$defs/scalar"
+        },
+        "inherit_velocity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false,
+      "x-stability": "stable"
+    },
+    "layer_particles": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "particles"
+        },
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "sort": {
+          "type": "integer",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "emit": {
+          "$ref": "#/$defs/emit"
+        },
+        "lifetime": {
+          "$ref": "#/$defs/scalar"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
+        },
+        "rotation": {
+          "$ref": "#/$defs/scalar",
+          "description": "Initial rotation around the view axis, degrees."
+        },
+        "size": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "$ref": "#/$defs/scalar"
+            },
+            "over_life": {
+              "$ref": "#/$defs/life_curve"
+            }
+          },
+          "additionalProperties": false
+        },
+        "color": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "$ref": "#/$defs/color"
+            },
+            "over_life": {
+              "$ref": "#/$defs/life_gradient"
+            },
+            "intensity": {
+              "$ref": "#/$defs/number_or_param"
+            }
+          },
+          "additionalProperties": false
+        },
+        "material": {
+          "$ref": "#/$defs/material"
+        },
+        "mesh": {
+          "$ref": "#/$defs/ref"
+        },
+        "space": {
+          "enum": [
+            "local",
+            "world"
+          ]
+        },
+        "max_particles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "instancing": {
+          "enum": [
+            "instance",
+            "shared"
+          ],
+          "x-stability": "experimental"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "emit",
+        "lifetime"
+      ],
+      "additionalProperties": false,
+      "x-stability": "stable"
+    },
+    "proc_mesh": {
+      "type": "object",
+      "properties": {
+        "proc": {
+          "enum": [
+            "arc",
+            "ring",
+            "disc",
+            "quad",
+            "cylinder",
+            "cone",
+            "hemisphere",
+            "torus"
+          ]
+        },
+        "inner_radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "degrees": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 360
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 256
+        },
+        "taper": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "arc: width at the start as a fraction of the width at the end."
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "size": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "proc"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental"
+    },
+    "mesh_animate": {
+      "type": "object",
+      "properties": {
+        "scale": {
+          "$ref": "#/$defs/scale_track"
+        },
+        "alpha": {
+          "$ref": "#/$defs/track"
+        },
+        "intensity": {
+          "$ref": "#/$defs/track"
+        },
+        "rotation": {
+          "$ref": "#/$defs/track",
+          "description": "Roll in degrees around the mesh's facing axis (billboards) or local Y."
+        },
+        "progress": {
+          "$ref": "#/$defs/track",
+          "description": "dissolve amount or sweep head position."
+        },
+        "color": {
+          "$ref": "#/$defs/color_track"
+        }
+      },
+      "additionalProperties": false,
+      "x-stability": "stable"
+    },
+    "layer_mesh": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "mesh"
+        },
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "sort": {
+          "type": "integer",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "mesh": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ref"
+            },
+            {
+              "$ref": "#/$defs/proc_mesh"
+            }
+          ]
+        },
+        "billboard": {
+          "enum": [
+            "none",
+            "camera",
+            "y_axis"
+          ]
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "$ref": "#/$defs/vec3"
+            }
+          ],
+          "description": "Base scale of the mesh in meters (library meshes are 1 m)."
+        },
+        "material": {
+          "$ref": "#/$defs/material"
+        },
+        "animate": {
+          "$ref": "#/$defs/mesh_animate"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "mesh",
+        "material"
+      ],
+      "additionalProperties": false,
+      "x-stability": "stable"
+    },
+    "layer_light": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "light"
+        },
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "sort": {
+          "type": "integer",
+          "minimum": -16,
+          "maximum": 16
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "range": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            {
+              "$ref": "#/$defs/param_ref"
+            }
+          ]
+        },
+        "energy": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "$ref": "#/$defs/param_ref"
+            },
+            {
+              "$ref": "#/$defs/track"
+            }
+          ]
+        },
+        "shadows": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "energy"
+      ],
+      "additionalProperties": false,
+      "x-stability": "stable"
+    },
+    "layer_vendor": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*:[a-z][a-z0-9_]*$"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "description": "A third-party layer type (ADR 0008). Validated by the vendor's registered schema fragment, if any.",
+      "x-stability": "experimental"
+    },
+    "layer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/layer_particles"
+        },
+        {
+          "$ref": "#/$defs/layer_mesh"
+        },
+        {
+          "$ref": "#/$defs/layer_light"
+        },
+        {
+          "$ref": "#/$defs/layer_vendor"
+        }
+      ]
+    },
+    "param": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "color",
+            "float"
+          ]
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hex_color"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "type",
+        "default"
+      ],
+      "additionalProperties": false,
+      "x-stability": "stable"
+    }
+  }
+}

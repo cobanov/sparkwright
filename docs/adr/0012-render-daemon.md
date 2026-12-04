@@ -55,11 +55,11 @@ off and `fixed_fps` equal to the capture rate, four warm-up frames, then for eac
    repository's `render/` project and in any game project via
    `godot --path <game> res://addons/sparkwright/render/render_main.tscn`.
 
-### Plan for Linux CI with lavapipe (not yet run)
+### Linux CI with lavapipe
 
 - Runner `ubuntu-24.04`; install `mesa-vulkan-drivers` (provides lavapipe),
   `xvfb`, `libvulkan1`, `libgl1`, plus the official Godot 4.7.2 Linux build.
-- Force the software ICD: `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json`
+- Force the software ICD: `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json`
   (`VK_DRIVER_FILES` on newer loaders).
 - Run under a virtual display: `xvfb-run -a -s "-screen 0 1280x720x24" godot
   --rendering-driver vulkan --rendering-method forward_plus --fixed-fps 60 ...`.
@@ -69,5 +69,17 @@ off and `fixed_fps` equal to the capture rate, four warm-up frames, then for eac
   images from a developer machine.
 - Determinism on lavapipe is checked by rendering twice in the same job and comparing
   hashes; a mismatch fails the job.
-- The `render-smoke` job in `.github/workflows/ci.yml` implements this plan; its first
-  results are recorded below once it has run on GitHub.
+- The `render-smoke` job in `.github/workflows/ci.yml` implements this plan.
+
+Result (GitHub run 47247273286, 2026-12-04, ubuntu-24.04, Mesa llvmpipe LLVM 20.1.2):
+
+- The ICD file on Ubuntu 24.04 is `lvp_icd.json`. With the wrong name the Vulkan
+  loader found no device and Godot **silently fell back to OpenGL (Compatibility)**,
+  and the job still passed. `main.gd --expect-driver vulkan` now exits 3 when the
+  driver in use differs, so a fallback fails CI.
+- Godot reports `Vulkan 1.4.318 - Forward+ - Using Device #0: Unknown - llvmpipe`.
+- Forward+ and Mobile both render; two runs in the same job are **bit-identical**
+  (sha256 of all frames), so determinism holds on lavapipe as on Metal.
+- Cost: first render 6.6 s (Forward+) / 5.4 s (Mobile) including shader
+  compilation; a second run with the shader cache warm takes 2.1 s / 1.3 s for a
+  1 s effect at 256×256. Golden-image tests on CI are affordable.

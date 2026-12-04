@@ -1,0 +1,209 @@
+@tool
+class_name SwLint
+extends RefCounted
+## Semantic checks that the schema cannot express. Every message names the layer and
+## says how to fix it (plan section 11). Runs only on schema-valid documents.
+## Result items: {severity: "error"|"warning"|"info", layer, pointer, message, fix}.
+
+const SATURATED_INTENSITY := 3.0
+const TEMPLATE_ONLY := {
+	"flipbook": ["flipbook"],
+	"noise": ["dissolve", "scroll_distort", "sweep"],
+	"edge_color": ["dissolve", "sweep"],
+	"edge_width": ["dissolve"],
+	"scroll": ["scroll_distort"],
+	"distortion": ["scroll_distort"],
+	"fresnel_power": ["fresnel"],
+	"tail": ["sweep"],
+}
+
+
+static func run(data: Dictionary, source_path: String = "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var params: Dictionary = data.get("params", {})
+	var duration := float(data.duration)
+	var loop: bool = data.get("loop", false)
+	var radius := float(data.get("bounds_radius", 1.5))
+
+	if source_path and source_path.get_file().get_basename() != data.id:
+		out.append(_m("warning", "", "/id", "effect id '%s' differs from the file name '%s'" % [data.id, source_path.get_file()],
+			"rename the file to %s.vfx or set id to '%s'; the runtime finds effects by file name" % [data.id, source_path.get_file().get_basename()]))
+	for pname in params:
+		var p: Dictionary = params[pname]
+		var ptr := "/params/%s" % pname
+		if p.type == "color" and not (p.default is String):
+			out.append(_m("error", "", ptr + "/default", "color parameter '%s' needs a hex default" % pname, "use a value like \"#ffb040\""))
+		if p.type == "float" and p.default is String:
+			out.append(_m("error", "", ptr + "/default", "float parameter '%s' needs a numeric default" % pname, "use a number"))
+		if p.has("min") and p.has("max") and float(p.min) > float(p.max):
+			out.append(_m("error", "", ptr, "parameter '%s' has min > max" % pname, "swap min and max"))
+		if p.type == "float" and not (p.default is String):
+			if (p.has("min") and float(p.default) < float(p.min)) or (p.has("max") and float(p.default) > float(p.max)):
+				out.append(_m("error", "", ptr + "/default", "default of '%s' is outside [min, max]" % pname, "move the default inside the range"))
+
+	var used_params := {}
+	var seen := {}
+	var layers: Array = data.layers
+	for i in layers.size():
+		var L: Dictionary = layers[i]
+		var lp := "/layers/%d" % i
+		var lid: String = L.id
+		if seen.has(lid):
+			out.append(_m("error", lid, lp + "/id", "layer id '%s' is used twice" % lid, "give every layer a unique id"))
+		seen[lid] = true
+		_check_params(L, lp, lid, params, used_params, out)
+		var start := float(L.get("start", 0.0))
+		if start >= duration and not loop:
+			out.append(_m("warning", lid, lp + "/start", "layer '%s' starts at %ss, at or after the effect ends (%ss)" % [lid, _n(start), _n(duration)], "lower start or raise the effect duration"))
+		if L.has("duration") and start + float(L.duration) > duration + 0.0001:
+			out.append(_m("warning", lid, lp + "/duration", "layer '%s' ends at %ss, after the effect ends (%ss); it is cut off" % [lid, _n(start + float(L.duration)), _n(duration)], "shorten the layer or raise the effect duration"))
+		var type: String = L.type
+		if ":" in type:
+			if SwRegistry.builder(type) == null:
+				out.append(_m("error", lid, lp + "/type", "layer type '%s' is not registered" % type, "enable the addon that provides it, or remove the layer"))
+			continue
+		if L.has("material"):
+			_check_material(L.material, lp + "/material", lid, out)
+		match type:
+			"particles":
+				_check_particles(L, lp, lid, duration, loop, radius, out)
+			"mesh":
+				_check_mesh(L, lp, lid, out)
+			"light":
+				if L.energy is Dictionary:
+					_check_keys(L.energy["keys"], lp + "/energy/keys", lid, float(L.get("duration", duration - start)), out)
+	for pname in params:
+		if not used_params.has(pname):
+			out.append(_m("info", "", "/params/%s" % pname, "parameter '%s' is declared but not used" % pname, "bind it with \"$%s\" or remove it" % pname))
+	return out
+
+
+static func _check_particles(L: Dictionary, lp: String, lid: String, duration: float, loop: bool, radius: float, out: Array[Dictionary]) -> void:
+	var emit: Dictionary = L.emit
+	if emit.has("burst") == emit.has("rate"):
+		out.append(_m("error", lid, lp + "/emit", "layer '%s' needs exactly one of emit.burst or emit.rate" % lid, "use burst for one-off spawns, rate for continuous emission"))
+		return
+	var em: Dictionary = SwRegistry.CORE.particles.emission(L)
+	if em.uncapped > em.amount:
+		out.append(_m("warning", lid, lp + "/max_particles", "layer '%s' needs %d particles but max_particles is %d; emission is capped" % [lid, em.uncapped, em.amount],
+			"raise max_particles to %d or lower the rate or lifetime" % em.uncapped))
+	var lt := SwValues.range_of(L.lifetime)
+	if lt.x > lt.y:
+		out.append(_m("error", lid, lp + "/lifetime", "layer '%s' lifetime min > max" % lid, "swap min and max"))
+	var start := float(L.get("start", 0.0))
+	if not loop and start + lt.y > duration + 0.0001:
+		out.append(_m("warning", lid, lp + "/lifetime", "layer '%s': lifetime exceeds effect duration (particles live until %ss, effect ends at %ss)" % [lid, _n(start + lt.y), _n(duration)],
+			"shorten lifetime to %ss or raise duration; the effect only reports finished after the last particle dies" % _n(maxf(duration - start, 0.01))))
+	var motion: Dictionary = L.get("motion", {})
+	var speed := SwValues.range_of(motion.get("speed"), 0.0)
+	if motion.get("align", "none") == "velocity" and speed.y <= 0.0 and not motion.has("gravity"):
+		out.append(_m("warning", lid, lp + "/motion/align", "layer '%s' aligns to velocity but particles do not move" % lid, "set motion.speed or gravity, or remove align"))
+	if motion.has("stretch") and motion.get("align", "none") != "velocity":
+		out.append(_m("warning", lid, lp + "/motion/stretch", "layer '%s': stretch only applies with align: velocity" % lid, "set align to \"velocity\" or remove stretch"))
+	var drag := SwValues.range_of(motion.get("drag"), 0.0).x
+	# Distance under linear damping (Godot's `damping`): v(t) = v0 - drag * t.
+	var travel := speed.y * lt.y
+	if drag > 0.0:
+		travel = speed.y * speed.y / (2.0 * drag) if speed.y / drag < lt.y else speed.y * lt.y - 0.5 * drag * lt.y * lt.y
+	if L.get("space", "local") == "local" and travel > radius * 1.25:
+		out.append(_m("warning", lid, "/bounds_radius", "layer '%s' particles may travel %sm, beyond bounds_radius %sm; they can be culled while visible" % [lid, _n(travel), _n(radius)],
+			"raise bounds_radius to about %s" % _n(ceilf(travel * 10.0) / 10.0)))
+	if L.has("color") and L.color.has("over_life"):
+		_check_life(L.color.over_life, lp + "/color/over_life", lid, out)
+	if L.has("size") and L.size.has("over_life"):
+		_check_life(L.size.over_life, lp + "/size/over_life", lid, out)
+	var inten = L.get("color", {}).get("intensity", 1.0)
+	if not SwValues.is_param(inten) and float(inten) > SATURATED_INTENSITY:
+		out.append(_m("warning", lid, lp + "/color/intensity", "layer '%s' intensity %s washes saturated colors toward white under tone mapping" % [lid, _n(float(inten))],
+			"keep intensity at or below %s and let glow carry brightness" % _n(SATURATED_INTENSITY)))
+	if L.get("instancing", "instance") == "shared":
+		out.append(_m("info", lid, lp + "/instancing", "layer '%s' uses experimental shared instancing" % lid, "only particle layers can be shared; mesh and light layers stay per instance"))
+
+
+static func _check_mesh(L: Dictionary, lp: String, lid: String, out: Array[Dictionary]) -> void:
+	var anim: Dictionary = L.get("animate", {})
+	var start := float(L.get("start", 0.0))
+	for name in anim:
+		_check_keys(anim[name]["keys"], "%s/animate/%s/keys" % [lp, name], lid, float(L.get("duration", 1e9)), out)
+	var shader: String = L.material.get("shader", "")
+	if anim.has("progress") and not shader in ["dissolve", "sweep", "flipbook"]:
+		out.append(_m("warning", lid, lp + "/animate/progress", "layer '%s' animates progress but shader '%s' does not use it" % [lid, shader], "use dissolve, sweep or flipbook, or remove the track"))
+	var inten = L.material.get("intensity", 1.0)
+	if not SwValues.is_param(inten) and float(inten) > 8.0:
+		out.append(_m("warning", lid, lp + "/material/intensity", "layer '%s' intensity %s is very high; expect a white blown-out shape" % [lid, _n(float(inten))], "try 2-6"))
+
+
+static func _check_material(m: Dictionary, mp: String, lid: String, out: Array[Dictionary]) -> void:
+	var shader: String = m.shader
+	if shader == "custom":
+		if not m.has("path"):
+			out.append(_m("error", lid, mp + "/path", "layer '%s': custom shader needs a res:// path" % lid, "add \"path\": \"res://...gdshader\" or use a template"))
+		elif not ResourceLoader.exists(m.path):
+			out.append(_m("error", lid, mp + "/path", "layer '%s': custom shader %s does not exist" % [lid, m.path], "create the shader first; effect files never create code"))
+		else:
+			out.append(_m("warning", lid, mp + "/shader", "layer '%s' uses a custom shader; its inputs are not validated" % lid, "prefer a template unless the look needs code"))
+		return
+	if m.has("path"):
+		out.append(_m("error", lid, mp + "/path", "layer '%s': path is only allowed with shader: custom" % lid, "remove path"))
+	if m.has("blend") and shader in ["unlit_additive", "unlit_alpha"]:
+		out.append(_m("warning", lid, mp + "/blend", "layer '%s': %s has a fixed blend mode; blend is ignored" % [lid, shader], "remove blend or use another template"))
+	for k in TEMPLATE_ONLY:
+		if m.has(k) and not shader in TEMPLATE_ONLY[k] and not (k == "flipbook"):
+			out.append(_m("warning", lid, "%s/%s" % [mp, k], "layer '%s': %s is ignored by shader '%s'" % [lid, k, shader], "use one of %s or remove %s" % [", ".join(TEMPLATE_ONLY[k]), k]))
+	for k in ["texture", "noise"]:
+		if m.has(k):
+			var r := SwLibrary.texture(m[k])
+			if r.resource == null:
+				out.append(_m("error", lid, "%s/%s" % [mp, k], "layer '%s': %s" % [lid, r.error], "pick an id from the catalog"))
+	if m.has("soft"):
+		out.append(_m("info", lid, mp + "/soft", "layer '%s': soft particles need the depth texture (Forward+ and Mobile only)" % lid, "they render hard-edged on Compatibility"))
+
+
+static func _check_keys(keys: Array, ptr: String, lid: String, layer_duration: float, out: Array[Dictionary]) -> void:
+	var prev := -1.0
+	for i in keys.size():
+		var t := float(keys[i][0])
+		if t < prev:
+			out.append(_m("error", lid, "%s/%d/0" % [ptr, i], "layer '%s': key times must increase (%s after %s)" % [lid, _n(t), _n(prev)], "sort the keys by time"))
+		prev = t
+		if t > layer_duration + 0.0001:
+			out.append(_m("warning", lid, "%s/%d/0" % [ptr, i], "layer '%s': key at %ss is after the layer ends (%ss)" % [lid, _n(t), _n(layer_duration)], "keys are on the layer's own clock; move it before the layer's duration"))
+
+
+static func _check_life(points: Array, ptr: String, lid: String, out: Array[Dictionary]) -> void:
+	var prev := -1.0
+	for i in points.size():
+		var t := float(points[i][0])
+		if t < prev:
+			out.append(_m("error", lid, "%s/%d/0" % [ptr, i], "layer '%s': over_life points must be sorted by t" % lid, "sort the points by t"))
+		prev = t
+
+
+static func _check_params(node: Variant, ptr: String, lid: String, params: Dictionary, used: Dictionary, out: Array[Dictionary], field: String = "") -> void:
+	if node is Dictionary:
+		for k in node:
+			if k == "ext":
+				continue
+			_check_params(node[k], "%s/%s" % [ptr, k], lid, params, used, out, k)
+	elif node is Array:
+		for i in node.size():
+			_check_params(node[i], "%s/%d" % [ptr, i], lid, params, used, out, field)
+	elif SwValues.is_param(node):
+		var name := SwValues.param_name(node)
+		if not params.has(name):
+			out.append(_m("error", lid, ptr, "layer '%s' uses $%s, which is not declared" % [lid, name], "declare it under params or use a literal value"))
+			return
+		used[name] = true
+		var want := "color" if (field in ["color", "base", "edge_color", "over_life", "keys"]) else "float"
+		if field == "keys" or field == "over_life":
+			want = "color"
+		if params[name].type != want:
+			out.append(_m("error", lid, ptr, "layer '%s': $%s is a %s parameter but this field needs a %s" % [lid, name, params[name].type, want], "bind a %s parameter here" % want))
+
+
+static func _m(severity: String, layer: String, pointer: String, message: String, fix: String) -> Dictionary:
+	return {"severity": severity, "layer": layer, "pointer": pointer, "message": message, "fix": fix}
+
+
+static func _n(v: float) -> String:
+	return str(snappedf(v, 0.001))

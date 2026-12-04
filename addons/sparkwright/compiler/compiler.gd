@@ -1,34 +1,136 @@
 @tool
 class_name SwCompiler
 extends RefCounted
-## Turns effect data (parsed JSON) into a node tree. M0 placeholder: one Node3D per
-## layer. M1 replaces the body with the real pipeline (migrate, validate, lint,
-## resolve, build, timeline).
+## The only compiler (ADR 0003). Pipeline: parse → migrate → schema validate →
+## semantic lint → resolve references and parameters → build nodes → timeline.
+## A compile is a pure function of the file, the library and the engine version.
 
 ## Bump when compiled output changes, so the editor reimports effects.
-const VERSION := 1
+const VERSION := 2
+const SCHEMA_PATH := "res://addons/sparkwright/spec/effect-0.schema.json"
+const EFFECT_SCRIPT := "res://addons/sparkwright/runtime/sw_effect.gd"
+
+static var _validator: SwSchemaValidator
 
 
-## Returns {"root": Node or null, "errors": Array[String], "warnings": Array[String]}.
-static func compile(data: Variant, source_path: String = "") -> Dictionary:
-	var errors: Array[String] = []
-	if typeof(data) != TYPE_DICTIONARY:
-		errors.append("%s: top level must be an object" % source_path)
-		return {"root": null, "errors": errors, "warnings": []}
-	var root := Node3D.new()
-	root.name = String(data.get("id", source_path.get_file().get_basename()))
-	for layer in data.get("layers", []):
-		var child := Node3D.new()
-		child.name = String(layer.get("id", "layer"))
-		child.set_meta("sparkwright_type", layer.get("type", ""))
-		root.add_child(child)
-		child.owner = root
-	return {"root": root, "errors": errors, "warnings": []}
+static func validator() -> SwSchemaValidator:
+	if _validator == null:
+		var schema = JSON.parse_string(FileAccess.get_file_as_string(SCHEMA_PATH))
+		_validator = SwSchemaValidator.new(schema)
+	return _validator
 
 
-static func compile_text(text: String, source_path: String = "") -> Dictionary:
+## Parse + migrate + validate + lint, without building nodes.
+## Returns {"data", "errors": Array[String], "diagnostics": Array[Dictionary]}.
+## diagnostics: schema errors ({pointer, keyword, message, severity: "error"}) and
+## lint results ({severity, layer, pointer, message, fix}).
+static func check_text(text: String, source_path: String = "") -> Dictionary:
 	var json := JSON.new()
 	if json.parse(text) != OK:
 		# JSON.get_error_line() is 0-based (checked on 4.7.2); report 1-based lines.
-		return {"root": null, "errors": ["%s:%d: %s" % [source_path, json.get_error_line() + 1, json.get_error_message()]], "warnings": []}
-	return compile(json.data, source_path)
+		var msg := "%s:%d: %s" % [source_path, json.get_error_line() + 1, json.get_error_message()]
+		return {"data": null, "errors": [msg], "diagnostics": [{"severity": "error", "pointer": "", "keyword": "syntax", "message": msg}]}
+	return check(json.data, source_path)
+
+
+static func check(data: Variant, source_path: String = "") -> Dictionary:
+	var diags: Array[Dictionary] = []
+	if typeof(data) != TYPE_DICTIONARY:
+		diags.append({"severity": "error", "pointer": "", "keyword": "type", "message": "top level must be an object"})
+		return _finish(null, diags, source_path)
+	var mig := SwMigrations.migrate(data)
+	for e in mig.errors:
+		diags.append({"severity": "error", "pointer": "/format", "keyword": "format", "message": e})
+	if not mig.errors.is_empty():
+		return _finish(null, diags, source_path)
+	var doc: Dictionary = mig.data
+	for e in validator().validate(doc):
+		e["severity"] = "error"
+		diags.append(e)
+	if diags.is_empty():
+		diags.append_array(SwLint.run(doc, source_path))
+	return _finish(doc, diags, source_path)
+
+
+static func _finish(doc: Variant, diags: Array[Dictionary], source_path: String) -> Dictionary:
+	var errors: Array[String] = []
+	for d in diags:
+		if d.severity == "error":
+			errors.append(format_diagnostic(d, source_path))
+	return {"data": doc, "errors": errors, "diagnostics": diags}
+
+
+static func format_diagnostic(d: Dictionary, source_path: String = "") -> String:
+	var where := source_path
+	if d.get("pointer", ""):
+		where += ("#" if where else "") + d.pointer
+	var s := "%s: %s" % [where, d.message] if where else String(d.message)
+	if d.get("fix", ""):
+		s += " — fix: " + d.fix
+	return s
+
+
+## Returns {"root": Node or null, "errors", "warnings", "diagnostics"}.
+static func compile_text(text: String, source_path: String = "") -> Dictionary:
+	var c := check_text(text, source_path)
+	return _build(c, source_path)
+
+
+static func compile(data: Variant, source_path: String = "") -> Dictionary:
+	return _build(check(data, source_path), source_path)
+
+
+static func _build(c: Dictionary, source_path: String) -> Dictionary:
+	var warnings: Array[String] = []
+	for d in c.diagnostics:
+		if d.severity == "warning":
+			warnings.append(format_diagnostic(d, source_path))
+	if not c.errors.is_empty():
+		return {"root": null, "errors": c.errors, "warnings": warnings, "diagnostics": c.diagnostics}
+	var doc: Dictionary = c.data
+	var ctx := SwBuildContext.new(doc)
+	var root := Node3D.new()
+	root.name = doc.id
+	root.set_script(load(EFFECT_SCRIPT))
+	ctx.root = root
+	var built := []
+	for layer in doc.layers:
+		if not layer.get("enabled", true):
+			continue
+		var b: Script = SwRegistry.builder(layer.type)
+		var node: Node = b.build(layer, ctx)
+		root.add_child(node)
+		_own(node, root)
+		built.append([layer, node, b])
+	ctx.resolve_bindings()
+	for item in built:
+		item[2].timeline(item[0], item[1], ctx)
+	var ap := AnimationPlayer.new()
+	ap.name = "AnimationPlayer"
+	var lib := AnimationLibrary.new()
+	lib.add_animation(&"play", ctx.anim)
+	ap.add_animation_library(&"", lib)
+	root.add_child(ap)
+	ap.owner = root
+	warnings.append_array(ctx.warnings)
+	if not ctx.errors.is_empty():
+		root.free()
+		return {"root": null, "errors": ctx.errors, "warnings": warnings, "diagnostics": c.diagnostics}
+	root.effect_id = StringName(doc.id)
+	root.duration = ctx.duration
+	root.loop = ctx.loop
+	root.finish_time = ctx.finish_time if not ctx.loop else ctx.duration
+	root.drain_time = ctx.max_lifetime
+	root.bounds_radius = ctx.bounds_radius
+	root.priority = int(doc.get("priority", 50))
+	root.param_specs = doc.get("params", {}).duplicate(true)
+	root.bindings = ctx.bindings
+	root.format_version = SwMigrations.CURRENT
+	root.compiler_version = VERSION
+	return {"root": root, "errors": [], "warnings": warnings, "diagnostics": c.diagnostics}
+
+
+static func _own(node: Node, owner_node: Node) -> void:
+	node.owner = owner_node
+	for c in node.get_children():
+		_own(c, owner_node)

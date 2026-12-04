@@ -28,6 +28,12 @@ func _ready() -> void:
 	}
 	if args.has("position"):
 		job["position"] = Array(String(args.position).split(",")).map(func(v): return float(v))
+	if args.has("move-to"):
+		job["move_to"] = Array(String(args["move-to"]).split(",")).map(func(v): return float(v))
+	if args.has("params"):
+		var pj = JSON.parse_string(String(args.params))
+		if pj is Dictionary:
+			job["params"] = pj
 	if args.has("size"):
 		var s := String(args.size).split("x")
 		job["size"] = [int(s[0]), int(s[1])]

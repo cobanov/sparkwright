@@ -8,7 +8,7 @@ for e in $(python3 -c "import json;print(' '.join(json.load(open('examples/refer
   args=$(python3 - "$e" <<'PY'
 import json,sys
 x=json.load(open('examples/reference/reference.json'))[sys.argv[1]]
-out=[f"--{k} {v}" for k,v in x.items()]
+out=[f"--{k} {v}" for k,v in x.items() if k != "vfx"]
 print(' '.join(out))
 PY
 )

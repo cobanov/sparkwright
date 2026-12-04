@@ -41,10 +41,11 @@ func render(job: Dictionary) -> Dictionary:
 		await _next_frame()
 	var baseline := _metric_image(vp.get_texture().get_image())
 
-	var scene: PackedScene = job.effect if job.effect is PackedScene else load(job.effect)
-	if scene == null:
+	var loaded := load_effect(job.effect)
+	if loaded.has("error"):
 		vp.queue_free()
-		return {"error": "cannot load effect %s" % str(job.effect)}
+		return loaded
+	var scene: PackedScene = loaded.scene
 	var fx: Node = scene.instantiate()
 	_make_deterministic(fx, fps)
 	if fx is Node3D:
@@ -53,14 +54,22 @@ func render(job: Dictionary) -> Dictionary:
 		fx.rotation_degrees.y = float(job.get("yaw", 0.0))
 	vp.add_child(fx)
 	if fx.has_method("play"):
-		fx.play()
+		if job.has("params"):
+			fx.play(job.params)
+		else:
+			fx.play()
 
 	var n_frames := int(ceil(duration * fps))
 	var images: Array[Image] = []
 	var metrics: Array[Dictionary] = []
 	var mpp := SwStage.meters_per_pixel(cam, size.y)
 	var frames: Array[String] = []
+	var start_pos: Vector3 = fx.position if fx is Node3D else Vector3.ZERO
+	var move_to = job.get("move_to", null)
 	for k in range(1, n_frames + 1):
+		if move_to != null and fx is Node3D:
+			# Preview choreography: carry the effect along a straight line, e.g. a projectile.
+			fx.position = start_pos.lerp(Vector3(move_to[0], move_to[1], move_to[2]), float(k) / n_frames)
 		await _next_frame()
 		var img := vp.get_texture().get_image()
 		images.append(img)
@@ -232,3 +241,26 @@ func _contact_sheet(images: Array[Image], frames: PackedInt32Array, fps: int, ti
 	var out := vp.get_texture().get_image()
 	vp.queue_free()
 	return out
+
+
+## Loads an effect for rendering. A `.vfx` path (res:// or absolute) is compiled
+## directly, so unimported or out-of-project files render too.
+static func load_effect(effect: Variant) -> Dictionary:
+	if effect is PackedScene:
+		return {"scene": effect}
+	var path := String(effect)
+	if path.get_extension() == "vfx":
+		var text := FileAccess.get_file_as_string(path)
+		if text == "":
+			return {"error": "cannot read %s" % path}
+		var r := SwCompiler.compile_text(text, path)
+		if r.root == null:
+			return {"error": "\n".join(r.errors)}
+		var ps := PackedScene.new()
+		ps.pack(r.root)
+		r.root.free()
+		return {"scene": ps, "warnings": r.warnings}
+	var scene = load(path)
+	if scene == null:
+		return {"error": "cannot load effect %s" % path}
+	return {"scene": scene}

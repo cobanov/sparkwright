@@ -6,7 +6,7 @@
   "bounds_radius": 3.5,
   "tags": ["impact", "spark"],
   "params": {
-    "tint":  { "type": "color", "default": "#ffb040", "description": "Main spark color" },
+    "tint":  { "type": "color", "default": "#40b0ff", "description": "Main spark color" },
     "power": { "type": "float", "default": 3.0, "min": 1.0, "max": 6.0, "description": "Spark brightness" }
   },
   "layers": [

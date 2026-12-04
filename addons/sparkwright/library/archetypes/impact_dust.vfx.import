@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1003
+type="PackedScene"
+uid="uid://bnxn00vlloqb5"
+path="res://.godot/imported/impact_dust.vfx-62147fe47db0da3f264e6b0505b9747e.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/impact_dust.vfx"
+dest_files=["res://.godot/imported/impact_dust.vfx-62147fe47db0da3f264e6b0505b9747e.scn"]
+
+[params]
+

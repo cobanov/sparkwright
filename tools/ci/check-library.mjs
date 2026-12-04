@@ -27,10 +27,12 @@ for (const a of manifest.assets) {
     if (!prov[key]) errors.push(`${a.id}: provenance missing ${key}`);
   }
   if (prov.license && prov.license !== "CC0-1.0") errors.push(`${a.id}: license ${prov.license} is not CC0-1.0`);
-  if (a.path && !existsSync(join(root, a.path))) errors.push(`${a.id}: file ${a.path} does not exist`);
-  if (a.path) {
-    if (byPath.has(a.path)) errors.push(`${a.id}: duplicate path ${a.path}`);
-    byPath.set(a.path, a);
+  for (const key of ["path", "preview"]) {
+    const rel = a[key];
+    if (!rel) continue;
+    if (!existsSync(join(root, rel))) errors.push(`${a.id}: ${key} ${rel} does not exist`);
+    if (byPath.has(rel)) errors.push(`${a.id}: duplicate ${key} ${rel}`);
+    byPath.set(rel, a);
   }
 }
 if (existsSync(libDir)) {

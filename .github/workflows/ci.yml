@@ -137,3 +137,34 @@ jobs:
         with:
           name: goldens
           path: out/golden/goldens
+
+  archetypes:
+    name: Archetypes on every stage preset (lavapipe)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.json
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install lavapipe and a virtual display
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mesa-vulkan-drivers libvulkan1 xvfb libgl1 libxi6 libxrandr2 libxinerama1 libxcursor1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+      - name: Import render project
+        run: godot --headless --path render --import
+      - name: Render 15 archetypes x 16 presets
+        run: xvfb-run -a -s "-screen 0 1280x720x24" node tools/ci/archetypes.mjs --out out/archetypes --expect-driver vulkan
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: archetype-results
+          path: |
+            out/archetypes/report.json
+            out/archetypes/*/*/sheet.png

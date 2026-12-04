@@ -93,7 +93,7 @@ func _init() -> void:
 	var others: Array = manifest.assets.filter(func(a): return a.kind != "texture")
 	manifest.assets = entries + others
 	var f := FileAccess.open(mpath, FileAccess.WRITE)
-	f.store_string(JSON.stringify(manifest, "  ", false) + "\n")
+	f.store_string(JSON.stringify(SwLibrary.ints(manifest), "  ", false) + "\n")
 	f.close()
 	quit()
 

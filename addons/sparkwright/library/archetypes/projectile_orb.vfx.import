@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1003
+type="PackedScene"
+uid="uid://gbleje05iioe"
+path="res://.godot/imported/projectile_orb.vfx-c18457a9b3298db045d4622f3fcb7aaf.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/projectile_orb.vfx"
+dest_files=["res://.godot/imported/projectile_orb.vfx-c18457a9b3298db045d4622f3fcb7aaf.scn"]
+
+[params]
+

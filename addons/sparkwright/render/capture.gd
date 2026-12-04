@@ -13,7 +13,8 @@ const COVERAGE_THRESHOLD := 0.03
 
 ## job keys: effect (res:// path or PackedScene), out_dir, fps (60), duration (s),
 ## size ([w, h]), camera, background, radius (m), warmup (frames),
-## save_frames (bool), sheet (bool), label (String).
+## save_frames (bool), sheet (bool), label (String), prewarm (s; default one loop
+## for looping effects, else 0).
 func render(job: Dictionary) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var loaded := load_effect(job.effect)
@@ -59,6 +60,13 @@ func render(job: Dictionary) -> Dictionary:
 		fx.position = Vector3(pos[0], pos[1], pos[2])
 		fx.rotation_degrees.y = float(job.get("yaw", 0.0))
 	vp.add_child(fx)
+	# Looping effects are shown in their steady state: emitters run `prewarm`
+	# seconds (default: one loop) before the first captured frame.
+	var looping: bool = fx.get("loop") == true
+	var prewarm: float = float(job.get("prewarm", fx.get("duration") if looping and fx.get("duration") != null else 0.0))
+	if prewarm > 0.0:
+		for p in fx.find_children("*", "GPUParticles3D", true, false):
+			p.preprocess = prewarm
 	if fx.has_method("play"):
 		if job.has("params"):
 			fx.play(job.params)

@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1003
+type="PackedScene"
+uid="uid://c182a56rrfuhe"
+path="res://.godot/imported/slash_arc.vfx-3dd8973664848b0630b483ece331f61f.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/slash_arc.vfx"
+dest_files=["res://.godot/imported/slash_arc.vfx-3dd8973664848b0630b483ece331f61f.scn"]
+
+[params]
+

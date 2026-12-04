@@ -1,0 +1,221 @@
+{
+  "format": 0,
+  "id": "portal_swirl",
+  "description": "Looping portal: a distorted swirling disc, a bright rim, inward-drifting motes and a light.",
+  "duration": 2.0,
+  "loop": true,
+  "bounds_radius": 2.0,
+  "tags": [
+    "magic",
+    "portal",
+    "loop"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#9050ff",
+      "description": "Main color"
+    },
+    "accent": {
+      "type": "color",
+      "default": "#60e0ff",
+      "description": "Rim color"
+    },
+    "power": {
+      "type": "float",
+      "default": 2.5,
+      "min": 0.5,
+      "max": 6,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "disc",
+      "type": "mesh",
+      "transform": {
+        "position": [
+          0,
+          1.0,
+          0
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ]
+      },
+      "mesh": "lib:disc",
+      "size": 1.6,
+      "material": {
+        "shader": "scroll_distort",
+        "texture": "lib:noise_caustic",
+        "noise": "lib:noise_fbm",
+        "scroll": [
+          0.15,
+          0.3
+        ],
+        "distortion": 0.25,
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "rotation": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              180
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "rim",
+      "type": "mesh",
+      "transform": {
+        "position": [
+          0,
+          1.0,
+          0.01
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ]
+      },
+      "mesh": "lib:plane",
+      "size": 1.7,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:ring_double",
+        "color": "$accent",
+        "intensity": 3.0
+      },
+      "animate": {
+        "rotation": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              -90
+            ]
+          ]
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              0.8
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.8
+            ]
+          ],
+          "ease": "in_out_quad"
+        }
+      }
+    },
+    {
+      "id": "motes",
+      "type": "particles",
+      "transform": {
+        "position": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "emit": {
+        "rate": 30,
+        "shape": {
+          "type": "ring",
+          "radius": 1.0,
+          "inner_radius": 0.8
+        }
+      },
+      "lifetime": {
+        "min": 0.6,
+        "max": 1.0
+      },
+      "motion": {
+        "radial_speed": {
+          "min": -1.2,
+          "max": -0.7
+        },
+        "drag": 0.5
+      },
+      "size": {
+        "base": {
+          "min": 0.04,
+          "max": 0.08
+        },
+        "over_life": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "$accent",
+            0
+          ],
+          [
+            0.2,
+            "$accent",
+            1
+          ],
+          [
+            1,
+            "$tint",
+            0
+          ]
+        ],
+        "intensity": 3.0
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight"
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "transform": {
+        "position": [
+          0,
+          1.0,
+          0.4
+        ]
+      },
+      "color": "$tint",
+      "range": 3.0,
+      "energy": 1.5
+    }
+  ]
+}

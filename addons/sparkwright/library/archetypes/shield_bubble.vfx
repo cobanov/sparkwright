@@ -1,0 +1,111 @@
+{
+  "format": 0,
+  "id": "shield_bubble",
+  "description": "Looping protective bubble: a fresnel sphere with a scrolling hex pattern and a ground ring.",
+  "duration": 2.0,
+  "loop": true,
+  "bounds_radius": 1.8,
+  "tags": [
+    "buff",
+    "shield",
+    "loop"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#40c8ff",
+      "description": "Main color"
+    },
+    "power": {
+      "type": "float",
+      "default": 2.0,
+      "min": 0.5,
+      "max": 6,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "rim",
+      "type": "mesh",
+      "transform": {
+        "position": [
+          0,
+          0.9,
+          0
+        ]
+      },
+      "mesh": "lib:sphere",
+      "size": 2.4,
+      "material": {
+        "shader": "fresnel",
+        "color": "$tint",
+        "intensity": "$power",
+        "fresnel_power": 3.5
+      },
+      "animate": {
+        "alpha": {
+          "keys": [
+            [
+              0,
+              0.8
+            ],
+            [
+              1,
+              1.0
+            ],
+            [
+              2,
+              0.8
+            ]
+          ],
+          "ease": "in_out_quad"
+        }
+      }
+    },
+    {
+      "id": "hex",
+      "type": "mesh",
+      "transform": {
+        "position": [
+          0,
+          0.9,
+          0
+        ]
+      },
+      "mesh": "lib:sphere",
+      "size": 2.42,
+      "material": {
+        "shader": "scroll_distort",
+        "texture": "lib:hex_grid",
+        "noise": "lib:noise_fbm",
+        "scroll": [
+          0.05,
+          0.1
+        ],
+        "distortion": 0.02,
+        "color": "$tint",
+        "intensity": 0.6
+      }
+    },
+    {
+      "id": "ground",
+      "type": "mesh",
+      "transform": {
+        "position": [
+          0,
+          0.03,
+          0
+        ]
+      },
+      "mesh": "lib:plane",
+      "size": 2.6,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:ring_soft",
+        "color": "$tint",
+        "intensity": 1.5
+      }
+    }
+  ]
+}

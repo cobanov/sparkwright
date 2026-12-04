@@ -1,6 +1,6 @@
 // Running Godot: the headless compiler bridge, one-shot renders and the render daemon.
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { createConnection, type Socket } from "node:net";
 import { join, resolve } from "node:path";
 import { godotBinary } from "./paths.ts";
@@ -44,7 +44,7 @@ function newestMtime(dir: string): number {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) t = Math.max(t, newestMtime(p));
-    else if (e.name.endsWith(".gd")) t = Math.max(t, statSync(p).mtimeMs);
+    else if (!e.name.endsWith(".import") && !e.name.endsWith(".uid")) t = Math.max(t, statSync(p).mtimeMs);
   }
   return t;
 }
@@ -54,13 +54,16 @@ function newestMtime(dir: string): number {
  * scripts changed, so Godot's global class cache knows every class_name.
  */
 export async function ensureImported(project: string): Promise<void> {
-  const cache = join(project, ".godot", "global_script_class_cache.cfg");
+  // Godot rewrites neither the class cache nor anything else when an import finds
+  // nothing new, so freshness is tracked with our own stamp file.
+  const stamp = join(project, ".godot", "sparkwright_import.stamp");
   const fresh =
     existsSync(join(project, ".godot", "imported")) &&
-    existsSync(cache) &&
-    statSync(cache).mtimeMs >= newestMtime(join(project, "addons", "sparkwright"));
+    existsSync(stamp) &&
+    statSync(stamp).mtimeMs >= newestMtime(join(project, "addons", "sparkwright"));
   if (fresh) return;
   await run(["--headless", "--path", project, "--import"], { timeoutMs: 300_000 });
+  writeFileSync(stamp, new Date().toISOString() + "\n");
 }
 
 /** Runs a bridge command and returns its JSON result. */

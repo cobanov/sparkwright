@@ -1,0 +1,14 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1003
+type="PackedScene"
+uid="uid://c5apevcwqetwj"
+valid=false
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/lightning_strike.vfx"
+
+[params]
+

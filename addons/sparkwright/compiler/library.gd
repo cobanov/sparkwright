@@ -8,11 +8,15 @@ const ROOT := "res://addons/sparkwright/library/"
 const ALLOWED_RES_TYPES := ["Texture2D", "Mesh", "Shader"]
 
 static var _manifest: Dictionary = {}
+static var _manifest_mtime := 0
 static var _mesh_cache: Dictionary = {}
 
 
 static func manifest() -> Dictionary:
-	if _manifest.is_empty():
+	# Reloaded when the file changes, so a long-running render daemon sees new assets.
+	var mtime := FileAccess.get_modified_time(ROOT + "manifest.json")
+	if _manifest.is_empty() or mtime != _manifest_mtime:
+		_manifest_mtime = mtime
 		var txt := FileAccess.get_file_as_string(ROOT + "manifest.json")
 		var data = JSON.parse_string(txt)
 		var by_id := {}
@@ -44,7 +48,13 @@ static func texture(ref: String) -> Dictionary:
 		if a.is_empty() or a.kind != "texture":
 			return {"resource": null, "error": "unknown texture %s%s" % [ref, _hint(ref.substr(4), ids("texture"), "lib:")], "meta": {}}
 		var path := "res://addons/sparkwright/" + String(a.path).trim_prefix("addons/sparkwright/")
-		var tex := load(path) as Texture2D
+		var tex: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		if tex == null and FileAccess.file_exists(path):
+			# Not imported yet (a daemon started before the asset was added): read the PNG.
+			var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+			if img != null and not img.is_empty():
+				img.generate_mipmaps()
+				tex = ImageTexture.create_from_image(img)
 		if tex == null:
 			return {"resource": null, "error": "library texture %s failed to load from %s" % [ref, path], "meta": a}
 		return {"resource": tex, "error": "", "meta": a}
@@ -96,3 +106,18 @@ static func _hint(word: String, candidates: Array, prefix: String) -> String:
 			best_d = d
 			best = c
 	return " (did you mean '%s%s'?)" % [prefix, best] if best else ""
+
+
+## JSON.parse_string turns every number into a float; this turns integral floats
+## back into ints so rewritten JSON files keep "2" instead of "2.0".
+static func ints(v: Variant) -> Variant:
+	if v is float and v == floorf(v) and absf(v) < 1e15:
+		return int(v)
+	if v is Array:
+		return v.map(func(x): return ints(x))
+	if v is Dictionary:
+		var out := {}
+		for k in v:
+			out[k] = ints(v[k])
+		return out
+	return v

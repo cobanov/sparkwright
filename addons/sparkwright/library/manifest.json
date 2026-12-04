@@ -1,5 +1,5 @@
 {
-  "version": 1.0,
+  "version": 1,
   "assets": [
     {
       "id": "glow_soft",
@@ -961,8 +961,8 @@
       "mesh": {
         "proc": "quad",
         "size": [
-          1.0,
-          1.0
+          1,
+          1
         ]
       },
       "description": "Camera-facing or fixed 1x1 m quad in the XY plane, facing +Z",
@@ -975,7 +975,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/quad.png"
     },
     {
       "id": "quad_billboard",
@@ -983,8 +984,8 @@
       "mesh": {
         "proc": "quad",
         "size": [
-          1.0,
-          1.0
+          1,
+          1
         ]
       },
       "description": "Alias of quad, conventionally used with billboard: camera",
@@ -997,7 +998,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/quad_billboard.png"
     },
     {
       "id": "plane",
@@ -1005,8 +1007,8 @@
       "mesh": {
         "proc": "plane",
         "size": [
-          1.0,
-          1.0
+          1,
+          1
         ]
       },
       "description": "1x1 m quad lying in the XZ plane, facing +Y (ground decals, shockwaves)",
@@ -1019,7 +1021,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/plane.png"
     },
     {
       "id": "ring",
@@ -1027,8 +1030,8 @@
       "mesh": {
         "proc": "ring",
         "inner_radius": 0.8,
-        "radius": 1.0,
-        "segments": 64.0
+        "radius": 1,
+        "segments": 64
       },
       "description": "Flat ring in the XZ plane, inner 0.8 m, outer 1 m",
       "tags": [
@@ -1040,7 +1043,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/ring.png"
     },
     {
       "id": "ring_thin",
@@ -1048,8 +1052,8 @@
       "mesh": {
         "proc": "ring",
         "inner_radius": 0.93,
-        "radius": 1.0,
-        "segments": 64.0
+        "radius": 1,
+        "segments": 64
       },
       "description": "Thin flat ring in the XZ plane, inner 0.93 m, outer 1 m",
       "tags": [
@@ -1061,15 +1065,16 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/ring_thin.png"
     },
     {
       "id": "disc",
       "kind": "mesh",
       "mesh": {
         "proc": "disc",
-        "radius": 1.0,
-        "segments": 48.0
+        "radius": 1,
+        "segments": 48
       },
       "description": "Flat disc in the XZ plane, radius 1 m",
       "tags": [
@@ -1082,7 +1087,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/disc.png"
     },
     {
       "id": "cylinder",
@@ -1090,8 +1096,8 @@
       "mesh": {
         "proc": "cylinder",
         "radius": 0.5,
-        "height": 1.0,
-        "segments": 32.0
+        "height": 1,
+        "segments": 32
       },
       "description": "Open cylinder, radius 0.5 m, height 1 m",
       "tags": [
@@ -1104,7 +1110,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/cylinder.png"
     },
     {
       "id": "cone",
@@ -1112,8 +1119,8 @@
       "mesh": {
         "proc": "cone",
         "radius": 0.5,
-        "height": 1.0,
-        "segments": 32.0
+        "height": 1,
+        "segments": 32
       },
       "description": "Cone, radius 0.5 m, height 1 m, tip up",
       "tags": [
@@ -1125,7 +1132,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/cone.png"
     },
     {
       "id": "hemisphere",
@@ -1133,7 +1141,7 @@
       "mesh": {
         "proc": "hemisphere",
         "radius": 0.5,
-        "segments": 32.0
+        "segments": 32
       },
       "description": "Hemisphere, radius 0.5 m",
       "tags": [
@@ -1146,7 +1154,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/hemisphere.png"
     },
     {
       "id": "sphere",
@@ -1154,7 +1163,7 @@
       "mesh": {
         "proc": "sphere",
         "radius": 0.5,
-        "segments": 32.0
+        "segments": 32
       },
       "description": "Sphere, radius 0.5 m",
       "tags": [
@@ -1166,7 +1175,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/sphere.png"
     },
     {
       "id": "torus",
@@ -1175,7 +1185,7 @@
         "proc": "torus",
         "inner_radius": 0.4,
         "radius": 0.5,
-        "segments": 48.0
+        "segments": 48
       },
       "description": "Torus, outer radius 0.5 m, inner 0.4 m",
       "tags": [
@@ -1187,7 +1197,8 @@
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
         "license": "CC0-1.0",
         "date": "2026-12-04"
-      }
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/torus.png"
     },
     {
       "id": "slash_arc",
@@ -1196,8 +1207,8 @@
         "proc": "arc",
         "inner_radius": 0.62,
         "radius": 1.25,
-        "degrees": 165.0,
-        "segments": 48.0,
+        "degrees": 165,
+        "segments": 48,
         "taper": 0.25
       },
       "description": "Tapered 165 degree arc in the XZ plane, 0.62-1.25 m",
@@ -1209,6 +1220,352 @@
       "provenance": {
         "author": "Sparkwright contributors",
         "source": "procedural definition in this manifest (addons/sparkwright/compiler/proc_meshes.gd)",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      },
+      "preview": "addons/sparkwright/library/meshes/previews/slash_arc.png"
+    },
+    {
+      "id": "campfire",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/campfire.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/campfire.png",
+      "description": "Looping campfire: flipbook flames, rising embers, a smoke column and a flickering warm light.",
+      "tags": [
+        "fire",
+        "ambient",
+        "loop"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": true,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "dissolve_out",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/dissolve_out.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/dissolve_out.png",
+      "description": "Something disintegrating: a sphere dissolving with a burning edge, ash flakes drifting up and a fading glow.",
+      "tags": [
+        "dissolve",
+        "death",
+        "magic"
+      ],
+      "params": [
+        "body",
+        "power",
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "explosion_small",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/explosion_small.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/explosion_small.png",
+      "description": "Small explosion: flash, flipbook fireball, rising smoke, debris sparks, ground shockwave and a light.",
+      "tags": [
+        "explosion",
+        "fire"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "heal_aura",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/heal_aura.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/heal_aura.png",
+      "description": "Looping heal on a character: a ground sigil, rising soft motes and a few plus-shaped glints.",
+      "tags": [
+        "buff",
+        "heal",
+        "aura",
+        "loop"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": true,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "impact_dust",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/impact_dust.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/impact_dust.png",
+      "description": "Soft-ground impact: a dust puff, chunky debris that falls back and a low ring of dust.",
+      "tags": [
+        "impact",
+        "dust",
+        "ground"
+      ],
+      "params": [
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "impact_spark",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/impact_spark.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/impact_spark.png",
+      "description": "Hard-surface bullet or melee impact: star flash, a cone of stretched sparks, a few slow embers and a light pulse.",
+      "tags": [
+        "impact",
+        "spark",
+        "metal"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "lightning_strike",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/lightning_strike.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/lightning_strike.png",
+      "description": "Lightning bolt from above: a flickering bolt quad, a ground flash, sparks and a strobing light.",
+      "tags": [
+        "lightning",
+        "electric",
+        "strike"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "magic_burst",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/magic_burst.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/magic_burst.png",
+      "description": "Spell release: a sigil that spins open, a radial star burst of motes, a shockwave ring and a light.",
+      "tags": [
+        "magic",
+        "burst",
+        "spell"
+      ],
+      "params": [
+        "accent",
+        "power",
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "muzzle_flash",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/muzzle_flash.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/muzzle_flash.png",
+      "description": "Gun muzzle flash pointing along -Z: crossed petals, a core glow, quick sparks and a smoke wisp.",
+      "tags": [
+        "weapon",
+        "muzzle",
+        "flash"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "pickup_sparkle",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/pickup_sparkle.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/pickup_sparkle.png",
+      "description": "Looping pickup marker: a soft glow, orbiting star glints and a slow pulse ring on the ground.",
+      "tags": [
+        "pickup",
+        "sparkle",
+        "loop"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": true,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "portal_swirl",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/portal_swirl.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/portal_swirl.png",
+      "description": "Looping portal: a distorted swirling disc, a bright rim, inward-drifting motes and a light.",
+      "tags": [
+        "magic",
+        "portal",
+        "loop"
+      ],
+      "params": [
+        "accent",
+        "power",
+        "tint"
+      ],
+      "loop": true,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "projectile_orb",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/projectile_orb.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/projectile_orb.png",
+      "description": "Looping energy projectile to attach to a moving node: a pulsing core, a fresnel shell and a world-space trail of motes.",
+      "tags": [
+        "projectile",
+        "magic",
+        "loop"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": true,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "shield_bubble",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/shield_bubble.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/shield_bubble.png",
+      "description": "Looping protective bubble: a fresnel sphere with a scrolling hex pattern and a ground ring.",
+      "tags": [
+        "buff",
+        "shield",
+        "loop"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": true,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "slash_arc",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/slash_arc.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/slash_arc.png",
+      "description": "Weapon swing: a sweep arc revealed head-first, a softer lagging arc and a brief light.",
+      "tags": [
+        "melee",
+        "slash"
+      ],
+      "params": [
+        "power",
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-04"
+      }
+    },
+    {
+      "id": "smoke_plume",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/smoke_plume.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/smoke_plume.png",
+      "description": "Looping dark smoke plume for wreckage or chimneys, drifting with a light wind.",
+      "tags": [
+        "smoke",
+        "ambient",
+        "loop"
+      ],
+      "params": [
+        "tint"
+      ],
+      "loop": true,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
         "license": "CC0-1.0",
         "date": "2026-12-04"
       }

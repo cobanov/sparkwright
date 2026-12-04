@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1003
+type="PackedScene"
+uid="uid://dio4aws3d4t53"
+path="res://.godot/imported/magic_burst.vfx-36844474898d48ecf502716bd78a9e24.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/magic_burst.vfx"
+dest_files=["res://.godot/imported/magic_burst.vfx-36844474898d48ecf502716bd78a9e24.scn"]
+
+[params]
+

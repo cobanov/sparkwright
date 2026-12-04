@@ -1,0 +1,184 @@
+{
+  "format": 0,
+  "id": "smoke_plume",
+  "description": "Looping dark smoke plume for wreckage or chimneys, drifting with a light wind.",
+  "duration": 3.0,
+  "loop": true,
+  "bounds_radius": 4.0,
+  "tags": [
+    "smoke",
+    "ambient",
+    "loop"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#3c3836",
+      "description": "Smoke color"
+    }
+  },
+  "layers": [
+    {
+      "id": "smoke",
+      "type": "particles",
+      "space": "world",
+      "emit": {
+        "rate": 6,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.25
+        },
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "spread": 12
+      },
+      "lifetime": {
+        "min": 2.6,
+        "max": 3.4
+      },
+      "motion": {
+        "speed": {
+          "min": 0.6,
+          "max": 1.0
+        },
+        "drag": 0.4,
+        "gravity": [
+          0.35,
+          0.3,
+          0
+        ]
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.6,
+          "max": 0.9
+        },
+        "over_life": [
+          [
+            0,
+            0.5
+          ],
+          [
+            1,
+            2.4
+          ]
+        ]
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "$tint",
+            0
+          ],
+          [
+            0.15,
+            "$tint",
+            0.7
+          ],
+          [
+            1,
+            "$tint",
+            0
+          ]
+        ]
+      },
+      "material": {
+        "shader": "flipbook",
+        "blend": "alpha",
+        "texture": "lib:smoke_billow_4x4",
+        "flipbook": {
+          "columns": 4,
+          "rows": 4,
+          "mode": "random"
+        }
+      }
+    },
+    {
+      "id": "wisps",
+      "type": "particles",
+      "space": "world",
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          0
+        ]
+      },
+      "emit": {
+        "rate": 2,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.3
+        },
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "spread": 20
+      },
+      "lifetime": {
+        "min": 2.0,
+        "max": 2.8
+      },
+      "motion": {
+        "speed": {
+          "min": 0.5,
+          "max": 0.8
+        },
+        "gravity": [
+          0.35,
+          0.2,
+          0
+        ]
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.8,
+          "max": 1.2
+        }
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "$tint",
+            0
+          ],
+          [
+            0.3,
+            "$tint",
+            0.35
+          ],
+          [
+            1,
+            "$tint",
+            0
+          ]
+        ]
+      },
+      "material": {
+        "shader": "flipbook",
+        "blend": "alpha",
+        "texture": "lib:wisp_2x2",
+        "flipbook": {
+          "columns": 2,
+          "rows": 2,
+          "mode": "random"
+        }
+      }
+    }
+  ]
+}

@@ -21,6 +21,7 @@ extends RefCounted
 ##   yaw         degrees around Y
 ##   solo        layer id: hide every other layer
 ##   mute        layer ids (array or comma list) to hide
+##   prewarm     seconds emitters run before capture   [one loop if looping, else 0]
 
 const CAMERAS := ["three_quarter", "top_down", "side", "gameplay_far"]
 const BACKGROUNDS := ["dark", "mid", "bright", "checker_ground"]
@@ -46,6 +47,8 @@ static func normalize(a: Dictionary) -> Dictionary:
 		job.duration = float(a.duration)
 	if a.has("radius"):
 		job.radius = float(a.radius)
+	if a.has("prewarm"):
+		job.prewarm = float(a.prewarm)
 	if a.has("size"):
 		var s = a.size
 		if s is String:

@@ -1230,7 +1230,7 @@
       "kind": "archetype",
       "path": "addons/sparkwright/library/archetypes/campfire.vfx",
       "preview": "addons/sparkwright/library/archetypes/previews/campfire.png",
-      "description": "Looping campfire: flipbook flames, rising embers, a smoke column and a flickering warm light.",
+      "description": "Looping campfire: big flames and small licks with a hot gradient map and erosion, irregular flare-ups, embers and pops, eroding smoke, heat haze that bends the scene and a flickering light.",
       "tags": [
         "fire",
         "ambient",
@@ -1277,7 +1277,7 @@
       "kind": "archetype",
       "path": "addons/sparkwright/library/archetypes/explosion_small.vfx",
       "preview": "addons/sparkwright/library/archetypes/previews/explosion_small.png",
-      "description": "Small explosion: flash, flipbook fireball, rising smoke, debris sparks, ground shockwave and a light.",
+      "description": "Small explosion: flash, eroding fireball, smoke, sparks and burning chunks with smoke trails, a ground shockwave, an air shockwave and heat haze that bend the scene, and a light.",
       "tags": [
         "explosion",
         "fire"
@@ -1368,7 +1368,7 @@
       "kind": "archetype",
       "path": "addons/sparkwright/library/archetypes/lightning_strike.vfx",
       "preview": "addons/sparkwright/library/archetypes/previews/lightning_strike.png",
-      "description": "Lightning bolt from above: a flickering bolt quad, a ground flash, sparks and a strobing light.",
+      "description": "Lightning bolt from above: a flickering bolt quad, a ground flash, sparks, electric arcs crackling around the impact, a chromatic shockwave that bends the scene, ozone smoke and a strobing light.",
       "tags": [
         "lightning",
         "electric",
@@ -1387,11 +1387,36 @@
       }
     },
     {
+      "id": "emp_pulse",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/emp_pulse.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/emp_pulse.png",
+      "description": "Electromagnetic pulse: a core charges with crackling arcs while the air bends around it, then releases a flash, a chromatic air wave and a ground ring that mark the area, arcs crackling across the area, sparks, motes and ozone smoke.",
+      "tags": [
+        "electric",
+        "emp",
+        "pulse",
+        "burst"
+      ],
+      "params": [
+        "accent",
+        "power",
+        "tint"
+      ],
+      "loop": false,
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored for the Sparkwright library; preview rendered by tools/ci/archetypes.mjs",
+        "license": "CC0-1.0",
+        "date": "2026-12-05"
+      }
+    },
+    {
       "id": "magic_burst",
       "kind": "archetype",
       "path": "addons/sparkwright/library/archetypes/magic_burst.vfx",
       "preview": "addons/sparkwright/library/archetypes/previews/magic_burst.png",
-      "description": "Spell release: a sigil that spins open, a radial star burst of motes, a shockwave ring and a light.",
+      "description": "Spell release: a sigil drawn in by reverse erosion, sparks spiralling into a core while the air bends around it, a squash and release with a flash, an air shockwave and an eroding ground wave, a lopsided burst of wisps and shards, and a lingering tail.",
       "tags": [
         "magic",
         "burst",

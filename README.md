@@ -47,7 +47,7 @@ shared-instancing sparks per second, H hide the text.
 
    Effects are found by file name: `res://**/impact_spark.vfx` has id `impact_spark`.
 
-Eighteen archetypes ship in the library: campfire, comet, dissolve_out,
+Nineteen archetypes ship in the library: campfire, comet, dissolve_out, emp_pulse,
 explosion_small, ground_slam, heal_aura, impact_dust, impact_spark, laser_beam,
 lightning_strike, magic_burst, muzzle_flash, pickup_sparkle, portal_swirl,
 projectile_orb, shield_bubble, smoke_plume and sword_slash. Besides particles, meshes

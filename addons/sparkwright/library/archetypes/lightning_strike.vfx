@@ -1,7 +1,7 @@
 {
   "format": 0,
   "id": "lightning_strike",
-  "description": "Lightning bolt from above: a flickering bolt quad, a ground flash, sparks and a strobing light.",
+  "description": "Lightning bolt from above: a flickering bolt quad, a ground flash, sparks, electric arcs crackling around the impact, a chromatic shockwave that bends the scene, ozone smoke and a strobing light.",
   "duration": 0.7,
   "bounds_radius": 4.5,
   "importance": "major",
@@ -230,6 +230,251 @@
               0
             ]
           ]
+        }
+      }
+    },
+    {
+      "id": "crackle",
+      "type": "particles",
+      "role": "secondary",
+      "duration": 0.32,
+      "transform": {
+        "position": [
+          0,
+          0.15,
+          0
+        ]
+      },
+      "emit": {
+        "rate": 70,
+        "shape": {
+          "type": "ring",
+          "radius": 0.7,
+          "inner_radius": 0.2
+        }
+      },
+      "lifetime": {
+        "min": 0.04,
+        "max": 0.09
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.18,
+          "max": 0.4
+        }
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#e0ecff",
+            1
+          ],
+          [
+            0.5,
+            "$tint",
+            0.8
+          ],
+          [
+            1,
+            "$tint",
+            0
+          ]
+        ],
+        "intensity": 2.2
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:lightning_bolt",
+        "distort": [
+          {
+            "noise": "lib:noise_turbulence",
+            "scale": 1.5,
+            "scroll": [
+              3,
+              7
+            ],
+            "strength": 0.04
+          }
+        ]
+      }
+    },
+    {
+      "id": "emp_ring",
+      "type": "mesh",
+      "role": "secondary",
+      "duration": 0.3,
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          0
+        ]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1.0,
+      "material": {
+        "shader": "refract",
+        "texture": "lib:ring_soft",
+        "refract": {
+          "mode": "radial",
+          "strength": 0.1,
+          "chroma": 0.7
+        }
+      },
+      "animate": {
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.3,
+              4.0
+            ]
+          ],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.12,
+              1
+            ],
+            [
+              0.3,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ozone",
+      "type": "particles",
+      "role": "secondary",
+      "start": 0.08,
+      "transform": {
+        "position": [
+          0,
+          0.1,
+          0
+        ]
+      },
+      "emit": {
+        "burst": {
+          "count": 5,
+          "over": 0.06
+        },
+        "shape": {
+          "type": "sphere",
+          "radius": 0.3
+        }
+      },
+      "lifetime": {
+        "min": 0.4,
+        "max": 0.5
+      },
+      "motion": {
+        "speed": {
+          "min": 0.2,
+          "max": 0.5
+        },
+        "gravity": [
+          0,
+          0.6,
+          0
+        ],
+        "drag": 1,
+        "turbulence": {
+          "strength": 0.06,
+          "scale": 0.6,
+          "speed": [
+            0.2,
+            0.3,
+            0
+          ]
+        }
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.4,
+          "max": 0.7
+        },
+        "over_life": [
+          [
+            0,
+            0.6
+          ],
+          [
+            1,
+            1.4
+          ]
+        ]
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#9aa4b8",
+            0
+          ],
+          [
+            0.2,
+            "#8a92a6",
+            0.45
+          ],
+          [
+            1,
+            "#6a7080",
+            0
+          ]
+        ]
+      },
+      "material": {
+        "shader": "flipbook",
+        "blend": "alpha",
+        "texture": "lib:smoke_billow_4x4",
+        "flipbook": {
+          "columns": 4,
+          "rows": 4,
+          "mode": "over_life"
+        },
+        "erosion": {
+          "over_life": [
+            [
+              0,
+              0
+            ],
+            [
+              0.6,
+              0.03
+            ],
+            [
+              0.85,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "softness": 0.3,
+          "noise": 0.6
         }
       }
     },

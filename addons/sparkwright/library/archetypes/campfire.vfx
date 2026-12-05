@@ -1,7 +1,7 @@
 {
   "format": 0,
   "id": "campfire",
-  "description": "Looping campfire: eroding flipbook flames with a heat ramp, small licking flames, irregular flare-ups, meandering embers with rare pops, a drifting smoke column and a flickering warm light.",
+  "description": "Looping campfire: big flames and small licks with a hot gradient map and erosion, irregular flare-ups, embers and pops, eroding smoke, heat haze that bends the scene and a flickering light.",
   "duration": 3.2,
   "loop": true,
   "bounds_radius": 2.5,
@@ -997,6 +997,82 @@
               0,
               0.6
             ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "heat_haze",
+      "type": "particles",
+      "role": "secondary",
+      "transform": {
+        "position": [
+          0.03,
+          0.55,
+          0
+        ]
+      },
+      "emit": {
+        "rate": 5,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.15
+        }
+      },
+      "lifetime": {
+        "min": 1.2,
+        "max": 1.6
+      },
+      "motion": {
+        "speed": {
+          "min": 0.4,
+          "max": 0.6
+        },
+        "drag": 0.4
+      },
+      "size": {
+        "base": {
+          "min": 0.7,
+          "max": 1.0
+        },
+        "over_life": [
+          [
+            0,
+            0.7
+          ],
+          [
+            1,
+            1.4
+          ]
+        ]
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#ffffff",
+            0
+          ],
+          [
+            0.3,
+            "#ffffff",
+            0.85
+          ],
+          [
+            1,
+            "#ffffff",
+            0
+          ]
+        ]
+      },
+      "material": {
+        "shader": "refract",
+        "texture": "lib:glow_soft",
+        "refract": {
+          "strength": 0.035,
+          "scroll": [
+            0,
+            0.8
           ]
         }
       }

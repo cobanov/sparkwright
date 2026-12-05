@@ -1,7 +1,7 @@
 {
   "format": 0,
   "id": "magic_burst",
-  "description": "Spell release: a sigil draws itself in while motes spiral into a charging core, the core pulls in, then releases a lopsided burst of eroding arcane wisps, sparks and a ground shockwave; dark rift smoke and drifting motes linger while the sigil burns away.",
+  "description": "Spell release: a sigil drawn in by reverse erosion, sparks spiralling into a core while the air bends around it, a squash and release with a flash, an air shockwave and an eroding ground wave, a lopsided burst of wisps and shards, and a lingering tail.",
   "duration": 1.6,
   "bounds_radius": 3.0,
   "importance": "damage",
@@ -1113,6 +1113,177 @@
       "material": {
         "shader": "unlit_additive",
         "texture": "lib:glow_tight"
+      }
+    },
+    {
+      "id": "pull",
+      "type": "mesh",
+      "role": "secondary",
+      "duration": 0.4,
+      "transform": {
+        "position": [
+          0,
+          0.9,
+          0
+        ]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1.6,
+      "material": {
+        "shader": "refract",
+        "texture": "lib:glow_soft",
+        "refract": {
+          "strength": 0.05,
+          "scale": 0.8,
+          "scroll": [
+            0.3,
+            -0.6
+          ]
+        }
+      },
+      "animate": {
+        "alpha": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.3,
+              1
+            ],
+            [
+              0.4,
+              0
+            ]
+          ]
+        },
+        "scale": {
+          "keys": [
+            [
+              0,
+              1.2
+            ],
+            [
+              0.38,
+              0.7
+            ]
+          ],
+          "ease": "in_quad"
+        }
+      }
+    },
+    {
+      "id": "air_shock",
+      "type": "mesh",
+      "role": "secondary",
+      "start": 0.38,
+      "duration": 0.32,
+      "transform": {
+        "position": [
+          0,
+          0.9,
+          0
+        ]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1.0,
+      "material": {
+        "shader": "refract",
+        "texture": "lib:ring_soft",
+        "refract": {
+          "mode": "radial",
+          "strength": 0.1,
+          "chroma": 0.3
+        }
+      },
+      "animate": {
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.32,
+              3.0
+            ]
+          ],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.128,
+              1
+            ],
+            [
+              0.32,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ground_shock",
+      "type": "mesh",
+      "role": "secondary",
+      "start": 0.38,
+      "duration": 0.45,
+      "transform": {
+        "position": [
+          0,
+          0.03,
+          0
+        ]
+      },
+      "mesh": "lib:plane",
+      "size": 1.0,
+      "material": {
+        "shader": "refract",
+        "texture": "lib:shockwave",
+        "refract": {
+          "mode": "radial",
+          "strength": 0.08
+        }
+      },
+      "animate": {
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.45,
+              3.0
+            ]
+          ],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.203,
+              1
+            ],
+            [
+              0.45,
+              0
+            ]
+          ]
+        }
       }
     },
     {

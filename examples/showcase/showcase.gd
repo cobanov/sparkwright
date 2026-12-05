@@ -14,7 +14,7 @@ const ARCH_DIR := "res://addons/sparkwright/library/archetypes/"
 const MANIFEST := "res://addons/sparkwright/library/manifest.json"
 const ORDER := [
 	&"impact_spark", &"muzzle_flash", &"sword_slash", &"magic_burst", &"explosion_small",
-	&"ground_slam", &"lightning_strike", &"laser_beam", &"comet", &"projectile_orb",
+	&"ground_slam", &"lightning_strike", &"emp_pulse", &"laser_beam", &"comet", &"projectile_orb",
 	&"heal_aura", &"shield_bubble", &"portal_swirl", &"pickup_sparkle", &"dissolve_out",
 	&"impact_dust", &"campfire", &"smoke_plume",
 ]
@@ -22,7 +22,7 @@ const SLOT := 3.2  # seconds per effect in auto mode
 const QUALITY_NAMES := ["low", "medium", "high"]
 ## Seconds after the start at which --capture takes its still (near the peak).
 const CAPTURE_AT := {&"impact_spark": 0.05, &"muzzle_flash": 0.03, &"sword_slash": 0.1, &"magic_burst": 0.42,
-	&"explosion_small": 0.12, &"ground_slam": 0.45, &"lightning_strike": 0.1, &"laser_beam": 0.08,
+	&"explosion_small": 0.12, &"ground_slam": 0.45, &"lightning_strike": 0.1, &"emp_pulse": 0.42, &"laser_beam": 0.08,
 	&"dissolve_out": 0.9, &"impact_dust": 0.12}
 
 var _index := 0

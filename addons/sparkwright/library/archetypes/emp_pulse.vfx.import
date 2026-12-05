@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1005
+type="PackedScene"
+uid="uid://c63c7ncs2c7q0"
+path="res://.godot/imported/emp_pulse.vfx-77b0746d9a288165a49b707cff7d981f.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/emp_pulse.vfx"
+dest_files=["res://.godot/imported/emp_pulse.vfx-77b0746d9a288165a49b707cff7d981f.scn"]
+
+[params]
+

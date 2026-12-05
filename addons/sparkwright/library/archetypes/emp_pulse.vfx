@@ -1,0 +1,1006 @@
+{
+  "format": 0,
+  "id": "emp_pulse",
+  "description": "Electromagnetic pulse: a core charges with crackling arcs while the air bends around it, then releases a flash, a chromatic air wave and a ground ring that mark the area, arcs crackling across the area, sparks, motes and ozone smoke.",
+  "duration": 1.4,
+  "bounds_radius": 4.5,
+  "importance": "major",
+  "area": {
+    "radius": 3.0
+  },
+  "priority": 70,
+  "tags": [
+    "electric",
+    "emp",
+    "pulse",
+    "burst"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#7fb4ff",
+      "description": "Electric color"
+    },
+    "accent": {
+      "type": "color",
+      "default": "#c4a8ff",
+      "description": "Arc and flash accent"
+    },
+    "power": {
+      "type": "float",
+      "default": 3.0,
+      "min": 1,
+      "max": 6,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "core",
+      "type": "mesh",
+      "role": "primary",
+      "duration": 0.42,
+      "transform": {
+        "position": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1.0,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:energy_orb",
+        "intensity": "$power",
+        "erosion": {
+          "softness": 0.15,
+          "noise": 0.7
+        },
+        "gradient_map": {
+          "stops": [
+            [
+              0,
+              "#000000",
+              0
+            ],
+            [
+              0.3,
+              "#0c2466"
+            ],
+            [
+              0.6,
+              "$tint"
+            ],
+            [
+              0.85,
+              "#dde9ff"
+            ],
+            [
+              1,
+              "#ffffff"
+            ]
+          ],
+          "noise": 0.5
+        },
+        "distort": [
+          {
+            "noise": "lib:noise_caustic",
+            "scale": 1.0,
+            "scroll": [
+              0.6,
+              -0.9
+            ],
+            "strength": 0.06
+          }
+        ]
+      },
+      "animate": {
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.21
+            ],
+            [
+              0.12,
+              0.42
+            ],
+            [
+              0.2,
+              0.364
+            ],
+            [
+              0.3,
+              0.7
+            ],
+            [
+              0.34,
+              0.588
+            ],
+            [
+              0.37,
+              0.868
+            ],
+            [
+              0.42,
+              1.26
+            ]
+          ],
+          "ease": "out_quad"
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              0.6
+            ],
+            [
+              0.1,
+              1
+            ],
+            [
+              0.16,
+              0.7
+            ],
+            [
+              0.22,
+              1
+            ],
+            [
+              0.37,
+              1
+            ],
+            [
+              0.42,
+              0
+            ]
+          ],
+          "ease": "linear"
+        },
+        "erosion": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.3,
+              0
+            ],
+            [
+              0.37,
+              0
+            ],
+            [
+              0.42,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "charge_arcs",
+      "type": "particles",
+      "role": "secondary",
+      "duration": 0.35,
+      "transform": {
+        "position": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      "emit": {
+        "rate": 45,
+        "shape": {
+          "type": "sphere_surface",
+          "radius": 0.35
+        }
+      },
+      "lifetime": {
+        "min": 0.04,
+        "max": 0.09
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.18,
+          "max": 0.4
+        }
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#e0ecff",
+            1
+          ],
+          [
+            0.5,
+            "$accent",
+            0.8
+          ],
+          [
+            1,
+            "$accent",
+            0
+          ]
+        ],
+        "intensity": 2.0
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:lightning_bolt",
+        "distort": [
+          {
+            "noise": "lib:noise_turbulence",
+            "scale": 1.5,
+            "scroll": [
+              3,
+              7
+            ],
+            "strength": 0.04
+          }
+        ]
+      }
+    },
+    {
+      "id": "pull",
+      "type": "mesh",
+      "role": "secondary",
+      "duration": 0.4,
+      "transform": {
+        "position": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1.5,
+      "material": {
+        "shader": "refract",
+        "texture": "lib:glow_soft",
+        "refract": {
+          "strength": 0.05,
+          "scale": 0.8,
+          "scroll": [
+            0.5,
+            -0.9
+          ]
+        }
+      },
+      "animate": {
+        "alpha": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.3,
+              1
+            ],
+            [
+              0.4,
+              0
+            ]
+          ]
+        },
+        "scale": {
+          "keys": [
+            [
+              0,
+              1.2
+            ],
+            [
+              0.36,
+              0.7
+            ]
+          ],
+          "ease": "in_quad"
+        }
+      }
+    },
+    {
+      "id": "flash",
+      "type": "mesh",
+      "role": "primary",
+      "start": 0.35,
+      "duration": 0.16,
+      "transform": {
+        "position": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1.6,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:star_flare",
+        "color": "#e6efff",
+        "intensity": 3.5
+      },
+      "animate": {
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.03,
+              1.4
+            ],
+            [
+              0.16,
+              0.7
+            ]
+          ],
+          "ease": "out_quad"
+        },
+        "rotation": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.16,
+              12
+            ]
+          ]
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.16,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "pulse",
+      "type": "mesh",
+      "role": "secondary",
+      "start": 0.35,
+      "duration": 0.42,
+      "transform": {
+        "position": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1.0,
+      "material": {
+        "shader": "refract",
+        "texture": "lib:ring_soft",
+        "color": "#dfe9ff",
+        "intensity": 1.15,
+        "refract": {
+          "mode": "radial",
+          "strength": 0.12,
+          "chroma": 0.5
+        }
+      },
+      "animate": {
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.42,
+              6.0
+            ]
+          ],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.18,
+              1
+            ],
+            [
+              0.42,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ring",
+      "type": "mesh",
+      "role": "primary",
+      "start": 0.35,
+      "duration": 0.55,
+      "transform": {
+        "position": [
+          0,
+          0.05,
+          0
+        ]
+      },
+      "mesh": "lib:plane",
+      "size": 1.0,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:shockwave",
+        "intensity": 1.6,
+        "erosion": {
+          "softness": 0.2,
+          "noise": 0.7
+        },
+        "gradient_map": {
+          "stops": [
+            [
+              0,
+              "#000000",
+              0
+            ],
+            [
+              0.35,
+              "#0c2466"
+            ],
+            [
+              0.75,
+              "$tint"
+            ],
+            [
+              1,
+              "#e8f0ff"
+            ]
+          ]
+        },
+        "distort": [
+          {
+            "noise": "lib:noise_fbm",
+            "scale": 1.5,
+            "scroll": [
+              0.2,
+              0.1
+            ],
+            "strength": 0.03
+          }
+        ]
+      },
+      "animate": {
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.45,
+              6.0
+            ]
+          ],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              0.9
+            ],
+            [
+              0.2,
+              0.85
+            ],
+            [
+              0.55,
+              0.5
+            ]
+          ]
+        },
+        "erosion": {
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.25,
+              0.05
+            ],
+            [
+              0.55,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ground_shock",
+      "type": "mesh",
+      "role": "secondary",
+      "start": 0.35,
+      "duration": 0.5,
+      "transform": {
+        "position": [
+          0,
+          0.03,
+          0
+        ]
+      },
+      "mesh": "lib:plane",
+      "size": 1.0,
+      "material": {
+        "shader": "refract",
+        "texture": "lib:shockwave",
+        "refract": {
+          "mode": "radial",
+          "strength": 0.1
+        }
+      },
+      "animate": {
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.45,
+              6.0
+            ]
+          ],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.22,
+              1
+            ],
+            [
+              0.5,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "field_arcs",
+      "type": "particles",
+      "role": "secondary",
+      "start": 0.39999999999999997,
+      "duration": 0.5,
+      "transform": {
+        "position": [
+          0,
+          0.12,
+          0
+        ]
+      },
+      "emit": {
+        "rate": 60,
+        "shape": {
+          "type": "ring",
+          "radius": 2.7,
+          "inner_radius": 0.4
+        }
+      },
+      "lifetime": {
+        "min": 0.04,
+        "max": 0.09
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.18,
+          "max": 0.4
+        }
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#e0ecff",
+            1
+          ],
+          [
+            0.5,
+            "$tint",
+            0.8
+          ],
+          [
+            1,
+            "$tint",
+            0
+          ]
+        ],
+        "intensity": 2.0
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:lightning_bolt",
+        "distort": [
+          {
+            "noise": "lib:noise_turbulence",
+            "scale": 1.5,
+            "scroll": [
+              3,
+              7
+            ],
+            "strength": 0.04
+          }
+        ]
+      }
+    },
+    {
+      "id": "sparks",
+      "type": "particles",
+      "role": "secondary",
+      "start": 0.35,
+      "transform": {
+        "position": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      "emit": {
+        "burst": 36,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.15
+        },
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "spread": 180
+      },
+      "lifetime": {
+        "min": 0.3,
+        "max": 0.55
+      },
+      "motion": {
+        "speed": {
+          "min": 4,
+          "max": 8
+        },
+        "gravity": [
+          0,
+          -9,
+          0
+        ],
+        "drag": 3,
+        "align": "velocity",
+        "stretch": 4
+      },
+      "size": {
+        "base": {
+          "min": 0.025,
+          "max": 0.05
+        }
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#ffffff",
+            1
+          ],
+          [
+            0.4,
+            "$tint",
+            1
+          ],
+          [
+            1,
+            "$tint",
+            0
+          ]
+        ],
+        "intensity": 3.0
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:spark_streak"
+      }
+    },
+    {
+      "id": "motes",
+      "type": "particles",
+      "role": "secondary",
+      "start": 0.44999999999999996,
+      "transform": {
+        "position": [
+          0,
+          0.6,
+          0
+        ]
+      },
+      "emit": {
+        "burst": {
+          "count": 14,
+          "over": 0.15
+        },
+        "shape": {
+          "type": "sphere",
+          "radius": 1.6
+        }
+      },
+      "lifetime": {
+        "min": 0.5,
+        "max": 0.8
+      },
+      "motion": {
+        "speed": {
+          "min": 0.1,
+          "max": 0.4
+        },
+        "gravity": [
+          0,
+          0.4,
+          0
+        ],
+        "turbulence": {
+          "strength": 0.15,
+          "scale": 0.5,
+          "speed": [
+            0,
+            0.4,
+            0
+          ]
+        }
+      },
+      "size": {
+        "base": {
+          "min": 0.05,
+          "max": 0.1
+        },
+        "over_life": [
+          [
+            0,
+            0
+          ],
+          [
+            0.2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "$tint",
+            1
+          ],
+          [
+            1,
+            "$accent",
+            0
+          ]
+        ],
+        "intensity": 2.0
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight"
+      }
+    },
+    {
+      "id": "ozone",
+      "type": "particles",
+      "role": "secondary",
+      "start": 0.39999999999999997,
+      "transform": {
+        "position": [
+          0,
+          0.15,
+          0
+        ]
+      },
+      "emit": {
+        "burst": {
+          "count": 8,
+          "over": 0.1
+        },
+        "shape": {
+          "type": "ring",
+          "radius": 1.2,
+          "inner_radius": 0.3
+        }
+      },
+      "lifetime": {
+        "min": 0.6,
+        "max": 0.85
+      },
+      "motion": {
+        "speed": {
+          "min": 0.2,
+          "max": 0.5
+        },
+        "gravity": [
+          0,
+          0.5,
+          0
+        ],
+        "drag": 1,
+        "turbulence": {
+          "strength": 0.06,
+          "scale": 0.7,
+          "speed": [
+            0.2,
+            0.3,
+            0
+          ]
+        }
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.6,
+          "max": 1.0
+        },
+        "over_life": [
+          [
+            0,
+            0.6
+          ],
+          [
+            1,
+            1.5
+          ]
+        ]
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#8a94ab",
+            0
+          ],
+          [
+            0.2,
+            "#7c869c",
+            0.4
+          ],
+          [
+            1,
+            "#5c6274",
+            0
+          ]
+        ]
+      },
+      "material": {
+        "shader": "flipbook",
+        "blend": "alpha",
+        "texture": "lib:smoke_billow_4x4",
+        "flipbook": {
+          "columns": 4,
+          "rows": 4,
+          "mode": "over_life"
+        },
+        "erosion": {
+          "over_life": [
+            [
+              0,
+              0
+            ],
+            [
+              0.6,
+              0.03
+            ],
+            [
+              0.85,
+              0.2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "softness": 0.3,
+          "noise": 0.6
+        }
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "transform": {
+        "position": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "color": "$tint",
+      "range": 7.0,
+      "energy": {
+        "keys": [
+          [
+            0,
+            0.5
+          ],
+          [
+            0.1,
+            1.2
+          ],
+          [
+            0.16,
+            0.6
+          ],
+          [
+            0.22,
+            1.5
+          ],
+          [
+            0.3,
+            0.8
+          ],
+          [
+            0.35,
+            9
+          ],
+          [
+            0.42,
+            3
+          ],
+          [
+            0.47,
+            5
+          ],
+          [
+            0.6,
+            1.5
+          ],
+          [
+            0.9,
+            0
+          ]
+        ],
+        "ease": "linear"
+      }
+    }
+  ]
+}

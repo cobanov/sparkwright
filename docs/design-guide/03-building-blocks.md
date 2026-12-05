@@ -30,6 +30,7 @@ glow cards and extra particle layers, never on the layer that carries the read.
 | `scroll_distort` | Scrolling, wobbling surface | noise_caustic, hex_grid, beam_noise |
 | `fresnel` | Bright rim, clear center; shields, orbs | (no texture needed) |
 | `sweep` | Head-first reveal along UV; slashes and swipes; animate `progress` 0→1+tail | noise_streaks, noise_perlin |
+| `refract` | Bends the scene behind it: heat haze (`mode: noise`), shockwaves (`mode: radial`), EMP fringes (`chroma`); draws no light | glow_soft, ring_soft, shockwave (masks) |
 
 Blend for `flipbook`, `dissolve`, `scroll_distort`, `fresnel` and `sweep` is set with
 `material.blend` (`add` by default).
@@ -98,6 +99,53 @@ scroll it up (positive V); for magic use `noise_caustic` with a slow diagonal
 scroll; for smoke a slow `noise_fbm`. The same noise feeds `erosion.noise` and
 `gradient_map.noise`.
 
+## Bending the air (refract)
+
+The `refract` template redraws the scene behind a layer with an offset, so the air
+seems to bend. It draws no light: over a flat background it is invisible, so judge it
+over textured ground (`render --background checker_ground`). The texture's density
+times the layer's alpha is where it bends, so alpha curves and `animate.alpha` fade
+it in and out like any other element.
+
+- **Shockwave.** A camera-facing `lib:quad` with `ring_soft`, `refract: {mode:
+  "radial", strength: 0.1}`, scale 0.3 → the blast diameter in 0.3–0.45 s with
+  `out_cubic`, alpha held for the first 40 % then faded. Pair it with a flat
+  `lib:plane` using `shockwave` for the ground (strength 0.08–0.1). Keep it quick:
+  a slow shockwave reads as a lens, not as force.
+- **Heat haze.** Camera-facing particles with `glow_soft`, `refract: {strength:
+  0.03–0.05, scroll: [0, 0.8]}`, rising slowly above fire or after an explosion,
+  alpha 0 → 0.85 → 0. The default noise `scale` 0.5 gives long, smooth ripples;
+  larger values look grainy.
+- **Pull.** A quad around a charging core with noise refraction that grows while the
+  core gathers energy and shrinks just before the release: the air tightens.
+- **EMP fringe.** `chroma` 0.3–0.7 on a radial ring splits the colors along the bend.
+  Use it for electric and arcane pulses only; on fire it looks like a lens fault.
+- `strength` is in meters and the same at any size: 0.02–0.05 for haze, 0.05–0.15
+  for shockwaves. Large values tear the image and sample what is far away.
+
+## Dressing: what makes an effect feel real
+
+A main element alone reads as a graphic. Real effects carry a few small, cheap
+secondary layers that react to it; add them after the primary works, and keep each
+one darker, smaller or more transparent than the primary.
+
+- **Sparks** (`spark_streak`, `align: velocity`): fast, 0.2–0.5 s, gravity and drag;
+  a few dozen. They sell the force of an impact.
+- **Debris with smoke trails**: a handful of dark `debris_2x2` chunks with spin and
+  gravity, each with a `sub_emitter` (`on: constant`, 20–30 per second) of small
+  eroding smoke puffs in world space. The trails show the arcs of the chunks.
+- **Lingering smoke**: a little dark, eroding smoke after any blast or electric
+  strike (ozone), drifting sideways with turbulence.
+- **Bent air**: a shockwave at the release and heat haze afterwards (see above).
+- **Electric crackle**: `lightning_bolt` particles with lifetimes of 0.04–0.09 s, a
+  high rate (40–70 per second), random rotation and a fast `distort` jitter
+  (`noise_turbulence`, scroll about `[3, 7]`, strength 0.04). Each lives a frame or
+  five, so they flicker. Tint them toward the effect color (a pale start, then
+  `$tint`); pure white arcs read as scratches. Put them around a charging core
+  before the release and across the area after it.
+- **Flash**: one short (0.1–0.2 s) `star_flare` or `glow_soft` at the release,
+  together with a light spike.
+
 ## Motion: turbulence and orbit
 
 **Turbulence.** `motion.turbulence` steers each particle's velocity through a curl
@@ -163,7 +211,16 @@ with `scroll_distort` and `hex_grid` for a pattern.
 **Ground sigil.** `lib:plane` with `sigil_ring`, slow `rotation` track, additive.
 
 **Lightning.** A tall quad with `billboard: "y_axis"` and `lightning_bolt`; flicker
-with alpha keys (1, 0.2, 1, 0.3, 0.9, 0) and a matching strobing light.
+with alpha keys (1, 0.2, 1, 0.3, 0.9, 0) and a matching strobing light. Dress the
+impact with crackling arcs on a ring around it for 0.3 s, a chromatic radial
+refraction ring and a little ozone smoke.
+
+**EMP or electric pulse.** Anticipation: a small core that charges in uneven steps
+(scale and alpha keys that jitter), arcs on a sphere around it, a pull refraction.
+Release: a short flash, a chromatic air ring and a radial ground refraction grown to
+the area, an additive ground ring that erodes, sparks, then arcs crackling across the
+area for half a second, slow motes and faint ozone smoke. See archetype
+`emp_pulse`.
 
 **Dissolve.** The object as a mesh with `dissolve`, `edge_color` hot, `progress`
 0 → 1 with `in_quad`; ash particles from `sphere_surface` drifting up.

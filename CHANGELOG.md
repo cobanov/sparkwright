@@ -21,6 +21,15 @@ changelog in [spec/CHANGELOG.md](spec/CHANGELOG.md).
   turbulence and orbit; new recipes for campfire and spell release.
 - The compiler version is now 5 (flipbook sampling moved to the fragment shader);
   imported effects reimport. Golden images regenerated.
+- **Refraction (ADR 0020)**: shader template `refract` bends the scene behind a layer
+  by a set number of meters, as heat haze (panning noise) or a shockwave (radial),
+  with an optional color fringe (`chroma`). Experimental in format 0.
+- New archetype `emp_pulse`: a charging core with crackling arcs, a chromatic air
+  wave, a ground ring, arcs across the area, sparks and ozone smoke.
+- Dressing on existing archetypes: air and ground shockwaves and heat haze on
+  `explosion_small` (plus burning chunks with smoke trails), heat haze on `campfire`,
+  bending air before and a shockwave at the release of `magic_burst`, crackling arcs,
+  a chromatic ring and ozone smoke on `lightning_strike`.
 
 ## 0.2.0 — 2026-12-04
 

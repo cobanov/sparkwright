@@ -145,6 +145,9 @@ Go through this on every render. Report the single worst failure first.
 - [ ] No uniform pellets: sizes vary (a few big, many small), particles meander
       (`turbulence`) unless they must fly straight, shapes are not radially
       symmetric unless the gameplay shape is.
+- [ ] Impacts and releases are dressed: sparks, a little debris or smoke, bent air
+      (`refract` shockwave or haze, checked over textured ground), crackle for
+      electric effects; each quieter than the primary.
 - [ ] Directional elements point the right way (away from the surface, along the
       barrel, upward for heals).
 

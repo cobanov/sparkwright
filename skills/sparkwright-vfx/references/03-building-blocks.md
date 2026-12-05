@@ -50,6 +50,10 @@ beams, with an `animate.erosion` track.
 - Keep `over_life` low for the first third to half of the life, then let it rise to
   1: `[[0, 0], [0.4, 0.05], [0.75, 0.3], [1, 1]]`. The element holds its shape, then
   burns away.
+- The amount is compared with absolute density, so a thin texture erodes sooner.
+  Smoke sheets are mostly low density (half their pixels are below 0.2): wait
+  longer and erode at the very end, `[[0, 0], [0.6, 0.03], [0.85, 0.2], [1, 1]]`,
+  or the smoke disappears before its lifetime ends.
 - `softness` is the width of the burning edge: 0.1–0.2 for flames and magic (crisp,
   bright edges), 0.25–0.35 for smoke (soft, melting).
 - `noise` (0–1) breaks the edge into wisps and holes using the distortion noise.

@@ -44,12 +44,14 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 	var gm: Dictionary = m.get("gradient_map", {})
 	var layers := distort_layers(m)
 	var ramp_names := ramp_params(m)
+	var rf: Dictionary = m.get("refract", {})
 	mat.shader = SwShaderGen.shader({
 		"template": template, "blend": blend, "billboard": billboard,
 		"flipbook": not flip.is_empty(), "flip_blend": bool(flip.get("blend", true)),
 		"particles": particles, "particle_age": particle_age, "soft": float(m.get("soft", 0.0)) > 0.0,
 		"erosion": m.has("erosion"), "gradient_map": m.has("gradient_map"),
 		"ramp_params": mini(ramp_names.size(), SwShaderGen.MAX_RAMP_PARAMS), "distort": layers.size(),
+		"refract_mode": String(rf.get("mode", "noise")), "refract_chroma": float(rf.get("chroma", 0.0)) > 0.0,
 	})
 	mat.resource_name = "%s_material" % layer_id
 	if tex:
@@ -102,6 +104,22 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 		if rt.weights != null:
 			mat.set_shader_parameter("ramp_w_tex", rt.weights)
 		mat.set_shader_parameter("ramp_noise", float(gm.get("noise", 0.0)))
+	if template == "refract":
+		# Draw first among transparent objects: the screen copy holds only opaque geometry.
+		mat.render_priority = SwShaderGen.REFRACT_PRIORITY
+		mat.set_shader_parameter("refract_strength", float(rf.get("strength", 0.05)))
+		if String(rf.get("mode", "noise")) == "noise":
+			var rn := SwLibrary.texture(rf.get("noise", "lib:noise_perlin"))
+			if rn.resource == null:
+				ctx.errors.append("layer %s: %s" % [layer_id, rn.error])
+			else:
+				mat.set_shader_parameter("refract_noise", rn.resource)
+			var rs = rf.get("scale", 0.5)
+			mat.set_shader_parameter("refract_scale", Vector2(rs[0], rs[1]) if rs is Array else Vector2.ONE * float(rs))
+			var rv: Array = rf.get("scroll", [0.0, 0.5])
+			mat.set_shader_parameter("refract_scroll", Vector2(rv[0], rv[1]))
+		if float(rf.get("chroma", 0.0)) > 0.0:
+			mat.set_shader_parameter("refract_chroma", float(rf.chroma))
 	if particle_age and (m.has("erosion") or m.has("gradient_map")):
 		mat.set_shader_parameter("life_tex", life_texture(
 			ero.get("over_life", [[0, 0], [1, 1]]), gm.get("heat_over_life", [[0, 1], [1, 1]])))

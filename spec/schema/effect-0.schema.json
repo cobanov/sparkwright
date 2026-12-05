@@ -455,6 +455,7 @@
             "scroll_distort",
             "fresnel",
             "sweep",
+            "refract",
             "custom"
           ]
         },
@@ -533,6 +534,9 @@
         },
         "distort": {
           "$ref": "#/$defs/distort"
+        },
+        "refract": {
+          "$ref": "#/$defs/refract"
         }
       },
       "required": [
@@ -1920,6 +1924,68 @@
       "additionalProperties": false,
       "x-stability": "experimental",
       "description": "Curl-noise turbulence: particles meander instead of flying straight. Speed is kept; only the direction changes."
+    },
+    "refract": {
+      "type": "object",
+      "properties": {
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "How far the scene behind is shifted where the mask is full, in meters. 0.02-0.05 for heat haze, 0.05-0.15 for shockwaves. Default 0.05."
+        },
+        "mode": {
+          "enum": [
+            "noise",
+            "radial"
+          ],
+          "description": "noise: the direction follows a panning noise (heat haze, shimmering air). radial: away from the element's UV center (shockwave rings, bubbles). Default noise."
+        },
+        "noise": {
+          "$ref": "#/$defs/ref",
+          "description": "Noise texture for mode noise. Default lib:noise_perlin."
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 16
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 16
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ],
+          "description": "Noise tiling over the element's UV, number or [u, v] (mode noise). Low values give the long, smooth ripples of heat haze. Default 0.5."
+        },
+        "scroll": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -8,
+            "maximum": 8
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Noise scroll in UV per second (mode noise). Default [0, 0.5]."
+        },
+        "chroma": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Splits the color channels along the offset (red bends further, blue less): an electric, EMP-like fringe. Default 0."
+        }
+      },
+      "additionalProperties": false,
+      "x-stability": "experimental",
+      "description": "Settings of shader: refract (screen-space distortion). The texture's density (luminance x alpha) times the layer's alpha is the mask; where it is set the scene behind is redrawn with an offset. Draws nothing on its own, so it is invisible over a flat background."
     }
   }
 }

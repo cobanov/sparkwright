@@ -29,11 +29,14 @@ static func run(data: Dictionary, out: Array[Dictionary]) -> void:
 		var L: Dictionary = layers[i]
 		if not (String(L.type) in DRAWN) or not L.get("enabled", true):
 			continue
-		var look := _look(L, params)
-		look["index"] = i
-		look["layer"] = L
-		looks.append(look)
-		_check_extremes(L, look, i, out)
+		# Refraction draws no light of its own: it has no loudness, hue or role, but it
+		# still must not pop off.
+		if not is_refract(L):
+			var look := _look(L, params)
+			look["index"] = i
+			look["layer"] = L
+			looks.append(look)
+			_check_extremes(L, look, i, out)
 		if not loop:
 			_check_dissipation(L, i, duration, out)
 		_check_dynamic(L, i, out)
@@ -383,7 +386,13 @@ static func _check_area(data: Dictionary, out: Array[Dictionary]) -> void:
 			"add a decal or a flat ring or plane sized to the area, as role: primary"))
 
 
+static func is_refract(L: Dictionary) -> bool:
+	return String(L.get("material", {}).get("shader", "")) == "refract"
+
+
 static func _on_ground(L: Dictionary) -> bool:
+	if is_refract(L):
+		return false
 	match String(L.get("type")):
 		"decal":
 			return true

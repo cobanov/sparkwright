@@ -1,0 +1,98 @@
+{
+  "format": 0,
+  "id": "refract_layers",
+  "duration": 1.0,
+  "bounds_radius": 3,
+  "layers": [
+    {
+      "id": "haze",
+      "type": "particles",
+      "emit": {
+        "rate": 6
+      },
+      "lifetime": 0.8,
+      "motion": {
+        "speed": 0.6
+      },
+      "color": {
+        "over_life": [
+          [
+            0,
+            "#ffffff",
+            0
+          ],
+          [
+            0.3,
+            "#ffffff",
+            1
+          ],
+          [
+            1,
+            "#ffffff",
+            0
+          ]
+        ]
+      },
+      "material": {
+        "shader": "refract",
+        "texture": "lib:glow_soft",
+        "refract": {
+          "strength": 0.04,
+          "noise": "lib:noise_fbm",
+          "scale": [
+            0.5,
+            0.8
+          ],
+          "scroll": [
+            0,
+            0.8
+          ]
+        }
+      }
+    },
+    {
+      "id": "shock",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "duration": 0.4,
+      "material": {
+        "shader": "refract",
+        "texture": "lib:ring_soft",
+        "color": "#e0e8ff",
+        "intensity": 1.1,
+        "refract": {
+          "mode": "radial",
+          "strength": 0.12,
+          "chroma": 0.5
+        }
+      },
+      "animate": {
+        "scale": {
+          "keys": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.4,
+              3
+            ]
+          ]
+        },
+        "alpha": {
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.4,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

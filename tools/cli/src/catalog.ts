@@ -21,6 +21,7 @@ export const SHADERS: Entry[] = [
   ["flipbook", "Plays a sprite sheet (columns x rows) per particle: fire, smoke puffs, animated sprites.", ["animated", "sheet"]],
   ["dissolve", "Noise-driven dissolve with a bright edge; animate.progress 0->1 burns it away.", ["dissolve", "burn", "edge"]],
   ["scroll_distort", "Scrolling texture with noise distortion: beams, auras, flowing energy, water.", ["scroll", "flow", "beam"]],
+  ["refract", "Bends the scene behind it (screen-space distortion): heat haze, shockwaves, EMP fringes. Draws no light; invisible over a flat background.", ["distortion", "heat", "haze", "shockwave", "refraction", "emp"]],
   ["fresnel", "Bright at grazing angles, clear in the middle: shields, bubbles, rim glows.", ["shield", "rim"]],
   ["sweep", "A bright head travels along UV.x leaving a fading tail; for slash arcs and swipes.", ["slash", "swipe", "arc"]],
 ].map(([id, description, tags]) => ({ id: id as string, kind: "shader" as Kind, description: description as string, tags: tags as string[], ref: id as string }));

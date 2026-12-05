@@ -26,6 +26,7 @@ const TEMPLATE_ONLY := {
 	"distortion": ["scroll_distort"],
 	"fresnel_power": ["fresnel"],
 	"tail": ["sweep"],
+	"refract": ["refract"],
 }
 
 
@@ -144,7 +145,7 @@ static func run(data: Dictionary, source_path: String = "") -> Array[Dictionary]
 	var drawn := 0
 	var additive := 0
 	for L in layers:
-		if L.get("type") in ["particles", "mesh", "beam", "trail"] and L.has("material") and String(L.material.get("shader", "")) != "custom":
+		if L.get("type") in ["particles", "mesh", "beam", "trail"] and L.has("material") and not String(L.material.get("shader", "")) in ["custom", "refract"]:
 			drawn += 1
 			var shader := String(L.material.get("shader", "unlit_additive"))
 			var blend := String(L.material.get("blend", "alpha" if shader == "unlit_alpha" else "add"))
@@ -198,12 +199,16 @@ static func _check_particles(L: Dictionary, lp: String, lid: String, duration: f
 	if not SwValues.is_param(inten) and float(inten) > SATURATED_INTENSITY:
 		out.append(_m("warning", lid, lp + "/color/intensity", "layer '%s' intensity %s washes saturated colors toward white under tone mapping" % [lid, _n(float(inten))],
 			"keep intensity at or below %s and let glow carry brightness" % _n(SATURATED_INTENSITY)))
-	if L.get("material", {}).has("gradient_map"):
+	var refract := String(L.get("material", {}).get("shader", "")) == "refract"
+	if L.get("material", {}).has("gradient_map") or refract:
 		var col: Dictionary = L.get("color", {})
 		var tinted := col.has("base") and not _is_white(col.base)
 		for p in col.get("over_life", []):
 			tinted = tinted or not _is_white(p[1])
-		if tinted:
+		if tinted and refract:
+			out.append(_m("warning", lid, lp + "/color", "layer '%s': refract ignores the colors of color.base and color.over_life; only their alpha fades the distortion" % lid,
+				"set the colors to #ffffff; tint the bent image with material color"))
+		elif tinted:
 			out.append(_m("warning", lid, lp + "/color", "layer '%s': with gradient_map the colors of color.base and color.over_life are ignored; only their alpha applies" % lid,
 				"set the colors to #ffffff and put the hues into gradient_map.stops; use heat_over_life to cool particles down"))
 	if motion.has("turbulence"):
@@ -256,7 +261,7 @@ static func _check_material(m: Dictionary, mp: String, lid: String, out: Array[D
 		return
 	if m.has("path"):
 		out.append(_m("error", lid, mp + "/path", "layer '%s': path is only allowed with shader: custom" % lid, "remove path"))
-	if m.has("blend") and shader in ["unlit_additive", "unlit_alpha"]:
+	if m.has("blend") and shader in ["unlit_additive", "unlit_alpha", "refract"]:
 		out.append(_m("warning", lid, mp + "/blend", "layer '%s': %s has a fixed blend mode; blend is ignored" % [lid, shader], "remove blend or use another template"))
 	for k in TEMPLATE_ONLY:
 		if m.has(k) and not shader in TEMPLATE_ONLY[k] and not (k == "flipbook"):
@@ -284,6 +289,18 @@ static func _check_material(m: Dictionary, mp: String, lid: String, out: Array[D
 		if float(ero.get("softness", 0.1)) < 0.02 and float(ero.get("noise", 0.0)) <= 0.0:
 			out.append(_m("info", lid, mp + "/erosion/softness", "layer '%s': a very hard erosion edge on a smooth texture looks like a shrinking cut-out" % lid,
 				"raise softness to 0.05-0.2 or add erosion.noise"))
+	if shader == "refract":
+		var rf: Dictionary = m.get("refract", {})
+		if m.has("gradient_map"):
+			out.append(_m("warning", lid, mp + "/gradient_map", "layer '%s': refract draws the scene behind it, so gradient_map is ignored" % lid, "remove gradient_map; tint with color and intensity"))
+		if String(rf.get("mode", "noise")) == "radial":
+			for k in ["noise", "scale", "scroll"]:
+				if rf.has(k):
+					out.append(_m("warning", lid, "%s/refract/%s" % [mp, k], "layer '%s': refract.%s only applies to mode noise" % [lid, k], "remove it or use mode noise"))
+		if rf.has("noise") and SwLibrary.texture(rf.noise).resource == null:
+			out.append(_m("error", lid, mp + "/refract/noise", "layer '%s': %s" % [lid, SwLibrary.texture(rf.noise).error], "pick a noise texture from the catalog"))
+		if float(rf.get("strength", 0.05)) <= 0.0:
+			out.append(_m("warning", lid, mp + "/refract/strength", "layer '%s': refract strength 0 bends nothing" % lid, "use 0.02-0.08 for haze, 0.05-0.15 for shockwaves"))
 	if m.has("gradient_map"):
 		var gm: Dictionary = m.gradient_map
 		var names := SwBuilderUtil.ramp_params(m)
@@ -343,7 +360,7 @@ static func _check_params(node: Variant, ptr: String, lid: String, params: Dicti
 static func _check_erosion_wanted(data: Dictionary, L: Dictionary, lp: String, lid: String, out: Array[Dictionary]) -> void:
 	var m: Dictionary = L.material
 	var shader := String(m.get("shader", ""))
-	if m.has("erosion") or shader in ["custom", "dissolve"] or not (String(L.type) in ["particles", "mesh", "beam"]):
+	if m.has("erosion") or shader in ["custom", "dissolve", "refract"] or not (String(L.type) in ["particles", "mesh", "beam"]):
 		return
 	var tex_tags: Array = SwLibrary.texture_tags(m.get("texture", ""))
 	for t in POINT_TAGS:

@@ -15,8 +15,16 @@ extends RefCounted
 ## Fragment order: distortion (moves the UV) -> template sampling (flipbook frames
 ## crossfade) -> density = luminance x alpha -> erosion (thresholds density by age or
 ## sw_erosion) -> gradient map (eroded density x heat picks the color) -> soft fade.
+##
+## The refract template (ADR 0020) draws no light of its own: its texture density is a
+## mask, and where the mask is set it redraws the scene behind it from the screen
+## texture with an offset, so the air bends (heat haze) or a shockwave pushes the image
+## outward. Offsets are in meters: the UV, VERTEX and SCREEN_UV derivatives turn a
+## direction in the element's UV into a screen offset of that many meters, so a
+## distortion bends the scene by the same amount at any element size and camera
+## distance.
 
-const TEMPLATES := ["unlit_additive", "unlit_alpha", "flipbook", "dissolve", "scroll_distort", "fresnel", "sweep"]
+const TEMPLATES := ["unlit_additive", "unlit_alpha", "flipbook", "dissolve", "scroll_distort", "fresnel", "sweep", "refract"]
 ## Template inputs that exist as uniforms; used by lint and the timeline.
 const INPUTS := {
 	"unlit_additive": [],
@@ -26,7 +34,11 @@ const INPUTS := {
 	"scroll_distort": ["noise", "scroll", "distortion"],
 	"fresnel": ["fresnel_power"],
 	"sweep": ["noise", "edge_color", "tail", "progress"],
+	"refract": ["refract"],
 }
+## Screen-space refraction draws before every other transparent object, so the effect's
+## own glow is drawn on top of the bent image instead of being painted over by it.
+const REFRACT_PRIORITY := -100
 ## Limits of the template-independent options.
 const MAX_DISTORT := 2
 const MAX_RAMP_PARAMS := 2
@@ -40,7 +52,8 @@ static var _cache := {}
 ##   "particles", "velocity"), flipbook (bool), flip_blend (bool: crossfade frames),
 ##   soft (bool), particles (bool: multiply by the particle/vertex COLOR),
 ##   particle_age (bool: erosion and heat follow the particle's age, INSTANCE_CUSTOM),
-##   erosion (bool), gradient_map (bool), ramp_params (0-2), distort (0-2 layers).
+##   erosion (bool), gradient_map (bool), ramp_params (0-2), distort (0-2 layers),
+##   refract_mode ("noise"/"radial", refract template), refract_chroma (bool).
 static func shader(opts: Dictionary) -> Shader:
 	var code := generate(opts)
 	var key := code.sha256_text()
@@ -57,6 +70,11 @@ static func generate(opts: Dictionary) -> String:
 	var blend: String = opts.get("blend", "alpha" if template == "unlit_alpha" else "add")
 	if template == "unlit_additive":
 		blend = "add"
+	var refract := template == "refract"
+	var rmode: String = opts.get("refract_mode", "noise") if refract else ""
+	var chroma: bool = refract and opts.get("refract_chroma", false)
+	if refract:
+		blend = "alpha"
 	var billboard: String = opts.get("billboard", "none")
 	var flip: bool = opts.get("flipbook", false) or template == "flipbook"
 	var flip_blend: bool = flip and opts.get("flip_blend", false)
@@ -64,7 +82,7 @@ static func generate(opts: Dictionary) -> String:
 	var age: bool = opts.get("particle_age", false)
 	var soft: bool = opts.get("soft", false)
 	var erosion: bool = opts.get("erosion", false)
-	var gmap: bool = opts.get("gradient_map", false)
+	var gmap: bool = opts.get("gradient_map", false) and not refract
 	var ramp_params: int = clampi(int(opts.get("ramp_params", 0)), 0, MAX_RAMP_PARAMS) if gmap else 0
 	var distort: int = clampi(int(opts.get("distort", 0)), 0, MAX_DISTORT)
 	var life := age and (erosion or gmap)
@@ -108,6 +126,15 @@ static func generate(opts: Dictionary) -> String:
 		L.append("uniform float fresnel_power = 3.0;")
 	if template == "sweep":
 		L.append("uniform float tail = 0.55;")
+	if refract:
+		L.append("uniform sampler2D sw_screen : hint_screen_texture, filter_linear_mipmap, repeat_disable;")
+		L.append("uniform float refract_strength = 0.05;")
+		if rmode == "noise":
+			L.append("uniform sampler2D refract_noise : hint_default_white, repeat_enable, filter_linear_mipmap;")
+			L.append("uniform vec2 refract_scale = vec2(1.0);")
+			L.append("uniform vec2 refract_scroll = vec2(0.0, 0.5);")
+		if chroma:
+			L.append("uniform float refract_chroma = 0.0;")
 	for i in distort:
 		L.append("uniform sampler2D distort%d_tex : hint_default_white, repeat_enable, filter_linear_mipmap;" % i)
 		L.append("uniform vec2 distort%d_scale = vec2(1.0);" % i)
@@ -131,7 +158,8 @@ static func generate(opts: Dictionary) -> String:
 		L.append("varying vec3 v_fb; // frame a, frame b, crossfade")
 	if life:
 		L.append("varying float v_age;")
-	if distort > 0:
+	var seed := distort > 0 or rmode == "noise"
+	if seed:
 		L.append("varying vec2 v_seed;")
 	L.append("")
 	if flip:
@@ -183,7 +211,7 @@ static func generate(opts: Dictionary) -> String:
 		# ParticleProcessMaterial: CUSTOM.y counts life up to CUSTOM.w (the particle's
 		# share of the emitter lifetime), so the normalized age is y / w.
 		L.append("\tv_age = clamp(INSTANCE_CUSTOM.y / max(INSTANCE_CUSTOM.w, 0.0001), 0.0, 1.0);")
-	if distort > 0:
+	if seed:
 		# A stable offset per particle slot so neighbours do not share one noise pattern.
 		L.append("\tv_seed = fract(vec2(float(INSTANCE_ID) * 0.618034, float(INSTANCE_ID) * 0.381966 + 0.37));")
 	L.append("}")
@@ -266,10 +294,49 @@ static func generate(opts: Dictionary) -> String:
 		L.append("\tfloat scene_depth = texture(depth_tex, SCREEN_UV).r;")
 		L.append("\tvec4 sv = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, scene_depth, 1.0);")
 		L.append("\ta *= clamp((-sv.z / sv.w - (-VERTEX.z)) / soft_distance, 0.0, 1.0);")
-	L.append("\tALBEDO = rgb * intensity * sw_intensity * sw_gain;")
-	L.append("\tALPHA = clamp(a, 0.0, 1.0);")
+	if refract:
+		_refract_tail(L, rmode, chroma)
+	else:
+		L.append("\tALBEDO = rgb * intensity * sw_intensity * sw_gain;")
+		L.append("\tALPHA = clamp(a, 0.0, 1.0);")
 	L.append("}")
 	return "\n".join(L) + "\n"
+
+
+## Refraction: the mask is the texture density times alpha (particle and timeline alpha
+## included, so alpha curves fade the distortion). The direction is a panning noise
+## (heat haze, length up to 1) or away from the UV center (shockwaves, length 1). The
+## inverse UV Jacobian turns it into a pixel step; dFdx/dFdy of VERTEX give that step's
+## length in view-space meters and of SCREEN_UV its screen offset, so the offset is
+## refract_strength meters along the direction. Color and intensity tint the bent image
+## where the mask is set; white and 1 leave it untouched.
+static func _refract_tail(L: PackedStringArray, mode: String, chroma: bool) -> void:
+	L.append("\tfloat sw_m = clamp(a * dot(t.rgb, %s), 0.0, 1.0);" % LUMA)
+	if mode == "radial":
+		L.append("\tvec2 sw_dir = UV - 0.5;")
+		L.append("\tsw_dir = length(sw_dir) > 0.0001 ? normalize(sw_dir) : vec2(0.0);")
+	else:
+		L.append("\tvec2 sw_rp = UV * refract_scale + TIME * refract_scroll + v_seed;")
+		L.append("\tvec2 sw_dir = vec2(texture(refract_noise, sw_rp).r, texture(refract_noise, sw_rp + vec2(0.37, 0.61)).r) * 2.0 - 1.0;")
+	L.append("\tmat2 sw_jb = mat2(dFdx(UV), dFdy(UV));")
+	L.append("\tvec2 sw_off = vec2(0.0);")
+	L.append("\tif (abs(determinant(sw_jb)) > 1e-12 && length(sw_dir) > 0.0001) {")
+	L.append("\t\tvec2 sw_px = inverse(sw_jb) * sw_dir;")
+	L.append("\t\tfloat sw_len = length(dFdx(VERTEX) * sw_px.x + dFdy(VERTEX) * sw_px.y);")
+	L.append("\t\tvec2 sw_sc = mat2(dFdx(SCREEN_UV), dFdy(SCREEN_UV)) * sw_px;")
+	L.append("\t\tsw_off = sw_len > 1e-6 ? sw_sc / sw_len * length(sw_dir) : vec2(0.0);")
+	L.append("\t}")
+	L.append("\tsw_off *= refract_strength * sw_m;")
+	if chroma:
+		L.append("\tvec3 sw_scr = vec3(")
+		L.append("\t\ttextureLod(sw_screen, SCREEN_UV + sw_off * (1.0 + refract_chroma), 0.0).r,")
+		L.append("\t\ttextureLod(sw_screen, SCREEN_UV + sw_off, 0.0).g,")
+		L.append("\t\ttextureLod(sw_screen, SCREEN_UV + sw_off * (1.0 - refract_chroma), 0.0).b);")
+	else:
+		L.append("\tvec3 sw_scr = textureLod(sw_screen, SCREEN_UV + sw_off, 0.0).rgb;")
+	L.append("\tvec3 sw_tn = color.rgb * sw_tint.rgb * sw_color.rgb * intensity * sw_intensity * sw_gain;")
+	L.append("\tALBEDO = sw_scr * mix(vec3(1.0), sw_tn, sw_m);")
+	L.append("\tALPHA = smoothstep(0.0, 0.05, sw_m);")
 
 
 ## Flipbook sampling as functions, so later variants can change how a frame is fetched

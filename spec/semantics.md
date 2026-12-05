@@ -254,6 +254,7 @@ double-sided.
 | `scroll_distort` | `blend` | `texture`, `noise`, `scroll [u, v]` (UV/s), `distortion` |
 | `fresnel` | add | `color`, `intensity`, `fresnel_power`; bright at grazing angles (shields, rims) |
 | `sweep` | add | `color`, `edge_color`, `tail`, `noise`; `animate.progress` moves the head along UV.x (slashes) |
+| `refract` *(experimental)* | alpha | `texture` (mask), `refract {strength, mode, noise, scale, scroll, chroma}`, `color`, `intensity` (tint); bends the scene behind |
 | `custom` | — | `path` to an existing `.gdshader` in the project. Lint warns; agents should not use it. |
 
 - `texture` defaults to `proc:white`; its alpha channel masks the shape.
@@ -295,6 +296,23 @@ then the template's own effect (dissolve, sweep, fresnel).
 - Mesh and beam layers keep their erosion amount and ramp parameters in instance
   uniforms, so spawns with different parameter values share one material.
 
+**`refract`** *(experimental)* draws no light of its own. Its mask is the texture's
+density (luminance × alpha) times opacity (material and timeline alpha, and the
+particle alpha of `color.base` and `color.over_life`, whose colors are ignored),
+after erosion and the soft fade. Where the mask is set, the scene behind the layer is
+redrawn from the screen with an offset of `refract.strength` meters (0–0.5, default
+0.05) times the mask, along a direction in the element's UV:
+
+- `mode: noise` (default): a panning noise, `noise` (default `lib:noise_perlin`)
+  tiled by `scale` (number or `[u, v]`, default 0.5) and moved by `scroll` (UV per
+  second, default `[0, 0.5]`); each channel mapped to −1…1.
+- `mode: radial`: away from the UV center (0.5, 0.5), length 1.
+
+`chroma` (0–1, default 0) shifts the red channel by `1 + chroma` times the offset and
+blue by `1 − chroma`. `color` and `intensity` tint the redrawn scene in proportion to
+the mask. Refraction layers draw before all other transparent objects and do not bend
+them. `gradient_map` is ignored. Over a uniform background nothing is visible.
+
 ## 9. Determinism
 
 A compile is a pure function of the file, the library version and the engine
@@ -315,7 +333,9 @@ machine and renderer.
 ## 11. Readability checks
 
 Lint runs these checks in addition to the semantic ones; all are warnings or
-infos except a malformed `area`. They follow the readability rules in
+infos except a malformed `area`. `refract` layers draw no light, so they are left out
+of the loudness, hue, role, importance and ground-marker checks, but not of
+dissipation. They follow the readability rules in
 `docs/design-guide/01-principles.md` (ADR 0018). Loudness of a drawn layer is
 estimated from the file: the brightest color it reaches (max channel times
 intensity) times its peak opacity; its size is the size of one element (a particle,
@@ -331,7 +351,7 @@ the mesh times its peak scale, a beam or trail width, the decal footprint).
 | Dynamic timing (info) | a mesh or beam `scale`/`width` track grows by more than 1.5× between its first keys with linear ease |
 | Importance | `ambient`: primary peak alpha > 0.75; `basic`: `bounds_radius` > 1.5; `defensive`: primary saturation > 0.75 and alpha > 0.8; `damage`, `major`, `ultimate`: primary alpha < 0.6 (and saturation < 0.3, info); `ultimate`: `bounds_radius` < 2 (info). Without roles every drawn layer counts as primary. |
 | Area | a circle without `radius` or a rect without `size` (error); the area reaches beyond `bounds_radius`; no ground-level layer (a decal, a flat trail, or a mesh without billboard using `lib:plane` or a `plane`, `ring` or `disc` proc mesh) |
-| Erosion | a particles, mesh or beam layer without `material.erosion` (and not `dissolve` or `custom`) belongs to fire, flame, smoke or magic (by its texture's tags or the effect's tags, and its texture is not a glow, spark, flash, streak, star, ring, orb or shockwave), is at least 0.3 m, ends with alpha ≤ 0.1 and takes at least 0.25 s for its last fade |
+| Erosion | a particles, mesh or beam layer without `material.erosion` (and not `dissolve`, `refract` or `custom`) belongs to fire, flame, smoke or magic (by its texture's tags or the effect's tags, and its texture is not a glow, spark, flash, streak, star, ring, orb or shockwave), is at least 0.3 m, ends with alpha ≤ 0.1 and takes at least 0.25 s for its last fade |
 
 `render` adds measured checks: `area_fill` (drawn width over area width; warns below
 0.8 and above 1.35), and the timing shape `attack_s`, `half_life_s` and `linger_s`

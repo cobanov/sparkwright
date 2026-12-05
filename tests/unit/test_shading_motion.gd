@@ -158,3 +158,35 @@ func test_lint_gradient_map_rules() -> void:
 	assert_true("material color is ignored with gradient_map" in msg, msg)
 	assert_true("colors of color.base and color.over_life are ignored" in msg, msg)
 	r.root.free()
+
+
+func test_refract_reads_the_screen_and_draws_first() -> void:
+	var noise := SwShaderGen.generate({"template": "refract", "refract_mode": "noise"})
+	var radial := SwShaderGen.generate({"template": "refract", "refract_mode": "radial", "refract_chroma": true})
+	assert_true("hint_screen_texture" in noise and "blend_mix" in noise, "screen texture, alpha blend")
+	assert_true("refract_noise" in noise and not ("refract_noise" in radial), "noise only in noise mode")
+	assert_true("normalize(sw_dir)" in radial and "refract_chroma" in radial, "radial direction and chroma split")
+	assert_true("dFdx(VERTEX)" in noise, "offset in meters through VERTEX derivatives")
+	var r := _compile([{"id": "shock", "type": "mesh", "mesh": "lib:quad", "billboard": "camera",
+		"material": {"shader": "refract", "texture": "lib:ring_soft", "refract": {"mode": "radial", "strength": 0.12, "chroma": 0.4}}}])
+	assert_eq(r.errors, [])
+	var m := _mat(r, "shock/mesh")
+	assert_eq(m.render_priority, SwShaderGen.REFRACT_PRIORITY, "drawn before other transparent objects")
+	assert_almost(float(m.get_shader_parameter("refract_strength")), 0.12)
+	assert_almost(float(m.get_shader_parameter("refract_chroma")), 0.4)
+	r.root.free()
+
+
+func test_lint_treats_refract_as_lightless() -> void:
+	var haze := _fire({"shader": "refract", "texture": "lib:glow_soft", "refract": {"strength": 0.0}},
+		{"size": {"base": 0.8}, "color": {"over_life": [[0, "#ff0000", 1], [1, "#ff0000", 0]]}})
+	var r := _compile([haze], {"tags": ["fire"]})
+	var msg := _messages(r)
+	assert_false("fades out by alpha only" in msg, "refract needs no erosion")
+	assert_true("refract ignores the colors" in msg, msg)
+	assert_true("strength 0 bends nothing" in msg, msg)
+	r.root.free()
+	# A refract layer next to an additive one does not count as an alpha-blended layer.
+	r = _compile([_fire({"shader": "unlit_additive"}), _fire({"shader": "refract"}, {"id": "haze"})])
+	assert_true("every layer is additive" in _messages(r), "refract adds no backing")
+	r.root.free()

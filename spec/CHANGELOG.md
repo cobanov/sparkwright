@@ -4,6 +4,14 @@ Every change to the `.vfx` format is listed here, newest first, with the
 migration that upgrades older files. Tools read every past version and write only
 the current one.
 
+## Format 0 — 2026-12-05 refraction (pre-1.0)
+
+Experimental, optional, no migration (ADR 0020).
+
+- Shader template `refract` and material field `refract` (`strength` in meters,
+  `mode` noise or radial, `noise`, `scale`, `scroll`, `chroma`): bends the scene
+  behind the layer (heat haze, shockwaves, EMP fringes).
+
 ## Format 0 — 2026-12-05 additions (pre-1.0)
 
 Experimental shading and motion fields (ADR 0019). All are optional, so no

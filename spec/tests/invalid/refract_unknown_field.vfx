@@ -1,0 +1,18 @@
+{
+  "format": 0,
+  "id": "case",
+  "duration": 1.0,
+  "layers": [
+    {
+      "id": "m",
+      "type": "mesh",
+      "mesh": "lib:quad",
+      "material": {
+        "shader": "refract",
+        "refract": {
+          "amount": 0.1
+        }
+      }
+    }
+  ]
+}

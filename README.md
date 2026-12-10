@@ -14,7 +14,7 @@ images and numbers so an agent can see and measure what it made.
 
 **Try it without Godot:** the [latest release](https://github.com/cobanov/sparkwright/releases/latest)
 has a showcase build for macOS (signed and notarized), Windows and Linux that tours
-all 25 archetypes, plus a preview video. Keys:
+all 25 archetypes, plus a full tour video (`sparkwright-showcase-0.3.0.mp4`). Keys:
 ←/→ change effect, Drag/Wheel orbit camera, Space replay, T cycle tint, 1/2/3 playback speed,
 A auto-advance, Q quality level, S spawn hundreds of shared-instancing sparks per second, H hide HUD.
 
@@ -22,7 +22,7 @@ A auto-advance, Q quality level, S spawn hundreds of shared-instancing sparks pe
 
 ## Quickstart (Godot editor, about five minutes)
 
-1. Download `sparkwright-addon-0.2.0.zip` from the
+1. Download `sparkwright-addon-0.3.0.zip` from the
    [latest release](https://github.com/cobanov/sparkwright/releases/latest) and unzip
    it into your project's root folder. You now have `res://addons/sparkwright/`.
 2. Open the project in Godot 4.7, then **Project → Project Settings → Plugins** and
@@ -72,7 +72,7 @@ Sparkwright is built so an agent can make and tune effects from a text brief:
 
 - **MCP server** (`tools/mcp/`): the same operations as MCP tools; `vfx_render`
   returns the sheet image to the agent.
-- **Skill** (`skills/sparkwright-vfx/`, or `sparkwright-skill-0.2.0.zip`): the edit
+- **Skill** (`skills/sparkwright-vfx/`, or `sparkwright-skill-0.3.0.zip`): the edit
   loop, timing tables, budgets and checklist, generated from the
   [design guide](docs/design-guide/).
 

@@ -134,6 +134,9 @@ export interface RenderOptions extends Options {
 
 /** Renders a contact sheet, frames and metrics. Uses the daemon when one is running. */
 export async function render(file: string, o: RenderOptions = {}): Promise<any> {
+  if (o.compare_rev && !/^[0-9a-f]{12}$/.test(o.compare_rev)) {
+    return { ok: false, error: `invalid compare_rev '${o.compare_rev}': expected a 12-character hex revision` };
+  }
   const v = validate(file);
   if (!v.ok) return { ok: false, diagnostics: v.diagnostics };
   const project = findProject(o.project, file);
@@ -177,9 +180,6 @@ export async function render(file: string, o: RenderOptions = {}): Promise<any> 
     }
   }
   if (o.compare_rev) {
-    if (!/^[0-9a-f]{12}$/.test(o.compare_rev)) {
-      return { ok: false, error: `invalid compare_rev '${o.compare_rev}': expected a 12-character hex revision` };
-    }
     const old = historyFile(file, id, o.compare_rev);
     if (!old) return { ok: false, error: `revision ${o.compare_rev} is not in the history of ${id}` };
     const before = await render(old, { ...o, compare_rev: undefined, out: join(out, "before") });

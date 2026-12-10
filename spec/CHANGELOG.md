@@ -30,4 +30,8 @@ note. At 1.0 the format becomes version 1 and the forever-readable promise start
 - Experimental readability hints (ADR 0018): effect `importance` and `area`, layer
   `role`. They do not change compiled output; lint and render check them. Optional,
   no migration.
+- Experimental v0.3 additions (2026-12-11, optional, no migration): particle
+  `motion.orbit`, `motion.turbulence`, `collision`; `material.edge_intensity`;
+  `distortion` shader template; mesh `animate.position`. Clarified `keys` use the
+  layer clock in `semantics.md` §2 to match the compiler and archetypes.
 - Gravity defaults to zero (no implicit engine gravity).

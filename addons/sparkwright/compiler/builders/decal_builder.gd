@@ -16,7 +16,7 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 	var c = layer.get("color", "#ffffff")
 	d.modulate = SwValues.color(c, ctx.params)
 	if SwValues.is_param(c):
-		ctx.bind(SwValues.param_name(c), d, "property", "modulate")
+		ctx.bind(SwValues.param_name(c), d, "modulate_rgb", "modulate")
 	var emission := float(layer.get("emission", 0.0))
 	if emission > 0.0 or layer.get("animate", {}).has("emission"):
 		d.texture_emission = _masked(r.resource)

@@ -56,7 +56,13 @@
           0,
           0.6,
           0
-        ]
+        ],
+        "turbulence": {
+          "strength": 0.8,
+          "scale": 3.5,
+          "speed": 1.2,
+          "influence": 0.12
+        }
       },
       "size": {
         "base": {
@@ -104,13 +110,8 @@
         "intensity": "$power"
       },
       "material": {
-        "shader": "flipbook",
-        "texture": "lib:fire_4x4",
-        "flipbook": {
-          "columns": 4,
-          "rows": 4,
-          "mode": "over_life"
-        }
+        "shader": "unlit_additive",
+        "texture": "lib:fire_tongue_hd"
       }
     },
     {
@@ -152,7 +153,13 @@
           0,
           0.4,
           0
-        ]
+        ],
+        "turbulence": {
+          "strength": 1.4,
+          "scale": 3.0,
+          "speed": 1.0,
+          "influence": 0.2
+        }
       },
       "size": {
         "base": {
@@ -224,7 +231,13 @@
           "min": 0.4,
           "max": 0.7
         },
-        "drag": 0.3
+        "drag": 0.3,
+        "turbulence": {
+          "strength": 1.0,
+          "scale": 4.0,
+          "speed": 0.8,
+          "influence": 0.15
+        }
       },
       "rotation": {
         "min": 0,
@@ -267,7 +280,7 @@
       },
       "material": {
         "shader": "unlit_alpha",
-        "texture": "lib:smoke_puff_2x2"
+        "texture": "lib:smoke_cloud_hd"
       }
     },
     {

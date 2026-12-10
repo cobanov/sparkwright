@@ -1,0 +1,119 @@
+{
+  "format": 0,
+  "id": "telegraph_cone",
+  "description": "Directional cone AoE warning telegraph sweeping along -Z: honest ground sector with animated forward pulse.",
+  "duration": 1.0,
+  "bounds_radius": 3.8,
+  "importance": "major",
+  "area": {
+    "shape": "rect",
+    "size": [2.8, 3.2]
+  },
+  "tags": [
+    "telegraph",
+    "cone",
+    "aoe",
+    "warning"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#ee5230",
+      "description": "Warning color"
+    },
+    "power": {
+      "type": "float",
+      "default": 2.4,
+      "min": 0.5,
+      "max": 6,
+      "description": "Glow intensity"
+    }
+  },
+  "layers": [
+    {
+      "id": "sector",
+      "type": "mesh",
+      "role": "primary",
+      "transform": {
+        "position": [0, 0.03, 0]
+      },
+      "mesh": {
+        "proc": "arc",
+        "inner_radius": 0.15,
+        "radius": 3.2,
+        "degrees": 65,
+        "segments": 32,
+        "taper": 1.0
+      },
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "proc:linear",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "alpha": {
+          "keys": [[0, 0.15], [0.15, 0.7], [0.85, 0.85], [1.0, 0]]
+        }
+      }
+    },
+    {
+      "id": "outer_rim",
+      "type": "mesh",
+      "role": "primary",
+      "transform": {
+        "position": [0, 0.04, 0]
+      },
+      "mesh": {
+        "proc": "arc",
+        "inner_radius": 3.02,
+        "radius": 3.22,
+        "degrees": 65,
+        "segments": 32,
+        "taper": 1.0
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "proc:white",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "alpha": {
+          "keys": [[0, 0.4], [0.85, 1.0], [1.0, 0]]
+        }
+      }
+    },
+    {
+      "id": "sweep_fill",
+      "type": "mesh",
+      "role": "secondary",
+      "transform": {
+        "position": [0, 0.035, 0]
+      },
+      "mesh": {
+        "proc": "arc",
+        "inner_radius": 0.15,
+        "radius": 3.15,
+        "degrees": 65,
+        "segments": 32,
+        "taper": 1.0
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "proc:white",
+        "color": "$tint",
+        "intensity": 1.4
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.12], [0.88, 1.0]],
+          "ease": "in_quad"
+        },
+        "alpha": {
+          "keys": [[0, 0.15], [0.85, 0.45], [1.0, 0]]
+        }
+      }
+    }
+  ]
+}

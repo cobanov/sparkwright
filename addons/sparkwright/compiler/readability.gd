@@ -368,6 +368,6 @@ static func _on_ground(L: Dictionary) -> bool:
 				return false
 			var m = L.get("mesh")
 			if m is Dictionary:
-				return String(m.get("proc")) in ["ring", "disc", "plane"]
+				return String(m.get("proc")) in ["ring", "disc", "plane", "arc"]
 			return String(m) == "lib:plane"
 	return false

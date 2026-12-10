@@ -70,8 +70,28 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 		var rs := SwValues.range_of(motion.radial_speed)
 		pm.radial_velocity_min = rs.x
 		pm.radial_velocity_max = rs.y
+	if motion.has("orbit"):
+		# Format uses degrees/sec; Godot's orbit_velocity is rotations/sec.
+		var orb := SwValues.range_of(motion.orbit)
+		pm.orbit_velocity_min = orb.x / 360.0
+		pm.orbit_velocity_max = orb.y / 360.0
+	if motion.has("turbulence"):
+		var tb: Dictionary = motion.turbulence
+		pm.turbulence_enabled = true
+		pm.turbulence_noise_strength = float(tb.get("strength", 1.0))
+		pm.turbulence_noise_scale = float(tb.get("scale", 4.0))
+		var spd := float(tb.get("speed", 1.0))
+		pm.turbulence_noise_speed = Vector3(0.0, spd, 0.0)
+		pm.turbulence_influence_min = float(tb.get("influence", 0.2))
+		pm.turbulence_influence_max = float(tb.get("influence", 0.2))
 	if motion.has("inherit_velocity"):
 		pm.inherit_velocity_ratio = float(motion.inherit_velocity)
+	if layer.has("collision"):
+		var col: Dictionary = layer.collision
+		var cmode := String(col.get("mode", "bounce"))
+		pm.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT if cmode == "hide" else ParticleProcessMaterial.COLLISION_RIGID
+		pm.collision_bounce = float(col.get("bounce", 0.4))
+		pm.collision_friction = float(col.get("friction", 0.2))
 	if layer.has("rotation"):
 		var rot := SwValues.range_of(layer.rotation)
 		pm.angle_min = rot.x

@@ -7,16 +7,16 @@ and an agent can both edit. It compiles to plain Godot nodes (`GPUParticles3D`,
 `MeshInstance3D`, `OmniLight3D`, `Decal`, `AnimationPlayer`), and a render service turns it into
 images and numbers so an agent can see and measure what it made.
 
-> **Status:** 0.2. The format is version 0 and may change, always with a migration. Tested on Godot 4.7 (Forward+ and Mobile).
+> **Status:** 0.3. The format is version 0 and may change, always with a migration. Tested on Godot 4.7 (Forward+ and Mobile).
 > See the [documentation](docs/index.md) and [PLAN.md](PLAN.md) for scope and roadmap.
 
 ![The showcase demo touring the archetypes](docs/images/showcase.gif)
 
 **Try it without Godot:** the [latest release](https://github.com/cobanov/sparkwright/releases/latest)
 has a showcase build for macOS (signed and notarized), Windows and Linux that tours
-all 18 archetypes, plus a one-minute video (`sparkwright-showcase-0.2.0.mp4`). Keys:
-←/→ change effect, Space replay, A auto-advance, Q quality level, S spawn hundreds of
-shared-instancing sparks per second, H hide the text.
+all 25 archetypes, plus a preview video. Keys:
+←/→ change effect, Drag/Wheel orbit camera, Space replay, T cycle tint, 1/2/3 playback speed,
+A auto-advance, Q quality level, S spawn hundreds of shared-instancing sparks per second, H hide HUD.
 
 ![Archetype previews](docs/images/archetypes.png)
 
@@ -47,14 +47,15 @@ shared-instancing sparks per second, H hide the text.
 
    Effects are found by file name: `res://**/impact_spark.vfx` has id `impact_spark`.
 
-Eighteen archetypes ship in the library: campfire, comet, dissolve_out,
-explosion_small, ground_slam, heal_aura, impact_dust, impact_spark, laser_beam,
-lightning_strike, magic_burst, muzzle_flash, pickup_sparkle, portal_swirl,
-projectile_orb, shield_bubble, smoke_plume and sword_slash. Besides particles, meshes
-and lights, effects can use beams, trails, decals, camera shake and gameplay cues
-(experimental). The [demo project](examples/) (`sparkwright-examples-0.2.0.zip`) holds
-the showcase (`showcase/`, the main scene) and a small shooting gallery (`demo/`),
-both built only on the public API.
+Twenty-five archetypes ship in the library: buff_loop, campfire, comet, dissolve_out,
+explosion_large, explosion_small, ground_slam, heal_aura, hit_dirt, impact_dust,
+impact_spark, laser_beam, lightning_strike, magic_burst, muzzle_flash, pickup_sparkle,
+portal_swirl, projectile_orb, shield_bubble, smoke_column, smoke_plume, sword_slash,
+telegraph_circle, telegraph_cone and water_splash. Besides particles, meshes,
+lights and screen-space distortion, effects can use dynamic beams (`set_beam`),
+trails, decals, camera shake, particle orbit/turbulence/collisions and gameplay cues.
+The [demo project](examples/) holds the studio showcase (`showcase/`, the main scene)
+and an interactive tactical combat range (`demo/`), both built only on the public API.
 
 ## With an agent
 

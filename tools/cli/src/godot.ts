@@ -1,13 +1,25 @@
 // Running Godot: the headless compiler bridge, one-shot renders and the render daemon.
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createConnection, type Socket } from "node:net";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { godotBinary } from "./paths.ts";
 
 export const DAEMON_PORT = Number(process.env.SPARKWRIGHT_PORT || 47800);
 const RENDER_SCENE = "res://addons/sparkwright/render/render_main.tscn";
 const BRIDGE = "res://addons/sparkwright/tools/bridge.gd";
+
+function tokenFile(port: number): string {
+  return join(tmpdir(), `sparkwright-daemon-${port}.token`);
+}
+
+function readDaemonToken(port: number): string | undefined {
+  if (process.env.SPARKWRIGHT_DAEMON_TOKEN) return process.env.SPARKWRIGHT_DAEMON_TOKEN;
+  const f = tokenFile(port);
+  return existsSync(f) ? readFileSync(f, "utf8").trim() || undefined : undefined;
+}
 
 export interface RunResult {
   code: number;
@@ -95,10 +107,18 @@ export async function renderOnce(project: string, job: Record<string, unknown>):
     args.push(`--${k}`, typeof v === "object" ? JSON.stringify(v) : String(v));
   }
   const r = await run(args, { doneMarker: "SPARKWRIGHT_RESULT " });
-  const line = r.stdout.split("\n").find((l) => l.startsWith("SPARKWRIGHT_RESULT "));
-  if (!line) throw new Error(`render failed (exit ${r.code}):\n${r.stderr.slice(-2000)}`);
-  const resultPath = line.split(" ")[1];
-  const { readFileSync } = await import("node:fs");
+  const jsonLine = r.stdout.split("\n").find((l) => l.startsWith("SPARKWRIGHT_RESULT_JSON "));
+  let resultPath: string | undefined;
+  if (jsonLine) {
+    resultPath = JSON.parse(jsonLine.slice("SPARKWRIGHT_RESULT_JSON ".length)).result_json;
+  } else {
+    const line = r.stdout.split("\n").find((l) => l.startsWith("SPARKWRIGHT_RESULT "));
+    if (line) {
+      const m = /^SPARKWRIGHT_RESULT (.+?)(?: ms_total=|$)/.exec(line);
+      resultPath = m?.[1];
+    }
+  }
+  if (!resultPath) throw new Error(`render failed (exit ${r.code}):\n${r.stderr.slice(-2000)}`);
   return JSON.parse(readFileSync(resultPath, "utf8"));
 }
 
@@ -115,7 +135,9 @@ export function daemonRequest(req: Record<string, unknown>, port = DAEMON_PORT, 
         reject(new Error("render daemon timed out"));
       }
     }, timeoutMs);
-    sock.on("connect", () => sock.write(JSON.stringify(req) + "\n"));
+    const token = readDaemonToken(port);
+    const payload = token && req.token === undefined ? { ...req, token } : req;
+    sock.on("connect", () => sock.write(JSON.stringify(payload) + "\n"));
     sock.on("data", (d) => {
       buf += d;
       const nl = buf.indexOf("\n");
@@ -141,15 +163,17 @@ export async function startDaemon(project: string, port = DAEMON_PORT): Promise<
   const existing = await daemonRequest({ id: 0, cmd: "ping" }, port, 2000).catch(() => undefined);
   if (existing) return existing;
   await ensureImported(project);
+  const token = process.env.SPARKWRIGHT_DAEMON_TOKEN || randomBytes(24).toString("hex");
+  writeFileSync(tokenFile(port), token + "\n", { mode: 0o600 });
   const child = spawn(
     godotBinary(),
     ["--path", project, "--fixed-fps", "60", "--resolution", "320x180", RENDER_SCENE, "--", "--serve", String(port)],
-    { detached: true, stdio: "ignore" },
+    { detached: true, stdio: "ignore", env: { ...process.env, SPARKWRIGHT_DAEMON_TOKEN: token } },
   );
   child.unref();
   for (let i = 0; i < 100; i++) {
     await new Promise((r) => setTimeout(r, 100));
-    const pong = await daemonRequest({ id: 0, cmd: "ping" }, port, 2000).catch(() => undefined);
+    const pong = await daemonRequest({ id: 0, cmd: "ping", token }, port, 2000).catch(() => undefined);
     if (pong) return pong;
   }
   throw new Error("render daemon did not start within 10 s");
@@ -157,5 +181,6 @@ export async function startDaemon(project: string, port = DAEMON_PORT): Promise<
 
 export async function stopDaemon(port = DAEMON_PORT): Promise<boolean> {
   const r = await daemonRequest({ id: 0, cmd: "quit" }, port, 5000).catch(() => undefined);
+  rmSync(tokenFile(port), { force: true });
   return r !== undefined;
 }

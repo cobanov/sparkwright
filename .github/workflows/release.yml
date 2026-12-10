@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without leading v (e.g. 0.3.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Build & publish release archives
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: 4.7.2
+      - name: Determine version
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+            echo "tag=v${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify unit tests, CLI/MCP, library and skill
+        run: |
+          godot --headless --path tests --import
+          godot --headless --path tests -s res://runner/run_tests.gd
+          npm ci
+          npm run build
+          npm test
+          npm run check:library
+          node tools/skills/build.mjs --check
+      - name: Package release archives
+        run: bash tools/release/package.sh "${{ steps.ver.outputs.version }}"
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: sparkwright-${{ steps.ver.outputs.version }}
+          path: dist/*
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.ver.outputs.tag }}" dist/* \
+            --title "Sparkwright ${{ steps.ver.outputs.tag }}" \
+            --generate-notes

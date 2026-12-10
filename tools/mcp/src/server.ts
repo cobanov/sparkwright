@@ -13,7 +13,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import * as sw from "sparkwright-godot";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 function argRoot(): string {
@@ -110,8 +110,17 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "vfx_schema",
-    description: "The JSON schema of one layer type (particles, mesh, light) or of the effect's top level ('effect'), with the definitions it uses. Ask for pieces, not the whole schema.",
-    inputSchema: { type: "object", properties: { layer_type: { type: "string", description: "particles | mesh | light | effect" } }, required: ["layer_type"] },
+    description: "The JSON schema of one layer type (particles, mesh, light, beam, trail, decal, shake, cue) or of the effect's top level ('effect'), with the definitions it uses. Ask for pieces, not the whole schema.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        layer_type: {
+          enum: ["particles", "mesh", "light", "beam", "trail", "decal", "shake", "cue", "effect"],
+          description: "particles | mesh | light | beam | trail | decal | shake | cue | effect",
+        },
+      },
+      required: ["layer_type"],
+    },
     async run(a) {
       return [text(sw.schemaFor(a.layer_type))];
     },
@@ -190,7 +199,7 @@ export const TOOLS: Tool[] = [
   {
     name: "vfx_render",
     description:
-      "Render an effect on a stage preset and return a labeled contact sheet (or the peak frame) plus metrics: peak_brightness_time, peak_coverage_time, last_visible_time, attack_s, half_life_s, linger_s, max_extent_m, peak_coverage, and area_fill when the effect declares an area. compare_rev adds a before/after sheet.",
+      "Render an effect on a stage preset and return a labeled contact sheet (or the peak frame) plus metrics: peak_brightness_time, peak_coverage_time, last_visible_time, attack_s, half_life_s, linger_s, max_extent_m, peak_coverage, and area_fill when the effect declares an area. compare_rev adds a before/after sheet. Use position and move_to to preview trails and projectiles in motion.",
     inputSchema: {
       type: "object",
       properties: {
@@ -199,6 +208,12 @@ export const TOOLS: Tool[] = [
         camera: { enum: CAMERAS },
         background: { enum: BACKGROUNDS },
         solo: { type: "string", description: "layer id to show alone" },
+        mute: { type: "array", items: { type: "string" }, description: "layer ids to hide" },
+        position: { type: "string", description: "start position 'x,y,z' in meters" },
+        move_to: { type: "string", description: "end position 'x,y,z' to carry the effect during capture (for trails/projectiles)" },
+        yaw: { type: "number", description: "effect yaw rotation in degrees" },
+        duration: { type: "number", description: "override capture duration in seconds" },
+        size: { type: "string", description: "frame size 'WxH', e.g. '512x512'" },
         compare_rev: { type: "string", description: "an earlier rev of this effect to compare against" },
         params: { type: "object", description: "parameter values for this render" },
       },
@@ -253,6 +268,12 @@ async function renderContent(file: string, a: any): Promise<Content[]> {
     camera: a.camera,
     background: a.background,
     solo: a.solo,
+    mute: a.mute,
+    position: a.position,
+    move_to: a.move_to,
+    yaw: a.yaw,
+    duration: a.duration,
+    size: a.size,
     params: a.params,
     compare_rev: a.compare_rev,
     frames: a.mode === "peak_frame",

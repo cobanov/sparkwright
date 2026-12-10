@@ -81,6 +81,15 @@ test("initialize, list tools, create, get, patch (no Godot needed)", async () =>
     const exp = JSON.parse((await c.call("tools/call", { name: "vfx_export", arguments: { effect: "fx/my_heal.vfx", project_path: ".", dry_run: true } })).result.content[0].text);
     assert.equal(exp.dry_run, true);
     assert.match(readFileSync(join(root, "fx/my_heal.vfx"), "utf8"), /my_heal/);
+
+    // M7 schema types and render choreography args are exposed; compare_rev traversal is rejected.
+    const beamSchema = JSON.parse((await c.call("tools/call", { name: "vfx_schema", arguments: { layer_type: "beam" } })).result.content[0].text);
+    assert.equal(beamSchema.ok, true);
+    const renderTool = list.result.tools.find((t) => t.name === "vfx_render");
+    assert.ok(renderTool.inputSchema.properties.move_to, "vfx_render exposes move_to for trails");
+    const badRev = await c.call("tools/call", { name: "vfx_render", arguments: { effect: "fx/my_heal.vfx", compare_rev: "../../etc/passwd" } });
+    assert.equal(badRev.result.isError, true);
+    assert.match(badRev.result.content[0].text, /invalid compare_rev/);
   } finally {
     c.close();
   }

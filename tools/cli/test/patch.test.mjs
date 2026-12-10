@@ -63,3 +63,10 @@ test("formatting keeps keys on one line and round-trips", () => {
   assert.deepEqual(JSON.parse(text), doc);
   assert.match(text, /"keys": \[\[0, 0\.2\], \[0\.03, 1\.2\], \[0\.08, 0\.6\]\]/);
 });
+
+test("prototype pollution path segments are rejected", () => {
+  const doc = loadEffect(fx).doc;
+  assert.throws(() => applyOps(doc, [{ op: "set", path: "/__proto__/polluted", value: 1 }]), /disallowed path segment/);
+  assert.throws(() => applyOps(doc, [{ op: "set", path: "/constructor/prototype/polluted", value: 1 }]), /disallowed path segment/);
+  assert.equal(({}).polluted, undefined);
+});

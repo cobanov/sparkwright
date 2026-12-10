@@ -14,11 +14,13 @@ extends MeshInstance3D
 @export var flat := false
 @export var max_points := 64
 @export var emitting := true
+@export var speed_scale := 1.0
 
 var _pos := PackedVector3Array()
 var _up := PackedVector3Array()
 var _age := PackedFloat32Array()
 var _im := ImmediateMesh.new()
+var _has_surface := false
 
 
 func _ready() -> void:
@@ -32,7 +34,9 @@ func reset() -> void:
 	_pos.clear()
 	_up.clear()
 	_age.clear()
-	_im.clear_surfaces()
+	if _has_surface:
+		_im.clear_surfaces()
+		_has_surface = false
 
 
 func point_count() -> int:
@@ -43,17 +47,20 @@ func _process(delta: float) -> void:
 	var head := get_parent() as Node3D
 	if head == null:
 		return
-	for i in _age.size():
-		_age[i] += delta
-	while _age.size() > 0 and _age[_age.size() - 1] > lifetime:
-		_pos.remove_at(_pos.size() - 1)
-		_up.remove_at(_up.size() - 1)
-		_age.remove_at(_age.size() - 1)
-	if emitting and head.is_visible_in_tree():
+	var dt := delta * speed_scale
+	var lt := maxf(lifetime, 0.001)
+	if dt > 0.0:
+		for i in _age.size():
+			_age[i] += dt
+		while _age.size() > 0 and _age[_age.size() - 1] > lt:
+			_pos.remove_at(_pos.size() - 1)
+			_up.remove_at(_up.size() - 1)
+			_age.remove_at(_age.size() - 1)
+	if emitting and dt > 0.0 and head.is_visible_in_tree():
 		var p := head.global_position
 		# Newest point first. Replace the head while it barely moves, so a resting
 		# emitter does not pile up points.
-		if _pos.size() > 1 and _pos[0].distance_squared_to(p) < 0.0004 and _age[1] < lifetime * 0.5:
+		if _pos.size() > 1 and _pos[0].distance_squared_to(p) < 0.0004 and _age[1] < lt * 0.5:
 			_pos[0] = p
 			_age[0] = 0.0
 		else:
@@ -64,16 +71,21 @@ func _process(delta: float) -> void:
 			_pos.resize(max_points)
 			_up.resize(max_points)
 			_age.resize(max_points)
-	_rebuild()
+	if _pos.size() >= 2 or _has_surface:
+		_rebuild()
 
 
 func _rebuild() -> void:
-	_im.clear_surfaces()
+	if _has_surface:
+		_im.clear_surfaces()
+		_has_surface = false
 	var n := _pos.size()
 	if n < 2:
 		return
+	var lt := maxf(lifetime, 0.001)
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	_has_surface = true
 	for i in n:
 		var dir := (_pos[i] - _pos[mini(i + 1, n - 1)]) if i < n - 1 else (_pos[i - 1] - _pos[i])
 		if dir.length_squared() < 0.0000001:
@@ -87,7 +99,7 @@ func _rebuild() -> void:
 		if side.length_squared() < 0.0000001:
 			side = Vector3.RIGHT
 		side = side.normalized()
-		var u := clampf(_age[i] / lifetime, 0.0, 1.0)
+		var u := clampf(_age[i] / lt, 0.0, 1.0)
 		var w := width * (width_curve.sample(u) if width_curve else 1.0 - u) * 0.5
 		var a := alpha_curve.sample(u) if alpha_curve else 1.0 - u
 		_im.surface_set_color(Color(1, 1, 1, a))

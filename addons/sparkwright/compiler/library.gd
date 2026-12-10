@@ -5,7 +5,6 @@ extends RefCounted
 ## lib: ids come from addons/sparkwright/library/manifest.json.
 
 const ROOT := "res://addons/sparkwright/library/"
-const ALLOWED_RES_TYPES := ["Texture2D", "Mesh", "Shader"]
 
 static var _manifest: Dictionary = {}
 static var _manifest_mtime := 0

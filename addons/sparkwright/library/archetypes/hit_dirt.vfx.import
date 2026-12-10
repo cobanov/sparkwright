@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1005
+type="PackedScene"
+uid="uid://bnt5uxf7cao3v"
+path="res://.godot/imported/hit_dirt.vfx-6a33f6aa42e73c4157b69c635ade4d24.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/hit_dirt.vfx"
+dest_files=["res://.godot/imported/hit_dirt.vfx-6a33f6aa42e73c4157b69c635ade4d24.scn"]
+
+[params]
+

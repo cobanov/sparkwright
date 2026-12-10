@@ -46,7 +46,7 @@
       ],
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:lightning_bolt",
+        "texture": "lib:electric_bolt_hd",
         "color": "$tint",
         "intensity": "$power"
       },
@@ -98,7 +98,7 @@
       "size": 2.4,
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:glow_ring_core",
+        "texture": "lib:shockwave_burst_hd",
         "color": "$tint",
         "intensity": 3.0
       },
@@ -211,7 +211,7 @@
       "size": 1.2,
       "material": {
         "shader": "unlit_alpha",
-        "texture": "lib:crack_radial",
+        "texture": "lib:ground_crater_hd",
         "color": "#202028"
       },
       "animate": {

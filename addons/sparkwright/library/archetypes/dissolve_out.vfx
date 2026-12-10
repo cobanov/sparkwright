@@ -22,9 +22,9 @@
     },
     "power": {
       "type": "float",
-      "default": 4.0,
-      "min": 1,
-      "max": 8,
+      "default": 1.6,
+      "min": 0.5,
+      "max": 6,
       "description": "Brightness"
     }
   },
@@ -48,7 +48,8 @@
         "noise": "lib:noise_fbm",
         "color": "$body",
         "edge_color": "$tint",
-        "edge_width": 0.08,
+        "edge_width": 0.09,
+        "edge_intensity": 3.5,
         "intensity": "$power"
       },
       "animate": {
@@ -107,6 +108,12 @@
           1.0,
           0
         ],
+        "turbulence": {
+          "strength": 1.2,
+          "scale": 3.0,
+          "speed": 1.0,
+          "influence": 0.18
+        },
         "spin": {
           "min": -180,
           "max": 180

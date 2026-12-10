@@ -45,7 +45,7 @@
       "size": 1.6,
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:sigil_ring",
+        "texture": "lib:rune_arcane_hd",
         "color": "$tint",
         "intensity": "$power"
       },
@@ -108,7 +108,8 @@
           "min": 0.6,
           "max": 1.2
         },
-        "drag": 0.5
+        "drag": 0.5,
+        "orbit": 90
       },
       "size": {
         "base": {

@@ -45,6 +45,7 @@
         "shader": "sweep",
         "color": "$tint",
         "edge_color": "#ffffff",
+        "edge_intensity": 2.2,
         "intensity": "$power",
         "tail": 0.55,
         "noise": "lib:noise_streaks"
@@ -105,9 +106,9 @@
       "mesh": "lib:slash_arc",
       "material": {
         "shader": "sweep",
-        "color": "#ff7a30",
+        "color": "$tint",
         "edge_color": "#ffb070",
-        "intensity": 2.0,
+        "intensity": 1.6,
         "tail": 0.8,
         "noise": "lib:noise_perlin"
       },

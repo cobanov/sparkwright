@@ -1,0 +1,137 @@
+{
+  "format": 0,
+  "id": "buff_loop",
+  "description": "Looping character power-up aura: orbiting luminous motes, rotating arcane floor ring and a gentle Fresnel energy column.",
+  "duration": 2.4,
+  "loop": true,
+  "bounds_radius": 2.0,
+  "importance": "defensive",
+  "area": {
+    "radius": 0.85
+  },
+  "tags": [
+    "buff",
+    "aura",
+    "magic",
+    "loop"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#78d8ff",
+      "description": "Aura color"
+    },
+    "power": {
+      "type": "float",
+      "default": 2.0,
+      "min": 0.5,
+      "max": 5,
+      "description": "Brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "ring",
+      "type": "mesh",
+      "role": "primary",
+      "transform": {
+        "position": [0, 0.03, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 1.7,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:rune_arcane_hd",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "rotation": {
+          "keys": [[0, 0], [2.4, 90]]
+        },
+        "alpha": {
+          "keys": [[0, 0.55], [1.2, 0.78], [2.4, 0.55]],
+          "ease": "in_out_quad"
+        }
+      }
+    },
+    {
+      "id": "shimmer",
+      "type": "mesh",
+      "role": "secondary",
+      "transform": {
+        "position": [0, 0.9, 0]
+      },
+      "mesh": "lib:cylinder",
+      "size": [1.3, 1.8, 1.3],
+      "material": {
+        "shader": "fresnel",
+        "color": "$tint",
+        "intensity": 1.4,
+        "fresnel_power": 3.0
+      },
+      "animate": {
+        "alpha": {
+          "keys": [[0, 0.25], [1.2, 0.42], [2.4, 0.25]],
+          "ease": "in_out_quad"
+        }
+      }
+    },
+    {
+      "id": "spiral_motes",
+      "type": "particles",
+      "role": "secondary",
+      "emit": {
+        "rate": 24,
+        "shape": {
+          "type": "ring",
+          "radius": 0.72,
+          "inner_radius": 0.55
+        },
+        "direction": [0, 1, 0],
+        "spread": 6
+      },
+      "lifetime": {
+        "min": 1.0,
+        "max": 1.6
+      },
+      "motion": {
+        "speed": {
+          "min": 0.7,
+          "max": 1.2
+        },
+        "orbit": 170,
+        "drag": 0.25
+      },
+      "size": {
+        "base": {
+          "min": 0.05,
+          "max": 0.1
+        },
+        "over_life": [[0, 0], [0.2, 1], [1, 0]]
+      },
+      "color": {
+        "over_life": [
+          [0, "$tint", 0],
+          [0.25, "$tint", 0.75],
+          [1, "#ffffff", 0]
+        ],
+        "intensity": 2.4
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight"
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "transform": {
+        "position": [0, 0.8, 0]
+      },
+      "color": "$tint",
+      "range": 3.0,
+      "energy": 0.9
+    }
+  ]
+}

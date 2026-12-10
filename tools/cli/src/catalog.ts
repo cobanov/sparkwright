@@ -23,6 +23,7 @@ export const SHADERS: Entry[] = [
   ["scroll_distort", "Scrolling texture with noise distortion: beams, auras, flowing energy, water.", ["scroll", "flow", "beam"]],
   ["fresnel", "Bright at grazing angles, clear in the middle: shields, bubbles, rim glows.", ["shield", "rim"]],
   ["sweep", "A bright head travels along UV.x leaving a fading tail; for slash arcs and swipes.", ["slash", "swipe", "arc"]],
+  ["distortion", "Screen-space refraction / heat-haze distortion driven by noise and mask alpha.", ["refract", "heat", "shockwave", "warp"]],
 ].map(([id, description, tags]) => ({ id: id as string, kind: "shader" as Kind, description: description as string, tags: tags as string[], ref: id as string }));
 
 export function catalog(kind?: Kind, query?: string, project?: string): Entry[] {
@@ -59,7 +60,12 @@ export function catalog(kind?: Kind, query?: string, project?: string): Entry[] 
   // first. A trailing "s" is ignored so "droplets" finds "droplet".
   const q = (query?.toLowerCase().split(/[\s,]+/).filter(Boolean) ?? []).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
   const hits = (e: Entry) =>
-    q.filter((w) => e.id.includes(w) || e.description.toLowerCase().includes(w) || e.tags.some((t) => t.includes(w))).length;
+    q.reduce((sum, w) => {
+      if (e.id.includes(w)) return sum + 3;
+      if (e.tags.some((t) => t.includes(w))) return sum + 2;
+      if (e.description.toLowerCase().includes(w)) return sum + 1;
+      return sum;
+    }, 0);
   const scored = entries.filter((e) => !kind || e.kind === kind).map((e) => ({ e, n: hits(e) }));
   if (q.length === 0) return scored.map((s) => s.e);
   return scored.filter((s) => s.n > 0).sort((a, b) => b.n - a.n).map((s) => s.e);

@@ -1,6 +1,6 @@
 // Locating the schema, the library manifest, Godot and the Godot project.
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -41,8 +41,10 @@ export function godotBinary(): string {
   const env = process.env.SPARKWRIGHT_GODOT || process.env.GODOT;
   if (env) return env;
   const mac = "/Applications/Godot.app/Contents/MacOS/Godot";
-  for (const dir of (process.env.PATH || "").split(":")) {
-    for (const name of ["godot", "godot4"]) {
+  const names = process.platform === "win32" ? ["godot.exe", "godot4.exe", "godot", "godot4"] : ["godot", "godot4"];
+  for (const dir of (process.env.PATH || "").split(delimiter)) {
+    if (!dir) continue;
+    for (const name of names) {
       const p = join(dir, name);
       if (existsSync(p)) return p;
     }

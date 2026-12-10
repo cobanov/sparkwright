@@ -5,8 +5,6 @@ extends RefCounted
 ## (ADR 0005). Errors are {pointer, keyword, message}; the conformance corpus checks
 ## pointers, the CLI's Ajv-based validator must agree on them.
 
-const IGNORED := ["$schema", "$id", "$defs", "title", "description", "x-stability", "default", "examples"]
-
 var _root: Dictionary
 var _regex_cache := {}
 

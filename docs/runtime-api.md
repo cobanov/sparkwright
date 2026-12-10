@@ -17,7 +17,8 @@ that are not `.vfx` files in the project, call `register`.
 | `spawn(id, xform := Transform3D.IDENTITY, params := {}) -> SwEffect` | Plays an effect at a world transform. Returns `null` if the id is unknown or the budget refused it, and always for `instancing: shared` effects (see below). |
 | `spawn_attached(id, node, params := {}, offset := Transform3D.IDENTITY) -> SwEffect` | Plays an effect as a child of `node`, following it. Freed with `node` if the node goes away first. |
 | `prewarm(ids, count := 1)` | Loads effects, fills their pools and draws each once so shaders compile at level load, not on first spawn. |
-| `set_budget(max_live := 256, quality := QUALITY_HIGH)` | Caps live effects (lower `priority` is evicted first, oldest first among equals) and scales particle counts (`QUALITY_LOW` 35 %, `QUALITY_MEDIUM` 65 %, `QUALITY_HIGH` 100 %). Layers with a `min_quality` above the level are hidden. |
+| `set_budget(max_live := 256, quality := QUALITY_HIGH)` | Caps live effects (lower `priority` is evicted first, oldest first among equals) and scales particle counts (`QUALITY_LOW` 35 %, `QUALITY_MEDIUM` 65 %, `QUALITY_HIGH` 100 %). Layers with a `min_quality` above the level are hidden and their `cue`/`shake` events suppressed. |
+| `max_pool_per_effect := 32`, `clear_pools()` | Caps pooled idle instances per effect id and frees all pooled instances plus the particle material variant cache (call on level unload). |
 | `request_shake(origin, strength, duration, frequency := 18.0, radius := 15.0)` | What a `shake` layer calls: adds trauma to every `SwCameraShake` in range and emits `shake_requested`. |
 | `signal effect_cue(effect, name, data)` | A `cue` layer fired. `effect` is the `SwEffect`. |
 | `signal shake_requested(origin, strength, duration, frequency, radius)` | A shake was requested, for games that move their cameras themselves. |
@@ -34,7 +35,9 @@ free them yourself.
 |---|---|
 | `play(params := {})` | Starts or restarts. `params` overrides the declared defaults. |
 | `stop(mode := SwEffect.StopMode.SOFT)` | `SOFT` stops emitting and fades meshes and lights while living particles finish; `HARD` ends now. Use `Sparkwright.STOP_SOFT` / `STOP_HARD`. |
-| `set_param(name, value)`, `get_param(name)` | Change a declared parameter while playing. Colors take `Color` or `"#rrggbb"`. |
+| `set_param(name, value)`, `get_param(name)` | Change a declared parameter while playing. Colors take `Color` or `"#rrggbb"`. Pooled spawns automatically reset omitted parameters back to defaults. |
+| `set_beam(layer_id, from, to, world_space := false)` | Dynamically retargets a `beam` layer's endpoints at runtime (safe alongside `animate.width`). |
+| `speed_scale` | Playback speed multiplier (`0.0` pauses, `< 1.0` slow-mo / hitstop, `> 1.0` fast-forward) across timeline, particles and trails. |
 | `is_playing()`, `is_stopping()`, `get_time()` | State. |
 | `signal cue(name, data)` | A `cue` layer of this effect fired. |
 | `signal finished` | Emitted when a one-shot effect is completely done, or after a stop. |

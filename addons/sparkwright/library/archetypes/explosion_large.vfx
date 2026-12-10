@@ -1,0 +1,332 @@
+{
+  "format": 0,
+  "id": "explosion_large",
+  "description": "Large cinematic explosion: starburst flash, rising turbulent fireball column, billowing smoke plume, kinetic ground shockwave, heat-haze distortion, glowing crater decal, bouncing sparks, camera shake and impact cue.",
+  "duration": 2.4,
+  "bounds_radius": 7.5,
+  "importance": "ultimate",
+  "area": {
+    "radius": 3.2
+  },
+  "priority": 90,
+  "tags": [
+    "explosion",
+    "fire",
+    "blast",
+    "ultimate"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#ff962c",
+      "description": "Main fire color"
+    },
+    "power": {
+      "type": "float",
+      "default": 2.6,
+      "min": 0.5,
+      "max": 6,
+      "description": "Fire brightness"
+    }
+  },
+  "layers": [
+    {
+      "id": "flash",
+      "type": "mesh",
+      "role": "primary",
+      "duration": 0.14,
+      "transform": {
+        "position": [0, 0.9, 0]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 3.4,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:flare_starburst_hd",
+        "color": "#fff2d0",
+        "intensity": 5.0
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.3], [0.04, 1.15], [0.14, 1.3]],
+          "ease": "out_quad"
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.14, 0]]
+        }
+      }
+    },
+    {
+      "id": "fireball",
+      "type": "particles",
+      "role": "primary",
+      "sort": 2,
+      "transform": {
+        "position": [0, 0.6, 0]
+      },
+      "emit": {
+        "burst": 28,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.65
+        },
+        "direction": [0, 1, 0],
+        "spread": 130
+      },
+      "lifetime": {
+        "min": 0.65,
+        "max": 1.05
+      },
+      "motion": {
+        "speed": {
+          "min": 1.8,
+          "max": 4.4
+        },
+        "drag": 4.0,
+        "gravity": [0, 2.4, 0],
+        "turbulence": {
+          "strength": 1.6,
+          "scale": 3.0,
+          "speed": 1.4,
+          "influence": 0.22
+        }
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 1.2,
+          "max": 1.9
+        },
+        "over_life": [[0, 0.45], [0.28, 1.05], [1, 1.45]]
+      },
+      "color": {
+        "over_life": [
+          [0, "#fff5d8", 1],
+          [0.22, "$tint", 1],
+          [0.58, "#c2350e", 0.72],
+          [1, "#2a120a", 0]
+        ],
+        "intensity": "$power"
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:smoke_cloud_hd"
+      }
+    },
+    {
+      "id": "plume",
+      "type": "particles",
+      "role": "secondary",
+      "start": 0.14,
+      "transform": {
+        "position": [0, 1.0, 0]
+      },
+      "emit": {
+        "burst": 18,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.7
+        },
+        "direction": [0, 1, 0],
+        "spread": 55
+      },
+      "lifetime": {
+        "min": 1.5,
+        "max": 2.2
+      },
+      "motion": {
+        "speed": {
+          "min": 1.0,
+          "max": 2.4
+        },
+        "drag": 1.4,
+        "gravity": [0, 1.3, 0],
+        "turbulence": {
+          "strength": 1.8,
+          "scale": 3.5,
+          "speed": 0.8,
+          "influence": 0.22
+        }
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 1.1,
+          "max": 1.6
+        },
+        "over_life": [[0, 0.7], [1, 2.2]]
+      },
+      "color": {
+        "over_life": [
+          [0, "#383430", 0],
+          [0.14, "#383430", 0.65],
+          [0.7, "#4e4a46", 0.4],
+          [1, "#5c5854", 0]
+        ]
+      },
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "lib:smoke_cloud_hd"
+      }
+    },
+    {
+      "id": "sparks",
+      "type": "particles",
+      "role": "secondary",
+      "transform": {
+        "position": [0, 0.4, 0]
+      },
+      "emit": {
+        "burst": 36,
+        "direction": [0, 1, 0],
+        "spread": 82
+      },
+      "lifetime": {
+        "min": 0.5,
+        "max": 1.1
+      },
+      "motion": {
+        "speed": {
+          "min": 4.5,
+          "max": 9.0
+        },
+        "gravity": [0, -14, 0],
+        "drag": 2.6,
+        "align": "velocity",
+        "stretch": 4.5
+      },
+      "size": {
+        "base": {
+          "min": 0.05,
+          "max": 0.09
+        },
+        "over_life": [[0, 1], [1, 0.15]]
+      },
+      "color": {
+        "over_life": [
+          [0, "#fff4d0", 1],
+          [0.35, "$tint", 1],
+          [1, "#b02008", 0]
+        ],
+        "intensity": 2.8
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:spark_streak"
+      },
+      "collision": {
+        "mode": "bounce",
+        "bounce": 0.45,
+        "friction": 0.2
+      }
+    },
+    {
+      "id": "shockwave",
+      "type": "mesh",
+      "role": "primary",
+      "duration": 0.45,
+      "transform": {
+        "position": [0, 0.05, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 1.0,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:shockwave_burst_hd",
+        "color": "$tint",
+        "intensity": 2.6
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.6], [0.45, 6.4]],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [[0, 1], [0.45, 0]]
+        }
+      }
+    },
+    {
+      "id": "heat_wave",
+      "type": "mesh",
+      "role": "secondary",
+      "duration": 0.36,
+      "min_quality": "high",
+      "transform": {
+        "position": [0, 0.8, 0]
+      },
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "size": 1.0,
+      "material": {
+        "shader": "distortion",
+        "texture": "lib:shockwave_burst_hd",
+        "noise": "lib:noise_perlin",
+        "scroll": [0.3, 0.3],
+        "distortion": 0.045
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.8], [0.36, 5.2]],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [[0, 0.6], [0.36, 0]]
+        }
+      }
+    },
+    {
+      "id": "crater",
+      "type": "decal",
+      "role": "primary",
+      "texture": "lib:ground_crater_hd",
+      "size": [6.4, 1.0, 6.4],
+      "color": "$tint",
+      "emission": 2.4,
+      "animate": {
+        "emission": {
+          "keys": [[0, 4.0], [0.8, 1.2], [2.4, 0]]
+        },
+        "alpha": {
+          "keys": [[0, 0.9], [0.8, 0.75], [2.4, 0]]
+        }
+      }
+    },
+    {
+      "id": "light",
+      "type": "light",
+      "duration": 0.8,
+      "transform": {
+        "position": [0, 1.4, 0]
+      },
+      "color": "$tint",
+      "range": 10.0,
+      "energy": {
+        "keys": [[0, 10], [0.12, 6.5], [0.8, 0]],
+        "ease": "out_quad"
+      }
+    },
+    {
+      "id": "shake",
+      "type": "shake",
+      "strength": 0.85,
+      "duration": 0.45,
+      "radius": 28
+    },
+    {
+      "id": "boom",
+      "type": "cue",
+      "name": "explosion_large",
+      "data": {
+        "radius": 3.2
+      }
+    }
+  ]
+}

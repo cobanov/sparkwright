@@ -1636,6 +1636,294 @@
         "license": "CC0-1.0",
         "date": "2026-12-04"
       }
+    },
+    {
+      "id": "fire_tongue_hd",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/fire_tongue_hd.png",
+      "description": "Stylized painterly rising flame tongue with curling wisps",
+      "tags": [
+        "fire",
+        "flame",
+        "wisp",
+        "hd"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "generated with Nano Banana 3 and processed to CC0 alpha mask",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "smoke_cloud_hd",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/smoke_cloud_hd.png",
+      "description": "Sculpted volumetric cumulus smoke puff with soft internal folds",
+      "tags": [
+        "smoke",
+        "dust",
+        "cloud",
+        "puff",
+        "hd"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "generated with Nano Banana 3 and processed to CC0 alpha mask",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "rune_arcane_hd",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/rune_arcane_hd.png",
+      "description": "Intricate arcane magic circle sigil with concentric rings and runic glyphs",
+      "tags": [
+        "sigil",
+        "rune",
+        "magic",
+        "circle",
+        "telegraph",
+        "hd"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "generated with Nano Banana 3 and processed to CC0 alpha mask",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "ground_crater_hd",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/ground_crater_hd.png",
+      "description": "Jagged radiating impact crater fissures and shattered stone decal mask",
+      "tags": [
+        "crack",
+        "crater",
+        "decal",
+        "impact",
+        "ground",
+        "hd"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "generated with Nano Banana 3 and processed to CC0 alpha mask",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "slash_energy_hd",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/slash_energy_hd.png",
+      "description": "Razor-sharp horizontal sword slash energy wave with wispy kinetic streaks",
+      "tags": [
+        "slash",
+        "swipe",
+        "melee",
+        "arc",
+        "hd"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "generated with Nano Banana 3 and processed to CC0 alpha mask",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "electric_bolt_hd",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/electric_bolt_hd.png",
+      "description": "High-voltage jagged vertical lightning arc with branching plasma forks",
+      "tags": [
+        "lightning",
+        "electric",
+        "bolt",
+        "beam",
+        "hd"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "generated with Nano Banana 3 and processed to CC0 alpha mask",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "shockwave_burst_hd",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/shockwave_burst_hd.png",
+      "description": "Organic displaced radial shockwave blast ring with kinetic streaks",
+      "tags": [
+        "shockwave",
+        "ring",
+        "blast",
+        "explosion",
+        "hd"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "generated with Nano Banana 3 and processed to CC0 alpha mask",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "flare_starburst_hd",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/flare_starburst_hd.png",
+      "description": "Cinematic optical starburst flare with anamorphic streak and diffraction spikes",
+      "tags": [
+        "flare",
+        "flash",
+        "star",
+        "impact",
+        "glow",
+        "hd"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "generated with Nano Banana 3 and processed to CC0 alpha mask",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "explosion_large",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/explosion_large.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/explosion_large.png",
+      "description": "Large cinematic explosion: starburst flash, turbulent fireball, billowing smoke, shockwave, heat-haze, glowing crater decal, bouncing sparks, shake and cue.",
+      "tags": [
+        "explosion",
+        "fire",
+        "blast",
+        "ultimate"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "smoke_column",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/smoke_column.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/smoke_column.png",
+      "description": "Tall billowing industrial or battlefield smoke column with curl turbulence and subtle base heat embers.",
+      "tags": [
+        "smoke",
+        "column",
+        "chimney",
+        "ambient",
+        "loop"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "telegraph_circle",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/telegraph_circle.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/telegraph_circle.png",
+      "description": "Honest circular AoE warning telegraph with arcane rune border, filling charge disc and rim motes.",
+      "tags": [
+        "telegraph",
+        "aoe",
+        "warning",
+        "ground"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "telegraph_cone",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/telegraph_cone.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/telegraph_cone.png",
+      "description": "Directional cone AoE warning telegraph sweeping along -Z with pulsing forward fill.",
+      "tags": [
+        "telegraph",
+        "cone",
+        "aoe",
+        "warning"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "hit_dirt",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/hit_dirt.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/hit_dirt.png",
+      "description": "Ballistic earth and dirt impact: ejected bouncing clods, rising dust plume and scuff decal.",
+      "tags": [
+        "impact",
+        "dirt",
+        "earth",
+        "debris"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "buff_loop",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/buff_loop.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/buff_loop.png",
+      "description": "Looping character power-up aura with orbiting luminous motes, rotating arcane floor ring and Fresnel column.",
+      "tags": [
+        "buff",
+        "aura",
+        "magic",
+        "loop"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "water_splash",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/water_splash.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/water_splash.png",
+      "description": "Kinetic water splash impact with rising droplets, mist spray and expanding surface ripples.",
+      "tags": [
+        "water",
+        "splash",
+        "impact",
+        "liquid"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
     }
   ]
 }

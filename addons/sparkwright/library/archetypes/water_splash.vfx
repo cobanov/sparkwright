@@ -1,0 +1,146 @@
+{
+  "format": 0,
+  "id": "water_splash",
+  "description": "Kinetic water splash impact: rising crown of droplets, mist spray and expanding surface ripples.",
+  "duration": 1.1,
+  "bounds_radius": 1.5,
+  "importance": "basic",
+  "tags": [
+    "water",
+    "splash",
+    "impact",
+    "liquid"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#a8d8f0",
+      "description": "Water tint"
+    }
+  },
+  "layers": [
+    {
+      "id": "droplets",
+      "type": "particles",
+      "role": "primary",
+      "emit": {
+        "burst": 32,
+        "shape": {
+          "type": "ring",
+          "radius": 0.25
+        },
+        "direction": [0, 1, 0],
+        "spread": 42
+      },
+      "lifetime": {
+        "min": 0.4,
+        "max": 0.8
+      },
+      "motion": {
+        "speed": {
+          "min": 1.8,
+          "max": 3.2
+        },
+        "drag": 2.2,
+        "gravity": [0, -12, 0],
+        "align": "velocity",
+        "stretch": 3.0
+      },
+      "size": {
+        "base": {
+          "min": 0.05,
+          "max": 0.1
+        },
+        "over_life": [[0, 0.8], [0.2, 1.0], [1, 0.2]]
+      },
+      "color": {
+        "over_life": [
+          [0, "#e6f6ff", 0.9],
+          [0.5, "$tint", 0.75],
+          [1, "$tint", 0]
+        ],
+        "intensity": 1.4
+      },
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "lib:droplet"
+      },
+      "collision": {
+        "mode": "hide"
+      }
+    },
+    {
+      "id": "mist",
+      "type": "particles",
+      "role": "secondary",
+      "emit": {
+        "burst": 10,
+        "shape": {
+          "type": "ring",
+          "radius": 0.3
+        },
+        "direction": [0, 1, 0],
+        "spread": 45
+      },
+      "lifetime": {
+        "min": 0.45,
+        "max": 0.75
+      },
+      "motion": {
+        "speed": {
+          "min": 0.8,
+          "max": 1.8
+        },
+        "drag": 2.4,
+        "gravity": [0, -1.2, 0]
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.4,
+          "max": 0.7
+        },
+        "over_life": [[0, 0.5], [1, 1.6]]
+      },
+      "color": {
+        "over_life": [
+          [0, "#dff2ff", 0.45],
+          [1, "$tint", 0]
+        ]
+      },
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "lib:smoke_cloud_hd"
+      }
+    },
+    {
+      "id": "ripple",
+      "type": "mesh",
+      "role": "primary",
+      "duration": 0.9,
+      "transform": {
+        "position": [0, 0.03, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 1.0,
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "lib:shockwave_burst_hd",
+        "color": "$tint",
+        "intensity": 1.2
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.4], [0.9, 3.0]],
+          "ease": "out_cubic"
+        },
+        "alpha": {
+          "keys": [[0, 0.75], [0.9, 0]]
+        }
+      }
+    }
+  ]
+}

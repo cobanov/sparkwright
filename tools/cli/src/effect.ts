@@ -106,6 +106,9 @@ export function resolvePath(doc: any, path: string): (string | number)[] {
   let cur: any = doc;
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i];
+    if (p === "__proto__" || p === "constructor" || p === "prototype") {
+      throw new PatchError(`disallowed path segment '${p}'`, toPointer(out));
+    }
     let key: string | number = p;
     if (Array.isArray(cur)) {
       if (out.length === 1 && out[0] === "layers" && !/^\d+$/.test(p) && p !== "-") key = layerIndex(doc, p);

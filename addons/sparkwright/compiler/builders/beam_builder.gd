@@ -14,7 +14,7 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 	var axis := Node3D.new()
 	axis.name = "axis"
 	axis.position = from
-	axis.basis = basis_along(to - from)
+	axis.basis = SwShared.basis_along(to - from)
 	pivot.add_child(axis)
 	var mi := MeshInstance3D.new()
 	mi.name = "mesh"
@@ -53,26 +53,16 @@ static func timeline(layer: Dictionary, node: Node, ctx: SwBuildContext) -> void
 			var t := start + float(k[0])
 			match name:
 				"width":
-					keys.append([t, Vector3(width * float(k[1]), mi.scale.y, 1.0)])
+					keys.append([t, width * float(k[1])])
 				"color":
 					keys.append([t, SwValues.color(k[1], ctx.params)])
 				_:
 					keys.append([t, float(k[1])])
 		if name == "width":
-			ctx.track(mi, "scale", keys, tr.get("ease", "linear"))
+			# Animate scale:x only so SwEffect.set_beam() can update scale.y freely.
+			ctx.track(mi, "scale:x", keys, tr.get("ease", "linear"))
 		else:
 			ctx.track(mi, "instance_shader_parameters/%s" % _uniform(name), keys, tr.get("ease", "linear"))
-
-
-## A basis whose +Y points along `dir`.
-static func basis_along(dir: Vector3) -> Basis:
-	if dir.length() < 0.000001:
-		return Basis()
-	var y := dir.normalized()
-	var ref := Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.99 else Vector3.RIGHT
-	var x := y.cross(ref).normalized()
-	var z := x.cross(y).normalized()
-	return Basis(x, y, z)
 
 
 static func _uniform(anim_name: String) -> String:

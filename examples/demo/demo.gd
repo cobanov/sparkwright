@@ -1,24 +1,40 @@
 extends Node3D
-## A tiny shooting gallery that uses only the public runtime API:
-## a turret fires bolts (muzzle_flash + attached projectile_trail), bolts hit
-## targets (hit_spark), every fourth hit blows the target up (explosion), and a
-## training dummy is slashed now and then (melee_slash).
+## Tactical VFX Combat Range built strictly on Sparkwright's public runtime API:
+## - Armored plasma turret fires bolts (muzzle_flash + attached projectile_trail)
+##   with physical barrel recoil; hits spark & recoil targets, every 4th hit triggers
+##   a cinematic explosion + camera shake + crater decal.
+## - Laser pylon periodically locks onto a target using dynamic SwEffect.set_beam().
+## - Training monolith receives melee slashes + ground slams; corner brazier burns
+##   with flickering warm campfire light on the reflective arena floor.
+## - Interactive: Left-click floor for explosion_large, Right-click for lightning_strike,
+##   Space toggles 0.3x slow-mo across all live effects.
 ##
 ## Run:  godot --path examples res://demo/demo.tscn
-## Capture screenshots and quit (used to check the demo in CI or by agents):
+## Capture screenshots and quit:
 ##       godot --path examples res://demo/demo.tscn -- --capture /abs/dir
 
-const BOLT_SPEED := 14.0
-const FIRE_INTERVAL := 0.35
+const ARCH_DIR := "res://addons/sparkwright/library/archetypes/"
+const BOLT_SPEED := 15.0
+const FIRE_INTERVAL := 0.38
 
+var _cam: Camera3D
 var _turret: Node3D
+var _barrel_group: Node3D
 var _muzzle: Node3D
-var _targets: Array[Node3D] = []
+var _laser_pylon: Node3D
+var _laser_tip: Node3D
+var _laser_fx: SwEffect
+var _laser_target: Node3D
+var _laser_timer := 1.1
+var _targets: Array[Dictionary] = []
 var _bolts: Array[Dictionary] = []
-var _fire_timer := 0.0
-var _slash_timer := 0.6
+var _fire_timer := 0.1
+var _slash_timer := 0.55
+var _recoil := 0.0
 var _hits := 0
+var _slowmo := false
 var _dummy: Node3D
+var _hud_label: Label
 var _capture_dir := ""
 var _capture_times := [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
 var _time := 0.0
@@ -33,110 +49,310 @@ func _ready() -> void:
 		_capture_dir = args[ci + 1]
 		DirAccess.make_dir_recursive_absolute(_capture_dir)
 		Engine.max_fps = 60
+	for id in [&"explosion_large", &"laser_beam", &"lightning_strike", &"campfire", &"shield_bubble", &"ground_slam"]:
+		Sparkwright.register(id, ARCH_DIR + String(id) + ".vfx")
 	_build_world()
-	Sparkwright.prewarm([&"muzzle_flash", &"hit_spark", &"projectile_trail", &"explosion", &"melee_slash"], 4)
+	_build_hud()
+	await Sparkwright.prewarm([&"muzzle_flash", &"hit_spark", &"projectile_trail", &"explosion", &"melee_slash", &"explosion_large", &"laser_beam"], 2)
+	# Ambient brazier fire casting flickering warm light across the left arena wall.
+	Sparkwright.spawn(&"campfire", Transform3D(Basis(), Vector3(-5.8, 0.42, -3.4)))
 
 
 func _build_world() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("15171c")
+	e.background_color = Color("0a0d14")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("50586a")
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.ambient_light_color = Color("242c3e")
+	e.ambient_light_energy = 0.55
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = 1.08
 	e.glow_enabled = true
+	e.glow_intensity = 0.85
+	e.glow_strength = 1.05
+	e.glow_bloom = 0.08
+	e.glow_hdr_threshold = 0.92
+	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	e.fog_enabled = true
+	e.fog_light_color = Color("0a0d14")
+	e.fog_density = 0.016
 	env.environment = e
 	add_child(env)
+
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, 30, 0)
-	sun.light_energy = 0.6
+	sun.rotation_degrees = Vector3(-52, 28, 0)
+	sun.light_color = Color("bfd6ff")
+	sun.light_energy = 0.50
+	sun.light_specular = 0.12
+	sun.shadow_enabled = true
+	sun.shadow_blur = 1.5
 	add_child(sun)
-	var cam := Camera3D.new()
-	cam.position = Vector3(0, 6, 11)
-	cam.look_at_from_position(cam.position, Vector3(0, 0.5, 0))
-	cam.fov = 55
-	add_child(cam)
+
+	var rim := DirectionalLight3D.new()
+	rim.rotation_degrees = Vector3(-26, -145, 0)
+	rim.light_color = Color("ffd0a8")
+	rim.light_energy = 0.24
+	rim.light_specular = 0.0
+	add_child(rim)
+
+	_cam = Camera3D.new()
+	_cam.position = Vector3(-0.4, 5.6, 10.2)
+	_cam.look_at_from_position(_cam.position, Vector3(0.2, 0.7, -0.5))
+	_cam.fov = 48
+	add_child(_cam)
+	var shaker := SwCameraShake.new()
+	shaker.max_offset = 0.22
+	_cam.add_child(shaker)
+
+	# Reflective dark industrial slate floor with tactical range lanes.
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(30, 30)
+	pm.size = Vector2(60, 60)
 	ground.mesh = pm
-	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color("2a2e36")
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+void fragment() {
+	vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec2 p = wp.xz;
+	vec2 g = abs(fract(p - 0.5) - 0.5) / max(fwidth(p), vec2(0.0005));
+	float grid = 1.0 - min(min(g.x, g.y), 1.0);
+	float lane = 1.0 - smoothstep(0.0, 0.04, abs(p.y - 0.0));
+	float zone = 1.0 - smoothstep(0.0, 0.05, abs(length(p - vec2(4.2, -0.5)) - 3.6));
+	float fade = clamp(1.0 - length(p) / 24.0, 0.0, 1.0);
+	float slate = 0.5 + 0.5 * sin(p.x * 1.7 + sin(p.y * 1.3)) * cos(p.y * 2.0 - cos(p.x * 1.5));
+	vec3 base = vec3(0.024, 0.029, 0.040) + vec3(0.005) * slate * fade;
+	vec3 marks = vec3(0.06, 0.08, 0.11) * grid * 0.65 + vec3(0.24, 0.17, 0.09) * zone * 0.8 + vec3(0.08, 0.14, 0.22) * lane * 0.4;
+	ALBEDO = base + marks * fade;
+	METALLIC = 0.15;
+	ROUGHNESS = clamp(0.32 + 0.10 * slate - zone * 0.08, 0.20, 0.48);
+	SPECULAR = 0.5;
+}
+"""
+	var gm := ShaderMaterial.new()
+	gm.shader = sh
 	ground.material_override = gm
 	add_child(ground)
 
-	_turret = _box(Vector3(0.8, 0.6, 0.8), Color("6a7280"))
-	_turret.position = Vector3(-6, 0.3, 2)
+	var col := GPUParticlesCollisionBox3D.new()
+	col.size = Vector3(60, 1.0, 60)
+	col.position = Vector3(0, -0.5, 0)
+	add_child(col)
+
+	# Brazier pedestal for campfire
+	var brazier := _cyl(0.45, 0.55, 0.42, Color("252932"), 0.7, 0.35)
+	brazier.position = Vector3(-5.8, 0.21, -3.4)
+	add_child(brazier)
+
+	# Armored plasma turret
+	var base := _cyl(0.7, 0.85, 0.28, Color("242934"), 0.7, 0.35)
+	base.position = Vector3(-5.8, 0.14, 2.0)
+	add_child(base)
+	_turret = Node3D.new()
+	_turret.position = Vector3(-5.8, 0.52, 2.0)
 	add_child(_turret)
-	var barrel := _box(Vector3(0.2, 0.2, 1.0), Color("3a3f48"))
-	barrel.position = Vector3(0, 0.25, -0.6)
-	_turret.add_child(barrel)
+	var hull := _box(Vector3(0.95, 0.52, 1.05), Color("3c4556"), 0.55, 0.32)
+	_turret.add_child(hull)
+	var trim := _emissive_box(Vector3(0.98, 0.06, 0.75), Color("48c8ff"), 2.2)
+	trim.position = Vector3(0, 0.12, 0.05)
+	_turret.add_child(trim)
+	_barrel_group = Node3D.new()
+	_turret.add_child(_barrel_group)
+	for x_off in [-0.18, 0.18]:
+		var barrel := _box(Vector3(0.14, 0.14, 1.15), Color("222730"), 0.8, 0.25)
+		barrel.position = Vector3(x_off, 0.16, -0.78)
+		_barrel_group.add_child(barrel)
 	_muzzle = Node3D.new()
-	_muzzle.position = Vector3(0, 0.25, -1.15)
-	_turret.add_child(_muzzle)
+	_muzzle.position = Vector3(0, 0.16, -1.4)
+	_barrel_group.add_child(_muzzle)
 
+	# Laser emitter pylon (demonstrates live SwEffect.set_beam())
+	_laser_pylon = Node3D.new()
+	_laser_pylon.position = Vector3(-4.2, 0.0, -1.2)
+	add_child(_laser_pylon)
+	var pbody := _cyl(0.22, 0.34, 1.65, Color("29303e"), 0.7, 0.3)
+	pbody.position = Vector3(0, 0.825, 0)
+	_laser_pylon.add_child(pbody)
+	var phead := _emissive_box(Vector3(0.28, 0.28, 0.28), Color("ff4868"), 3.0)
+	phead.position = Vector3(0, 1.72, 0)
+	_laser_pylon.add_child(phead)
+	_laser_tip = Node3D.new()
+	_laser_tip.position = Vector3(0, 1.72, 0)
+	_laser_pylon.add_child(_laser_tip)
+
+	# Three armored target monoliths with emissive cores
 	for i in 3:
-		var t := _box(Vector3(0.7, 1.4, 0.2), Color("b0453a"))
-		t.position = Vector3(3.0 + i * 1.6, 0.7, -2.0 + i * 1.5)
-		add_child(t)
-		_targets.append(t)
+		var pivot := Node3D.new()
+		pivot.position = Vector3(2.8 + i * 1.55, 0.0, -2.1 + i * 1.6)
+		add_child(pivot)
+		var stand := _cyl(0.45, 0.52, 0.16, Color("1f232c"), 0.65, 0.35)
+		stand.position = Vector3(0, 0.08, 0)
+		pivot.add_child(stand)
+		var plate := _box(Vector3(0.75, 1.55, 0.28), Color("703438"), 0.45, 0.35)
+		plate.position = Vector3(0, 0.94, 0)
+		pivot.add_child(plate)
+		var core := _emissive_box(Vector3(0.22, 0.95, 0.30), Color("ff6a40"), 1.8)
+		core.position = Vector3(0, 0.94, 0)
+		pivot.add_child(core)
+		_targets.append({"node": pivot, "plate": plate, "tilt": 0.0, "alive": true})
 
-	_dummy = _box(Vector3(0.5, 1.8, 0.5), Color("8a7a5a"))
-	_dummy.position = Vector3(-1.5, 0.9, -3)
+	# Melee training dummy
+	_dummy = Node3D.new()
+	_dummy.position = Vector3(-0.8, 0.0, -3.2)
 	add_child(_dummy)
+	var dpost := _cyl(0.26, 0.32, 1.85, Color("5a4e3e"), 0.25, 0.55)
+	dpost.position = Vector3(0, 0.925, 0)
+	_dummy.add_child(dpost)
+	var dcross := _box(Vector3(1.05, 0.18, 0.18), Color("463d32"), 0.25, 0.55)
+	dcross.position = Vector3(0, 1.35, 0)
+	_dummy.add_child(dcross)
 
 
-func _box(size: Vector3, color: Color) -> MeshInstance3D:
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(20, 18)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.06, 0.09, 0.72)
+	sb.border_color = Color(0.28, 0.36, 0.50, 0.45)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	panel.add_theme_stylebox_override("panel", sb)
+	layer.add_child(panel)
+	_hud_label = Label.new()
+	_hud_label.add_theme_font_size_override("font_size", 14)
+	_hud_label.add_theme_color_override("font_color", Color("c8d4e8"))
+	panel.add_child(_hud_label)
+
+
+func _box(size: Vector3, color: Color, metallic: float = 0.2, roughness: float = 0.5) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
 	mi.mesh = bm
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
+	m.metallic = metallic
+	m.roughness = roughness
 	mi.material_override = m
 	return mi
 
 
+func _cyl(r_top: float, r_bot: float, h: float, color: Color, metallic: float = 0.4, roughness: float = 0.4) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r_top
+	cm.bottom_radius = r_bot
+	cm.height = h
+	mi.mesh = cm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.metallic = metallic
+	m.roughness = roughness
+	mi.material_override = m
+	return mi
+
+
+func _emissive_box(size: Vector3, color: Color, energy: float) -> MeshInstance3D:
+	var mi := _box(size, color, 0.1, 0.2)
+	var m := mi.material_override as StandardMaterial3D
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = energy
+	return mi
+
+
 func _process(delta: float) -> void:
-	_time += delta
-	_fire_timer -= delta
+	var sim_dt := delta * (0.3 if _slowmo else 1.0)
+	_time += sim_dt
+	_recoil = lerpf(_recoil, 0.0, minf(1.0, sim_dt * 12.0))
+	_barrel_group.position.z = _recoil
+	for td in _targets:
+		td.tilt = lerpf(td.tilt, 0.0, minf(1.0, sim_dt * 8.0))
+		(td.plate as Node3D).rotation.z = td.tilt
+
+	_fire_timer -= sim_dt
 	if _fire_timer <= 0.0:
 		_fire_timer = FIRE_INTERVAL
 		_fire()
-	_slash_timer -= delta
+	_slash_timer -= sim_dt
 	if _slash_timer <= 0.0:
-		_slash_timer = 1.2
-		var x := _dummy.global_transform.translated_local(Vector3(0, -0.9, 0.7))
-		Sparkwright.spawn(&"melee_slash", x, {"tint": Color("a0e0ff")})
-	_move_bolts(delta)
+		_slash_timer = 1.3
+		var x := _dummy.global_transform.translated_local(Vector3(0, 0.0, 0.75))
+		var fx := Sparkwright.spawn(&"melee_slash", x, {"tint": Color("6ce0ff")})
+		if fx and _slowmo:
+			fx.speed_scale = 0.3
+	_update_laser(sim_dt)
+	_move_bolts(sim_dt)
+	_cam.position.x = -0.4 + sin(_time * 0.25) * 0.7
+	_cam.look_at(Vector3(0.2, 0.75, -0.5), Vector3.UP)
+	_hud_label.text = "SPARKWRIGHT COMBAT RANGE  ·  LClick: explosion_large   RClick: lightning   Space: slow-mo %s  |  %d fps · %d live · %d pooled · %d hits" % [
+		"ON" if _slowmo else "off", Engine.get_frames_per_second(), Sparkwright.live_count(), Sparkwright.pooled_count(), _hits]
 	_capture()
 
 
+func _update_laser(dt: float) -> void:
+	_laser_timer -= dt
+	if _laser_fx and is_instance_valid(_laser_fx) and _laser_fx.is_playing() and _laser_target:
+		var from := _laser_tip.global_position
+		var to := _laser_target.global_position + Vector3(0, 1.0, 0)
+		_laser_fx.set_beam(&"core", from, to, true)
+		_laser_fx.set_beam(&"sheath", from, to, true)
+	if _laser_timer <= 0.0:
+		_laser_timer = 2.1
+		var alive := _targets.filter(func(t): return t.alive)
+		if alive.is_empty():
+			return
+		var pick: Dictionary = alive[_rng.randi() % alive.size()]
+		_laser_target = pick.node
+		_laser_fx = Sparkwright.spawn(&"laser_beam", Transform3D.IDENTITY, {"tint": Color("ff4068")})
+		if _laser_fx:
+			var from := _laser_tip.global_position
+			var to := _laser_target.global_position + Vector3(0, 1.0, 0)
+			_laser_fx.set_beam(&"core", from, to, true)
+			_laser_fx.set_beam(&"sheath", from, to, true)
+			if _slowmo:
+				_laser_fx.speed_scale = 0.3
+			Sparkwright.spawn(&"hit_spark", Transform3D(Basis(), to), {"tint": Color("ff5078")})
+
+
 func _fire() -> void:
-	var target := _targets[_rng.randi() % _targets.size()]
-	if not target.visible:
+	var alive := _targets.filter(func(t): return t.alive)
+	if alive.is_empty():
 		return
+	var td: Dictionary = alive[_rng.randi() % alive.size()]
+	var target: Node3D = td.node
 	_turret.look_at(Vector3(target.global_position.x, _turret.global_position.y, target.global_position.z))
-	Sparkwright.spawn_attached(&"muzzle_flash", _muzzle)
+	_recoil = 0.24
+	var mf := Sparkwright.spawn_attached(&"muzzle_flash", _muzzle)
+	if mf and _slowmo:
+		mf.speed_scale = 0.3
 	var bolt := Node3D.new()
 	add_child(bolt)
 	bolt.global_position = _muzzle.global_position
-	var trail := Sparkwright.spawn_attached(&"projectile_trail", bolt, {"tint": Color("60d0ff")})
-	_bolts.append({"node": bolt, "trail": trail, "target": target})
+	var trail := Sparkwright.spawn_attached(&"projectile_trail", bolt, {"tint": Color("58d8ff")})
+	if trail and _slowmo:
+		trail.speed_scale = 0.3
+	_bolts.append({"node": bolt, "trail": trail, "td": td})
 
 
 func _move_bolts(delta: float) -> void:
 	for b in _bolts.duplicate():
 		var bolt: Node3D = b.node
-		var target: Node3D = b.target
-		var to := target.global_position - bolt.global_position
+		var td: Dictionary = b.td
+		var target: Node3D = td.node
+		var aim := target.global_position + Vector3(0, 0.95, 0)
+		var to := aim - bolt.global_position
 		var step := BOLT_SPEED * delta
 		if to.length() <= step:
 			_bolts.erase(b)
-			_hit(target, bolt.global_position, -to.normalized())
-			# Soft stop: the trail stops emitting and its particles fade in place,
-			# then the effect returns to the pool. Detach it first so it outlives the bolt.
+			_hit(td, bolt.global_position, -to.normalized())
 			var trail = b.trail
 			if trail and is_instance_valid(trail):
 				var xf: Transform3D = trail.global_transform
@@ -148,18 +364,49 @@ func _move_bolts(delta: float) -> void:
 			bolt.global_position += to.normalized() * step
 
 
-func _hit(target: Node3D, point: Vector3, normal: Vector3) -> void:
+func _hit(td: Dictionary, point: Vector3, normal: Vector3) -> void:
 	_hits += 1
-	# hit_spark sprays along its local +Y: point +Y along the surface normal.
+	td.tilt = -0.22
 	var side := normal.cross(Vector3.UP)
 	if side.length() < 0.01:
 		side = Vector3.RIGHT
 	var xf := Transform3D(Basis(side.normalized(), normal, side.cross(normal).normalized()), point)
-	Sparkwright.spawn(&"hit_spark", xf, {"tint": Color("ffb040")})
+	var sp := Sparkwright.spawn(&"hit_spark", xf, {"tint": Color("ffb848")})
+	if sp and _slowmo:
+		sp.speed_scale = 0.3
 	if _hits % 4 == 0:
-		Sparkwright.spawn(&"explosion", Transform3D(Basis(), Vector3(target.global_position.x, 0, target.global_position.z)))
+		var target: Node3D = td.node
+		var ex := Sparkwright.spawn(&"explosion_large" if _hits % 8 == 0 else &"explosion",
+			Transform3D(Basis(), Vector3(target.global_position.x, 0, target.global_position.z)))
+		if ex and _slowmo:
+			ex.speed_scale = 0.3
+		td.alive = false
 		target.visible = false
-		get_tree().create_timer(1.5).timeout.connect(func(): target.visible = true)
+		get_tree().create_timer(1.8).timeout.connect(func():
+			td.alive = true
+			target.visible = true
+		)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_SPACE:
+		_slowmo = not _slowmo
+		for n in Sparkwright.get_node("Live").get_children():
+			if n is SwEffect:
+				n.speed_scale = 0.3 if _slowmo else 1.0
+	elif event is InputEventMouseButton and event.pressed:
+		var mb := event as InputEventMouseButton
+		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			var orig := _cam.project_ray_origin(mb.position)
+			var dir := _cam.project_ray_normal(mb.position)
+			if absf(dir.y) > 0.001:
+				var t := -orig.y / dir.y
+				if t > 0.0 and t < 60.0:
+					var hit := orig + dir * t
+					var id: StringName = &"explosion_large" if mb.button_index == MOUSE_BUTTON_LEFT else &"lightning_strike"
+					var fx := Sparkwright.spawn(id, Transform3D(Basis(), hit))
+					if fx and _slowmo:
+						fx.speed_scale = 0.3
 
 
 func _capture() -> void:

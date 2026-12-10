@@ -37,19 +37,16 @@ right and the compiler has a bug.
 ## 2. Two clocks
 
 - **`keys`** (in `animate`, `energy`, …) are `[time, value]` pairs in seconds on
-  the **effect clock**: time 0 is when `play()` is called, for every layer,
-  regardless of the layer's `start`. Keys must be in ascending time order. Before
-  the first key the first value holds; after the last key the last value holds.
-  `ease` applies to every segment of the track: the value goes from one key to the
-  next along that easing curve. `hold` jumps at each key.
+  the **layer's own clock**: time 0 is when the layer starts (`start` seconds
+  after `play()`). Keys must be in ascending time order and within the layer's
+  `duration` (lint warns otherwise). Before the first key the first value holds;
+  after the last key the last value holds. `ease` applies to every segment of the
+  track: the value goes from one key to the next along that easing curve. `hold`
+  jumps at each key.
 - **`over_life`** is normalized particle age: 0 at birth, 1 at death. It appears
   only inside particle layers (`size.over_life`, `color.over_life`).
 
 The two names never mix, so an agent cannot confuse seconds with fractions.
-
-> The effect clock was chosen over a per-layer clock because the reference effects
-> are authored as one timeline (flash at 0, smoke at 0.03…), and keys that line up
-> across layers are easier to read and to patch.
 
 ## 3. Effect
 
@@ -114,12 +111,15 @@ draw shader.
 - `motion.drag`: linear damping in m/s² (speed decreases by `drag` per second
   until it reaches zero), Godot's `damping`.
 - `motion.radial_speed`: meters per second away from the emitter origin, added to the launch velocity; negative values pull particles inward.
+- `motion.orbit` *(experimental)*: orbital angular speed around the emitter's Y axis in degrees per second (portals, spirals, rising vortices).
+- `motion.turbulence` *(experimental)*: `{strength, scale, speed, influence}` enables 3D curl-noise turbulence on `ParticleProcessMaterial` for organic smoke plumes, embers and wisps.
 - `motion.spin`: angular velocity of the billboard, degrees per second.
 - `motion.inherit_velocity`: fraction of the emitter's velocity given to new
   particles (only meaningful with `space: world`).
 - `motion.align: velocity` orients each particle along its velocity and stretches
   it by `motion.stretch` (default 4) times its speed-dependent length; used for
   sparks and streaks. Otherwise particles face the camera.
+- `collision` *(experimental)*: `{mode: "bounce" | "hide", bounce, friction}` enables GPU particle collision against scene `GPUParticlesCollision3D` nodes (Forward+ and Mobile).
 - `rotation`: initial billboard rotation, scalar degrees (`{min: 0, max: 360}` for
   random).
 
@@ -155,7 +155,8 @@ draw shader.
 - `size`: number or vec3, scales the mesh.
 - `billboard`: `none` (default), `camera` (faces the camera; `animate.rotation`
   rolls it around the view axis), `y_axis` (turns around Y to face the camera).
-- `animate`: tracks on the effect clock. `scale` (number or vec3), `alpha`
+- `animate`: tracks on the layer clock. `scale` (number or vec3), `position`
+  *(experimental)* (vec3 local offset in meters), `alpha`
   (0–1, multiplies the material alpha), `intensity` (multiplies the material
   intensity), `color` (tints), `progress` (template input, e.g. `sweep` head
   position or `dissolve` amount), `rotation` (degrees: roll for `camera`
@@ -237,10 +238,11 @@ double-sided.
 | `unlit_additive` | add | `texture`, `color`, `intensity` |
 | `unlit_alpha` | alpha | `texture`, `color`, `intensity` |
 | `flipbook` | `blend` (default add) | `texture`, `flipbook {columns, rows, mode}` |
-| `dissolve` | alpha | `texture`, `noise`, `edge_color`, `edge_width`; `animate.progress` 0→1 dissolves |
+| `dissolve` | `blend` (default alpha) | `texture`, `noise`, `edge_color`, `edge_width`, `edge_intensity`; `animate.progress` 0→1 dissolves |
 | `scroll_distort` | `blend` | `texture`, `noise`, `scroll [u, v]` (UV/s), `distortion` |
-| `fresnel` | add | `color`, `intensity`, `fresnel_power`; bright at grazing angles (shields, rims) |
-| `sweep` | add | `color`, `edge_color`, `tail`, `noise`; `animate.progress` moves the head along UV.x (slashes) |
+| `fresnel` | `blend` (default add) | `color`, `intensity`, `fresnel_power`; bright at grazing angles (shields, rims) |
+| `sweep` | `blend` (default add) | `color`, `edge_color`, `edge_intensity`, `tail`, `noise`; `animate.progress` moves the head along UV.x (slashes) |
+| `distortion` *(exp.)* | alpha | `texture` (mask alpha), `noise`, `scroll [u, v]`, `distortion`; screen-space heat haze / shockwave refraction (Forward+ & Mobile) |
 | `custom` | — | `path` to an existing `.gdshader` in the project. Lint warns; agents should not use it. |
 
 - `texture` defaults to `proc:white`; its alpha channel masks the shape.

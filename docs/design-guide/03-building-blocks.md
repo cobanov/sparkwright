@@ -7,7 +7,7 @@ Sparkwright effects are a list of layers. Each layer is one element with one job
 | Layer | Use it for | Notes |
 |---|---|---|
 | `particles` | Sparks, embers, smoke, debris, motes, flames | Burst (`emit.burst`) for one-shots, `emit.rate` for loops |
-| `mesh` | Flashes, rings, shockwaves, slashes, shells, sigils, beams | Animate `scale`, `alpha`, `rotation`, `progress`, `color` |
+| `mesh` | Flashes, rings, shockwaves, slashes, shells, sigils, beams | Animate `scale`, `position`, `alpha`, `rotation`, `progress`, `color` |
 | `light` | The light pulse of an impact, the glow of a fire | Short; `energy` as a track |
 | `beam` | Lasers, rays, tethers between two points | `from`/`to` in meters; faces the camera around its axis; animate `width`, `alpha` |
 | `trail` | Ribbons behind a moving projectile or weapon | Draws only while the effect moves; `lifetime` is its length in seconds |
@@ -26,13 +26,14 @@ glow cards and extra particle layers, never on the layer that carries the read.
 | `unlit_additive` | Glowing, adds light | glows, flares, sparks, rings |
 | `unlit_alpha` | Solid, covers what is behind | smoke, dust, debris, scorch, cracks |
 | `flipbook` | Animated sheet; `flipbook.mode` = `over_life`, `random`, `fixed` | smoke_billow_4x4, fire_4x4, wisp_2x2, debris_2x2 |
-| `dissolve` | Burns away by a noise threshold with a colored edge; animate `progress` 0→1 | noise_fbm, noise_cells |
+| `dissolve` | Burns away by a noise threshold with a colored edge (`edge_intensity`); animate `progress` 0→1 | noise_fbm, noise_cells |
 | `scroll_distort` | Scrolling, wobbling surface | noise_caustic, hex_grid, beam_noise |
 | `fresnel` | Bright rim, clear center; shields, orbs | (no texture needed) |
-| `sweep` | Head-first reveal along UV; slashes and swipes; animate `progress` 0→1+tail | noise_streaks, noise_perlin |
+| `sweep` | Head-first reveal along UV; slashes and swipes; animate `progress` 0→1+tail | noise_streaks, noise_perlin, slash_energy_hd |
+| `distortion` | Screen-space heat haze / shockwave refraction (Forward+ & Mobile) | shockwave_burst_hd, glow_soft + noise_perlin |
 
 Blend for `flipbook`, `dissolve`, `scroll_distort`, `fresnel` and `sweep` is set with
-`material.blend` (`add` by default).
+`material.blend` (`alpha` by default for `dissolve`, `add` for the rest).
 
 ## Recipes
 
@@ -44,9 +45,10 @@ Blend for `flipbook`, `dissolve`, `scroll_distort`, `fresnel` and `sweep` is set
 as streaks, gravity pulling down, drag 2–4 so they slow. Color white → tint → dark red
 over life with alpha fading at the end. Texture `spark_streak`.
 
-**Smoke.** `flipbook` or `unlit_alpha` with `smoke_billow_4x4` or `smoke_puff_2x2`,
+**Smoke.** `flipbook` or `unlit_alpha` with `smoke_cloud_hd`, `smoke_billow_4x4` or `smoke_puff_2x2`,
 random rotation, size growing to 1.5–2.5×, alpha rising quickly and falling slowly,
-dark gray rather than black. A little upward gravity and high drag.
+dark gray rather than black. Add `motion.turbulence` (`strength: 1.0–2.5, scale: 3–6, speed: 0.8–1.5`)
+and a little upward gravity so plumes curl organically instead of clumping.
 
 **Fireball.** Additive `flipbook` with `smoke_billow_4x4` tinted hot: white → orange →
 deep red → transparent over life; large and short (0.4–0.8 s).
@@ -69,11 +71,16 @@ with alpha keys (1, 0.2, 1, 0.3, 0.9, 0) and a matching strobing light.
 **Dissolve.** The object as a mesh with `dissolve`, `edge_color` hot, `progress`
 0 → 1 with `in_quad`; ash particles from `sphere_surface` drifting up.
 
-**Gathering (charge-up, teleport-in).** Spawn on a sphere or ring shape and set
-`motion.radial_speed` negative (for example -2) with little or no launch speed, so
-particles pull toward the center; keep lifetime close to radius / speed so they
-arrive and vanish. There is no orbit or swirl motion yet: fake a swirl with a
-rotating `lib:plane` sigil or a spinning mesh layer.
+**Gathering & swirling (charge-up, portal, vortex).** Spawn on a sphere or ring shape,
+set `motion.radial_speed` negative (for example -2) to pull particles inward, and add
+`motion.orbit` (degrees/sec, e.g. `120–240`) so particles spiral around the center as they rise or converge.
+
+**Bouncing sparks & debris.** Add `collision: {"mode": "bounce", "bounce": 0.45, "friction": 0.2}`
+on `particles` layers so sparks and rubble bounce off scene `GPUParticlesCollision3D` floors (Forward+ and Mobile).
+
+**Shockwave heat-haze.** Add a secondary `mesh` layer (`lib:quad`, `billboard: "camera"`,
+`shader: "distortion"`, `texture: "lib:shockwave_burst_hd"`, `distortion: 0.04`) scaling out
+fast with `alpha` fading to 0 for physical screen-space refraction.
 
 **Laser.** Two `beam` layers on the same axis: a narrow white-hot core
 (`beam_core`, width 0.06–0.1) and a wider tinted sheath (`scroll_distort` with

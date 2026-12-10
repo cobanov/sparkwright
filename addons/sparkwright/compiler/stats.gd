@@ -173,11 +173,12 @@ static func _mesh_model(L: Dictionary, duration: float) -> Dictionary:
 static func _mesh_area_at(m: Dictionary, t: float) -> float:
 	if t < m.start or t >= m.end:
 		return 0.0
+	var local_t: float = t - float(m.start)
 	var k := 1.0
 	if not m.scale.is_empty():
-		var v = _track(m.scale, t)
+		var v = _track(m.scale, local_t)
 		k = _two_largest(Vector3.ONE * float(v)) if not (v is Array) else _two_largest(SwValues.vec3(v, Vector3.ONE))
-	if not m.alpha.is_empty() and float(_track(m.alpha, t)) <= 0.001:
+	if not m.alpha.is_empty() and float(_track(m.alpha, local_t)) <= 0.001:
 		return 0.0
 	return m.area * k
 

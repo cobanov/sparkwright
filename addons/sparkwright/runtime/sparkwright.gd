@@ -16,6 +16,7 @@ const QUALITY_RATIO := [0.35, 0.65, 1.0]
 const SETTING_PATHS := "sparkwright/runtime/effect_paths"
 
 var max_live_effects := 256
+var max_pool_per_effect := 32
 var quality := QUALITY_HIGH
 
 var _paths := {}
@@ -48,6 +49,27 @@ func _ready() -> void:
 func register(id: StringName, source: Variant) -> void:
 	_paths[id] = source
 	_scenes.erase(id)
+	_not_shared.erase(id)
+	if _shared.has(id):
+		var old_shared: Node = _shared[id]
+		if is_instance_valid(old_shared):
+			old_shared.queue_free()
+		_shared.erase(id)
+	if _pools.has(id):
+		for fx in _pools[id]:
+			if is_instance_valid(fx):
+				fx.queue_free()
+		_pools.erase(id)
+
+
+## Frees all pooled (idle) effect instances and clears the particle variant cache.
+func clear_pools() -> void:
+	for id in _pools:
+		for fx in _pools[id]:
+			if is_instance_valid(fx):
+				fx.queue_free()
+	_pools.clear()
+	SwEffect.clear_variant_cache()
 
 
 func has_effect(id: StringName) -> bool:
@@ -64,10 +86,16 @@ signal shake_requested(origin: Vector3, strength: float, duration: float, freque
 ## the budget refused it. Effects with `"instancing": "shared"` also return null: the
 ## spawn feeds a shared emitter and has no node of its own.
 func spawn(id: StringName, xform: Transform3D = Transform3D.IDENTITY, params: Dictionary = {}) -> SwEffect:
-	var host := _shared_host(id)
-	if host:
-		_emit_shared(host, xform)
+	if _shared.has(id):
+		_emit_shared(_shared[id], xform)
 		return null
+	if not _not_shared.has(id):
+		var host := _shared_host(id)
+		if host:
+			_emit_shared(host, xform)
+			return null
+		if not _not_shared.has(id):
+			return null
 	var fx := _take(id)
 	if fx == null:
 		return null
@@ -80,10 +108,16 @@ func spawn(id: StringName, xform: Transform3D = Transform3D.IDENTITY, params: Di
 ## Spawns an effect as a child of `node`, following it. If `node` is freed while the
 ## effect plays, the effect is freed with it.
 func spawn_attached(id: StringName, node: Node3D, params: Dictionary = {}, offset: Transform3D = Transform3D.IDENTITY) -> SwEffect:
-	var host := _shared_host(id)
-	if host:
-		_emit_shared(host, node.global_transform * offset)
+	if _shared.has(id):
+		_emit_shared(_shared[id], node.global_transform * offset)
 		return null
+	if not _not_shared.has(id):
+		var host := _shared_host(id)
+		if host:
+			_emit_shared(host, node.global_transform * offset)
+			return null
+		if not _not_shared.has(id):
+			return null
 	var fx := _take(id)
 	if fx == null:
 		return null
@@ -94,7 +128,7 @@ func spawn_attached(id: StringName, node: Node3D, params: Dictionary = {}, offse
 
 
 ## Loads effects, fills their pools and draws each once so shaders compile at level
-## load instead of on first spawn.
+## load instead of on first spawn. Suppresses cue/shake events while prewarming.
 func prewarm(ids: Array, count: int = 1) -> void:
 	var cam := get_viewport().get_camera_3d() if get_viewport() else null
 	for id in ids:
@@ -108,6 +142,7 @@ func prewarm(ids: Array, count: int = 1) -> void:
 				break
 			made.append(fx)
 		for fx in made:
+			fx._suppress_events = true
 			_live_root.add_child(fx)
 			if cam:
 				fx.global_transform = cam.global_transform * Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, 0, -2))
@@ -116,7 +151,12 @@ func prewarm(ids: Array, count: int = 1) -> void:
 			await get_tree().process_frame
 			await get_tree().process_frame
 		for fx in made:
+			if not is_instance_valid(fx):
+				continue
 			fx.stop(STOP_HARD)
+			fx._suppress_events = false
+			fx.transform = Transform3D.IDENTITY
+			_release(fx)
 
 
 func set_budget(max_live: int = 256, quality_level: int = QUALITY_HIGH) -> void:
@@ -211,11 +251,17 @@ func _release(fx: SwEffect) -> void:
 	if not is_instance_valid(fx) or fx.is_playing():
 		return
 	_live.erase(fx)
+	if fx.get_parent() == _pool_root:
+		return
 	if fx.get_parent():
 		fx.get_parent().remove_child(fx)
-	fx.visible = false
-	_pool_root.add_child(fx)
 	var list: Array = _pools.get(fx.effect_id, [])
+	if list.size() >= max_pool_per_effect:
+		fx.queue_free()
+		return
+	fx.visible = false
+	fx.speed_scale = 1.0
+	_pool_root.add_child(fx)
 	list.append(fx)
 	_pools[fx.effect_id] = list
 
@@ -286,8 +332,11 @@ func _scan_dir(dir_path: String) -> void:
 		var name := f.trim_suffix(".import").trim_suffix(".remap")
 		if name.get_extension() == "vfx":
 			var id := StringName(name.get_basename())
+			var full := dir_path.path_join(name)
 			if not _paths.has(id):
-				_paths[id] = dir_path.path_join(name)
+				_paths[id] = full
+			elif String(_paths[id]) != full:
+				push_warning("Sparkwright: duplicate effect id '%s' at %s (keeping %s)" % [id, full, _paths[id]])
 	for d in dir.get_directories():
 		if d.begins_with(".") or (dir_path == "res://" and d == "addons"):
 			continue
@@ -318,7 +367,6 @@ func _shared_host(id: StringName) -> SwEffect:
 		return _shared[id]
 	var fx := _instantiate(id)
 	if fx == null:
-		_not_shared[id] = true
 		return null
 	if fx.instancing != "shared":
 		_not_shared[id] = true

@@ -96,7 +96,7 @@
       "size": 1.7,
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:ring_double",
+        "texture": "lib:rune_arcane_hd",
         "color": "$accent",
         "intensity": 3.0
       },
@@ -160,6 +160,7 @@
           "min": -1.2,
           "max": -0.7
         },
+        "orbit": 160,
         "drag": 0.5
       },
       "size": {

@@ -185,7 +185,7 @@ async function main(): Promise<number> {
       return r.ok ? 0 : 1;
     }
     case "schema": {
-      need(2, "schema <particles|mesh|light|effect>");
+      need(2, "schema <particles|mesh|light|beam|trail|decal|shake|cue|effect>");
       const r = api.schemaFor(args[0]);
       out(r, () => (r.ok ? JSON.stringify({ schema: r.schema, $defs: r.$defs }, null, 2) : r.error));
       return r.ok ? 0 : 1;

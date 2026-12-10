@@ -3,6 +3,35 @@
 Releases of the addon, CLI, MCP server and skill. The `.vfx` format has its own
 changelog in [spec/CHANGELOG.md](spec/CHANGELOG.md).
 
+## 0.3.0 — 2026-12-11
+
+- **Runtime hardening & production API**:
+  - Pooled spawns now reset omitted parameters back to their declared defaults on reuse.
+  - `SwEffect.set_beam(layer_id, from, to, world_space)` dynamically retargets beam endpoints at runtime alongside `animate.width`.
+  - `SwEffect.speed_scale` scales timeline, particle and trail speed for slow-mo and hitstop.
+  - `Sparkwright.max_pool_per_effect` (default 32), `Sparkwright.clear_pools()`, and bounded `SwEffect._variant_cache` (256 entries + `clear_variant_cache()`).
+  - `prewarm()` suppresses cue/shake events while warming shaders and releases instances synchronously.
+  - `min_quality` now suppresses `cue` and `shake` events as specified; soft-stopping particle-only effects no longer creates an empty `Tween`; `SwCameraShake` preserves external `h_offset`/`v_offset`; `register()` clears stale pools/shared hosts; unknown spawns log once.
+- **Format & shader upgrades (format 0, optional experimental additions)**:
+  - Particle `motion.orbit` (deg/s), `motion.turbulence` (3D curl noise), and `collision` (`bounce`/`hide` against `GPUParticlesCollision3D`).
+  - `material.edge_intensity` for HDR dissolve/sweep edges without blowing out the body; runtime `sw_edge_color` instance uniform so `edge_color: "$param"` updates live.
+  - New `distortion` shader template (screen-space heat haze / shockwave refraction).
+  - `mesh` `animate.position` track; `SwCapabilities` renderer capability table (`forward_plus`, `mobile`, `compatibility`); NaN-safe billboard `cross()` guards; `unlit_alpha`/`dissolve` blend defaults aligned with spec; `SwStats` delayed-layer clock fix; `spec/semantics.md` §2 aligned with layer clock.
+- **Library (63 textures, 25 archetypes)**:
+  - 8 new HD CC0 VFX alpha-mask textures (`fire_tongue_hd`, `smoke_cloud_hd`, `rune_arcane_hd`, `ground_crater_hd`, `slash_energy_hd`, `electric_bolt_hd`, `shockwave_burst_hd`, `flare_starburst_hd`).
+  - Upgraded 11 existing archetypes with HD textures, curl turbulence, orbit and `edge_intensity`.
+  - Added 7 new archetypes: `explosion_large`, `smoke_column`, `telegraph_circle`, `telegraph_cone`, `hit_dirt`, `buff_loop`, `water_splash`.
+- **Editor & Demos**:
+  - Preview dock adds interactive mouse-drag orbit + scroll zoom, a live Quality selector, safe stats on invalid files, throttled file polling and `preprocess` reset on restart.
+  - Showcase and Combat Range demos upgraded with ACES tonemapping, 3-point studio lighting, soft shadows, depth fog, reflective slate floor, floor particle collisions, interactive orbit/tint/slow-mo controls, live `set_beam()` laser turret and click-to-spawn combat testing.
+- **CLI, MCP, Security & CI**:
+  - Blocked prototype pollution in `vfx_patch` and `compare_rev` path traversal in `vfx_render`; added per-session auth token for the render daemon.
+  - Fixed Windows path containment/`PATH` lookup and paths containing spaces in `renderOnce`.
+  - Bundled archetypes in `sparkwright-godot` npm assets and fixed `dist/server.js` executable bit.
+  - MCP `vfx_schema` and `vfx_render` now cover all 8 layer types and trail/choreography render flags (`position`, `move_to`, `yaw`, `mute`, `duration`, `size`).
+  - Added Windows CI matrix for CLI/MCP and `.github/workflows/release.yml` for tag releases.
+  - Compiler version bumped to 5.
+
 ## 0.2.0 — 2026-12-04
 
 - **Readability (ADR 0018)**: Riot's public League of Legends VFX guide is the

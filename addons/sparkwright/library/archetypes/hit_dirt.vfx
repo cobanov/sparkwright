@@ -1,0 +1,148 @@
+{
+  "format": 0,
+  "id": "hit_dirt",
+  "description": "Ballistic earth and dirt impact: ejected soil clods with bounce, rising dust plume and a subtle impact crater decal.",
+  "duration": 1.0,
+  "bounds_radius": 1.5,
+  "importance": "basic",
+  "tags": [
+    "impact",
+    "dirt",
+    "earth",
+    "debris"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#8c745c",
+      "description": "Dirt and dust color"
+    }
+  },
+  "layers": [
+    {
+      "id": "clods",
+      "type": "particles",
+      "role": "primary",
+      "emit": {
+        "burst": 18,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.1
+        },
+        "direction": [0, 1, 0],
+        "spread": 38
+      },
+      "lifetime": {
+        "min": 0.35,
+        "max": 0.7
+      },
+      "motion": {
+        "speed": {
+          "min": 1.8,
+          "max": 3.4
+        },
+        "drag": 2.5,
+        "gravity": [0, -14, 0],
+        "spin": {
+          "min": -360,
+          "max": 360
+        }
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.08,
+          "max": 0.18
+        },
+        "over_life": [[0, 1], [0.8, 1], [1, 0]]
+      },
+      "color": {
+        "over_life": [
+          [0, "#604e3c", 1],
+          [0.8, "$tint", 0.9],
+          [1, "$tint", 0]
+        ]
+      },
+      "material": {
+        "shader": "flipbook",
+        "blend": "alpha",
+        "texture": "lib:debris_2x2"
+      },
+      "collision": {
+        "mode": "bounce",
+        "bounce": 0.3,
+        "friction": 0.4
+      }
+    },
+    {
+      "id": "plume",
+      "type": "particles",
+      "role": "primary",
+      "emit": {
+        "burst": 10,
+        "shape": {
+          "type": "sphere",
+          "radius": 0.14
+        },
+        "direction": [0, 1, 0],
+        "spread": 32
+      },
+      "lifetime": {
+        "min": 0.55,
+        "max": 0.95
+      },
+      "motion": {
+        "speed": {
+          "min": 1.0,
+          "max": 2.4
+        },
+        "drag": 2.8,
+        "gravity": [0, 0.3, 0],
+        "turbulence": {
+          "strength": 1.0,
+          "scale": 3.5,
+          "speed": 0.8,
+          "influence": 0.16
+        }
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.35,
+          "max": 0.6
+        },
+        "over_life": [[0, 0.45], [0.3, 1.0], [1, 1.75]]
+      },
+      "color": {
+        "over_life": [
+          [0, "$tint", 0.85],
+          [0.5, "$tint", 0.45],
+          [1, "$tint", 0]
+        ]
+      },
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "lib:smoke_cloud_hd"
+      }
+    },
+    {
+      "id": "scuff",
+      "type": "decal",
+      "role": "secondary",
+      "texture": "lib:ground_crater_hd",
+      "size": [1.1, 0.8, 1.1],
+      "color": "#3a3028",
+      "animate": {
+        "alpha": {
+          "keys": [[0, 0.65], [0.6, 0.5], [1.0, 0]]
+        }
+      }
+    }
+  ]
+}

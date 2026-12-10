@@ -11,25 +11,37 @@ extends VBoxContainer
 signal effect_opened(path: String)
 
 const SPEEDS := [0.1, 0.25, 0.5, 1.0, 2.0]
+const QUALITIES := ["High", "Medium", "Low"]
+const QUALITY_VALUES := [2, 1, 0]
+const POLL_INTERVAL := 0.25
 
 var path := ""
 var doc: Dictionary = {}
 var fx: Node3D
 var params := {}            # current preview values
 var _mtime := 0
+var _poll_acc := 0.0
 var _playing := true
 var _time := 0.0
 var _duration := 1.0
 var _speed := 1.0
+var _quality := 2
 var _seeking := false
 var _hidden := {}           # layer id -> true when muted
 var _solo := ""
+var _orbit_active := false
+var _orbit_yaw := 0.0
+var _orbit_pitch := 0.0
+var _orbit_dist := 0.0
+var _orbit_target := Vector3(0, 0.35, 0)
+var _orbit_dirty := false
 
 var _vp: SubViewport
 var _stage: Node3D
 var _title: Label
 var _camera: OptionButton
 var _background: OptionButton
+var _quality_opt: OptionButton
 var _play_btn: Button
 var _loop: CheckBox
 var _slider: HSlider
@@ -67,13 +79,18 @@ func _build_ui() -> void:
 	add_child(presets)
 	_camera = _option(SwStage.CAMERAS, presets)
 	_background = _option(SwStage.BACKGROUNDS, presets)
-	_camera.item_selected.connect(func(_i): _rebuild_stage())
+	_quality_opt = _option(QUALITIES, presets)
+	_quality_opt.tooltip_text = "Preview runtime quality level (scales particles and min_quality layers)"
+	_camera.item_selected.connect(func(_i): _orbit_dirty = false; _rebuild_stage())
 	_background.item_selected.connect(func(_i): _rebuild_stage())
+	_quality_opt.item_selected.connect(func(i): set_quality(QUALITY_VALUES[i]))
 
 	var svc := SubViewportContainer.new()
 	svc.stretch = true
 	svc.custom_minimum_size = Vector2(256, 220)
 	svc.size_flags_vertical = SIZE_EXPAND_FILL
+	svc.tooltip_text = "Drag to orbit camera; scroll to zoom"
+	svc.gui_input.connect(_on_viewport_input)
 	add_child(svc)
 	_vp = SubViewport.new()
 	_vp.own_world_3d = true
@@ -184,18 +201,25 @@ func reload_effect() -> void:
 	var parsed = JSON.parse_string(text)
 	doc = parsed if parsed is Dictionary else {}
 	_message.text = ""
-	var checked := SwCompiler.check_text(text, path)
-	_show_lint(checked.get("diagnostics", []))
-	var loaded := SwCompiler.load_vfx(path)
-	if loaded.has("error"):
-		_message.text = String(loaded.error)
+	var compiled := SwCompiler.compile_text(text, path)
+	var has_errors: bool = not compiled.errors.is_empty()
+	_show_lint(compiled.get("diagnostics", []), not has_errors)
+	if compiled.root == null:
+		_message.text = "\n".join(compiled.errors)
+		_clear_fx()
+		return
+	var ps := PackedScene.new()
+	var err := ps.pack(compiled.root)
+	compiled.root.free()
+	if err != OK:
+		_message.text = "%s: could not pack scene (%s)" % [path, error_string(err)]
 		_clear_fx()
 		return
 	_duration = maxf(float(doc.get("duration", 1.0)), 0.05)
 	_slider.max_value = _duration
 	_build_layers()
 	_build_params()
-	_spawn(loaded.scene)
+	_spawn(ps)
 	_rebuild_stage()
 	restart_effect()
 
@@ -212,6 +236,14 @@ func _spawn(scene: PackedScene) -> void:
 	fx.set("autoplay", false)
 	fx.set("vary_seed", false)
 	_vp.add_child(fx)
+	set_quality(_quality)
+
+
+func set_quality(q: int) -> void:
+	_quality = clampi(q, 0, 2)
+	if fx:
+		fx.set("quality", _quality)
+		fx.set("amount_ratio", [0.35, 0.65, 1.0][_quality])
 
 
 func _rebuild_stage() -> void:
@@ -223,16 +255,63 @@ func _rebuild_stage() -> void:
 		aspect = float(_vp.size.x) / _vp.size.y
 	_stage = SwStage.build(_camera.get_item_text(_camera.selected), _background.get_item_text(_background.selected), radius, aspect)
 	_vp.add_child(_stage)
-	(_stage.get_node("Camera") as Camera3D).current = true
+	var cam := _stage.get_node("Camera") as Camera3D
+	cam.current = true
+	if _orbit_dirty:
+		_apply_orbit(cam)
+	else:
+		_sync_orbit_from_camera(cam)
+
+
+func _sync_orbit_from_camera(cam: Camera3D) -> void:
+	_orbit_target = cam.get_meta("target", Vector3(0, 0.35, 0))
+	var off := cam.position - _orbit_target
+	_orbit_dist = maxf(off.length(), 0.5)
+	_orbit_yaw = atan2(off.x, off.z)
+	_orbit_pitch = asin(clampf(off.y / _orbit_dist, -0.99, 0.99))
+
+
+func _apply_orbit(cam: Camera3D) -> void:
+	var cp := cos(_orbit_pitch)
+	cam.position = _orbit_target + Vector3(sin(_orbit_yaw) * cp, sin(_orbit_pitch), cos(_orbit_yaw) * cp) * _orbit_dist
+	cam.look_at(_orbit_target, Vector3.UP)
+
+
+func _on_viewport_input(event: InputEvent) -> void:
+	if _stage == null or not is_instance_valid(_stage):
+		return
+	var cam := _stage.get_node_or_null("Camera") as Camera3D
+	if cam == null:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_orbit_active = mb.pressed
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			_orbit_dist = maxf(0.5, _orbit_dist * 0.88)
+			_orbit_dirty = true
+			_apply_orbit(cam)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			_orbit_dist = minf(60.0, _orbit_dist * 1.12)
+			_orbit_dirty = true
+			_apply_orbit(cam)
+	elif event is InputEventMouseMotion and _orbit_active:
+		var mm := event as InputEventMouseMotion
+		_orbit_yaw -= mm.relative.x * 0.01
+		_orbit_pitch = clampf(_orbit_pitch + mm.relative.y * 0.01, -1.45, 1.45)
+		_orbit_dirty = true
+		_apply_orbit(cam)
 
 
 func restart_effect() -> void:
 	if fx == null:
 		return
 	_time = 0.0
+	for p in _particles():
+		p.preprocess = 0.0
 	_apply_visibility()
 	fx.call("play", params)
-	_set_particle_speed(1.0 if _playing else 0.0)
+	_set_particle_speed(_speed if _playing else 0.0)
 	_sync_slider()
 
 
@@ -275,8 +354,11 @@ func seek(t: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if path != "" and FileAccess.get_modified_time(path) != _mtime:
-		reload_effect()  # the file changed on disk (an agent patched it)
+	_poll_acc += delta
+	if path != "" and _poll_acc >= POLL_INTERVAL:
+		_poll_acc = 0.0
+		if FileAccess.get_modified_time(path) != _mtime:
+			reload_effect()  # the file changed on disk (an agent patched it)
 	if fx == null or not _playing:
 		return
 	var ap := _player()
@@ -457,7 +539,7 @@ func save_param_defaults() -> Dictionary:
 
 # ------------------------------------------------------------------ lint and stats
 
-func _show_lint(diags: Array) -> void:
+func _show_lint(diags: Array, valid: bool = true) -> void:
 	_lint_list.clear()
 	if diags.is_empty():
 		_lint_list.add_item("No problems")
@@ -467,7 +549,7 @@ func _show_lint(diags: Array) -> void:
 			line += "\n    fix: " + String(d.fix)
 		var i := _lint_list.add_item(line)
 		_lint_list.set_item_custom_fg_color(i, Color(1, 0.45, 0.4) if d.get("severity") == "error" else Color(1, 0.8, 0.4))
-	if doc.is_empty():
+	if not valid or doc.is_empty() or not doc.has("duration") or not doc.has("layers"):
 		_stats_label.text = ""
 		return
 	var s := SwStats.analyze(doc)

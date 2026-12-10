@@ -21,6 +21,7 @@ const DEFAULT_PORT := 47800
 
 var _args := {}
 var _server: TCPServer
+var _token := ""
 var _peers: Array[Dictionary] = []
 var _busy := false
 var _queue: Array = []
@@ -71,6 +72,10 @@ func run_job(raw: Dictionary) -> Dictionary:
 	if f:
 		f.store_string(JSON.stringify(res, "  "))
 		f.close()
+	print("SPARKWRIGHT_RESULT_JSON ", JSON.stringify({
+		"result_json": out_json, "ms_total": res.get("ms_total", -1),
+		"driver": res.get("rendering_driver"), "method": res.get("rendering_method"), "adapter": res.get("adapter"),
+	}))
 	print("SPARKWRIGHT_RESULT ", out_json, " ms_total=", res.get("ms_total", -1),
 		" driver=", res.get("rendering_driver"), " method=", res.get("rendering_method"), " adapter=", res.get("adapter"))
 	return res
@@ -80,6 +85,7 @@ func _serve() -> void:
 	var port := DEFAULT_PORT
 	if _args.serve is String and String(_args.serve).is_valid_int():
 		port = int(_args.serve)
+	_token = String(_args.get("token", OS.get_environment("SPARKWRIGHT_DAEMON_TOKEN")))
 	_server = TCPServer.new()
 	var err := _server.listen(port, "127.0.0.1")
 	if err != OK:
@@ -131,20 +137,23 @@ func _handle(item: Dictionary) -> void:
 		# JSON numbers parse as float; echo integral ids back as integers.
 		reply.id = int(rid) if rid is float and rid == floorf(rid) else rid
 		var cmd := String(req.get("cmd", "render"))
-		match cmd:
-			"ping":
-				reply.result = {"ok": true, "pid": OS.get_process_id(), "godot": Engine.get_version_info().string,
-					"driver": RenderingServer.get_current_rendering_driver_name(),
-					"method": RenderingServer.get_current_rendering_method()}
-			"quit":
-				reply.result = {"ok": true}
-			"render":
-				if not req.get("job") is Dictionary:
-					reply.result = {"error": "missing job object"}
-				else:
-					reply.result = await run_job(req.job)
-			_:
-				reply.result = {"error": "unknown cmd '%s'" % cmd}
+		if _token != "" and String(req.get("token", "")) != _token:
+			reply.result = {"error": "unauthorized: invalid daemon token"}
+		else:
+			match cmd:
+				"ping":
+					reply.result = {"ok": true, "pid": OS.get_process_id(), "godot": Engine.get_version_info().string,
+						"driver": RenderingServer.get_current_rendering_driver_name(),
+						"method": RenderingServer.get_current_rendering_method()}
+				"quit":
+					reply.result = {"ok": true}
+				"render":
+					if not req.get("job") is Dictionary:
+						reply.result = {"error": "missing job object"}
+					else:
+						reply.result = await run_job(req.job)
+				_:
+					reply.result = {"error": "unknown cmd '%s'" % cmd}
 	var peer: StreamPeerTCP = item.peer
 	if peer.get_status() == StreamPeerTCP.STATUS_CONNECTED:
 		peer.put_data((JSON.stringify(reply) + "\n").to_utf8_buffer())

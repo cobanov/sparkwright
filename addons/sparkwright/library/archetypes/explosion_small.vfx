@@ -45,9 +45,9 @@
       "size": 1.4,
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:glow_soft",
+        "texture": "lib:flare_starburst_hd",
         "color": "#fff0c8",
-        "intensity": 4.0
+        "intensity": 4.5
       },
       "animate": {
         "scale": {
@@ -220,7 +220,13 @@
           0,
           0.8,
           0
-        ]
+        ],
+        "turbulence": {
+          "strength": 1.4,
+          "scale": 3.5,
+          "speed": 0.9,
+          "influence": 0.2
+        }
       },
       "rotation": {
         "min": 0,
@@ -262,14 +268,8 @@
         ]
       },
       "material": {
-        "shader": "flipbook",
-        "blend": "alpha",
-        "texture": "lib:smoke_billow_4x4",
-        "flipbook": {
-          "columns": 4,
-          "rows": 4,
-          "mode": "over_life"
-        }
+        "shader": "unlit_alpha",
+        "texture": "lib:smoke_cloud_hd"
       }
     },
     {
@@ -367,9 +367,9 @@
       "size": 1.0,
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:shockwave",
+        "texture": "lib:shockwave_burst_hd",
         "color": "$tint",
-        "intensity": 2.0
+        "intensity": 2.4
       },
       "animate": {
         "scale": {

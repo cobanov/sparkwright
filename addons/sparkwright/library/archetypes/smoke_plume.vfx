@@ -51,7 +51,13 @@
           0.35,
           0.3,
           0
-        ]
+        ],
+        "turbulence": {
+          "strength": 1.5,
+          "scale": 3.5,
+          "speed": 0.7,
+          "influence": 0.2
+        }
       },
       "rotation": {
         "min": 0,
@@ -93,14 +99,8 @@
         ]
       },
       "material": {
-        "shader": "flipbook",
-        "blend": "alpha",
-        "texture": "lib:smoke_billow_4x4",
-        "flipbook": {
-          "columns": 4,
-          "rows": 4,
-          "mode": "random"
-        }
+        "shader": "unlit_alpha",
+        "texture": "lib:smoke_cloud_hd"
       }
     },
     {

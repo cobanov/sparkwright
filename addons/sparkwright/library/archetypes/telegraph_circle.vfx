@@ -1,0 +1,137 @@
+{
+  "format": 0,
+  "id": "telegraph_circle",
+  "description": "Honest circular AoE warning telegraph: crisp ground border, filling charge disc, arcane rune ring and subtle edge motes.",
+  "duration": 1.2,
+  "bounds_radius": 2.8,
+  "importance": "major",
+  "area": {
+    "shape": "circle",
+    "radius": 2.0
+  },
+  "tags": [
+    "telegraph",
+    "aoe",
+    "warning",
+    "ground"
+  ],
+  "params": {
+    "tint": {
+      "type": "color",
+      "default": "#e84838",
+      "description": "Warning color"
+    },
+    "power": {
+      "type": "float",
+      "default": 2.4,
+      "min": 0.5,
+      "max": 6,
+      "description": "Glow intensity"
+    }
+  },
+  "layers": [
+    {
+      "id": "border",
+      "type": "mesh",
+      "role": "primary",
+      "transform": {
+        "position": [0, 0.03, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 4.0,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:rune_arcane_hd",
+        "color": "$tint",
+        "intensity": "$power"
+      },
+      "animate": {
+        "rotation": {
+          "keys": [[0, 0], [1.2, 45]],
+          "ease": "in_quad"
+        },
+        "alpha": {
+          "keys": [[0, 0.2], [0.15, 0.95], [1.05, 1.0], [1.2, 0]]
+        }
+      }
+    },
+    {
+      "id": "fill",
+      "type": "mesh",
+      "role": "secondary",
+      "transform": {
+        "position": [0, 0.02, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 4.0,
+      "material": {
+        "shader": "unlit_alpha",
+        "texture": "lib:glow_soft",
+        "color": "$tint",
+        "intensity": 1.2
+      },
+      "animate": {
+        "scale": {
+          "keys": [[0, 0.08], [1.08, 1.0]],
+          "ease": "in_quad"
+        },
+        "alpha": {
+          "keys": [[0, 0.12], [1.05, 0.42], [1.2, 0]]
+        }
+      }
+    },
+    {
+      "id": "rim_motes",
+      "type": "particles",
+      "role": "secondary",
+      "duration": 0.95,
+      "emit": {
+        "rate": 24,
+        "shape": {
+          "type": "ring",
+          "radius": 2.0,
+          "inner_radius": 1.85
+        },
+        "direction": [0, 1, 0],
+        "spread": 8
+      },
+      "lifetime": {
+        "min": 0.3,
+        "max": 0.5
+      },
+      "motion": {
+        "speed": {
+          "min": 0.5,
+          "max": 1.1
+        },
+        "orbit": 60
+      },
+      "size": {
+        "base": {
+          "min": 0.05,
+          "max": 0.09
+        },
+        "over_life": [[0, 0.6], [1, 0]]
+      },
+      "color": {
+        "over_life": [
+          [0, "$tint", 0.7],
+          [1, "#fff0d0", 0]
+        ],
+        "intensity": 2.2
+      },
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:glow_tight"
+      }
+    },
+    {
+      "id": "warning_cue",
+      "type": "cue",
+      "name": "telegraph_start",
+      "data": {
+        "radius": 2.0
+      }
+    }
+  ]
+}

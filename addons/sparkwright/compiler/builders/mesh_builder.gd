@@ -28,6 +28,15 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 	var anim: Dictionary = layer.get("animate", {})
 	if anim.has("scale"):
 		mi.scale = _scale_value(anim.scale["keys"][0][1], base)
+	if anim.has("position"):
+		mi.position = SwValues.vec3(anim.position["keys"][0][1], Vector3.ZERO)
+	if anim.has("color"):
+		mi.set_instance_shader_parameter("sw_color", SwValues.color(anim.color["keys"][0][1], ctx.params))
+	if anim.has("rotation"):
+		if billboard == "camera":
+			mi.set_instance_shader_parameter("sw_roll", deg_to_rad(float(anim.rotation["keys"][0][1])))
+		else:
+			mi.rotation = Vector3(0, deg_to_rad(float(anim.rotation["keys"][0][1])), 0)
 	for k in ["alpha", "intensity", "progress"]:
 		if anim.has(k):
 			mi.set_instance_shader_parameter(_uniform(k), float(anim[k]["keys"][0][1]))
@@ -53,6 +62,8 @@ static func timeline(layer: Dictionary, node: Node, ctx: SwBuildContext) -> void
 			match name:
 				"scale":
 					keys.append([t, _scale_value(k[1], base)])
+				"position":
+					keys.append([t, SwValues.vec3(k[1], Vector3.ZERO)])
 				"color":
 					keys.append([t, SwValues.color(k[1], ctx.params)])
 				"rotation":
@@ -65,6 +76,8 @@ static func timeline(layer: Dictionary, node: Node, ctx: SwBuildContext) -> void
 		match name:
 			"scale":
 				ctx.track(mi, "scale", keys, ease)
+			"position":
+				ctx.track(mi, "position", keys, ease)
 			"rotation":
 				if layer.get("billboard", "none") == "camera":
 					ctx.track(mi, "instance_shader_parameters/sw_roll", keys, ease)

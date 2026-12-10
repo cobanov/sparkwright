@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1005
+type="PackedScene"
+uid="uid://0e1eaapnua3t"
+path="res://.godot/imported/smoke_column.vfx-0115561b981f42e14717f07ee41b91fa.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/smoke_column.vfx"
+dest_files=["res://.godot/imported/smoke_column.vfx-0115561b981f42e14717f07ee41b91fa.scn"]
+
+[params]
+

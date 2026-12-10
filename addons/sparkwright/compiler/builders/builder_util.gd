@@ -37,7 +37,8 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 		flip = m.flipbook.duplicate()
 	if template == "flipbook" and flip.is_empty():
 		flip = {"columns": 1, "rows": 1}
-	var blend: String = m.get("blend", "alpha" if template == "unlit_alpha" else "add")
+	var default_blend := "alpha" if template in ["unlit_alpha", "dissolve", "distortion"] else "add"
+	var blend: String = m.get("blend", default_blend)
 	mat.shader = SwShaderGen.shader({
 		"template": template, "blend": blend, "billboard": billboard,
 		"flipbook": not flip.is_empty(), "particles": particles, "soft": float(m.get("soft", 0.0)) > 0.0,
@@ -61,11 +62,11 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 			ctx.errors.append("layer %s: %s" % [layer_id, nr.error])
 		else:
 			mat.set_shader_parameter("noise_tex", nr.resource)
-	elif template in ["dissolve", "scroll_distort", "sweep"]:
+	elif template in ["dissolve", "scroll_distort", "sweep", "distortion"]:
 		mat.set_shader_parameter("noise_tex", SwLibrary.texture("lib:noise_perlin").resource)
-	if m.has("edge_color"):
-		mat.set_shader_parameter("edge_color", SwValues.color(m.edge_color, ctx.params))
-	for k in ["edge_width", "distortion", "fresnel_power", "tail"]:
+	if m.has("edge_color") and not SwValues.is_param(m.edge_color):
+		mat.set_shader_parameter("edge_color", Color.html(m.edge_color))
+	for k in ["edge_width", "edge_intensity", "distortion", "fresnel_power", "tail"]:
 		if m.has(k):
 			mat.set_shader_parameter(k, float(m[k]))
 	if m.has("scroll"):
@@ -81,6 +82,10 @@ static func bind_material_params(m: Dictionary, geom: GeometryInstance3D, ctx: S
 	if SwValues.is_param(c):
 		geom.set_instance_shader_parameter("sw_tint", SwValues.color(c, ctx.params))
 		ctx.bind(SwValues.param_name(c), geom, "instance_uniform", "sw_tint")
+	var ec = m.get("edge_color")
+	if SwValues.is_param(ec):
+		geom.set_instance_shader_parameter("sw_edge_color", SwValues.color(ec, ctx.params))
+		ctx.bind(SwValues.param_name(ec), geom, "instance_uniform", "sw_edge_color")
 	var i = m.get("intensity")
 	if SwValues.is_param(i):
 		geom.set_instance_shader_parameter("sw_intensity", SwValues.number(i, ctx.params, 1.0))

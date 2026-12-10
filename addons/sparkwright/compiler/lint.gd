@@ -7,18 +7,18 @@ extends RefCounted
 
 const SATURATED_INTENSITY := 3.0
 const TEMPLATE_ONLY := {
-	"flipbook": ["flipbook"],
-	"noise": ["dissolve", "scroll_distort", "sweep"],
+	"noise": ["dissolve", "scroll_distort", "sweep", "distortion"],
 	"edge_color": ["dissolve", "sweep"],
 	"edge_width": ["dissolve"],
-	"scroll": ["scroll_distort"],
-	"distortion": ["scroll_distort"],
+	"edge_intensity": ["dissolve", "sweep"],
+	"scroll": ["scroll_distort", "distortion"],
+	"distortion": ["scroll_distort", "distortion"],
 	"fresnel_power": ["fresnel"],
 	"tail": ["sweep"],
 }
 
 
-static func run(data: Dictionary, source_path: String = "") -> Array[Dictionary]:
+static func run(data: Dictionary, source_path: String = "", renderer: String = "forward_plus") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var params: Dictionary = data.get("params", {})
 	var duration := float(data.duration)
@@ -145,6 +145,7 @@ static func run(data: Dictionary, source_path: String = "") -> Array[Dictionary]
 		if not used_params.has(pname):
 			out.append(_m("info", "", "/params/%s" % pname, "parameter '%s' is declared but not used" % pname, "bind it with \"$%s\" or remove it" % pname))
 	SwReadability.run(data, out)
+	SwCapabilities.check(data, renderer, out)
 	return out
 
 
@@ -219,10 +220,10 @@ static func _check_material(m: Dictionary, mp: String, lid: String, out: Array[D
 		return
 	if m.has("path"):
 		out.append(_m("error", lid, mp + "/path", "layer '%s': path is only allowed with shader: custom" % lid, "remove path"))
-	if m.has("blend") and shader in ["unlit_additive", "unlit_alpha"]:
+	if m.has("blend") and shader in ["unlit_additive", "unlit_alpha", "distortion"]:
 		out.append(_m("warning", lid, mp + "/blend", "layer '%s': %s has a fixed blend mode; blend is ignored" % [lid, shader], "remove blend or use another template"))
 	for k in TEMPLATE_ONLY:
-		if m.has(k) and not shader in TEMPLATE_ONLY[k] and not (k == "flipbook"):
+		if m.has(k) and not shader in TEMPLATE_ONLY[k]:
 			out.append(_m("warning", lid, "%s/%s" % [mp, k], "layer '%s': %s is ignored by shader '%s'" % [lid, k, shader], "use one of %s or remove %s" % [", ".join(TEMPLATE_ONLY[k]), k]))
 	for k in ["texture", "noise"]:
 		if m.has(k):

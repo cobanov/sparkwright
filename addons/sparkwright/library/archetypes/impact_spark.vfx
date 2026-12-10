@@ -35,7 +35,7 @@
       "size": 0.6,
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:flare_6pt",
+        "texture": "lib:flare_starburst_hd",
         "color": "$tint",
         "intensity": 6.0
       },
@@ -212,7 +212,7 @@
       },
       "material": {
         "shader": "unlit_alpha",
-        "texture": "lib:smoke_puff_2x2"
+        "texture": "lib:smoke_cloud_hd"
       }
     },
     {

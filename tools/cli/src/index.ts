@@ -1,7 +1,7 @@
 // Library API of the Sparkwright CLI. The MCP server calls these functions; the
 // command line in cli.ts is a thin layer over them. Everything returns plain data.
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { catalog, nearest, type Kind } from "./catalog.ts";
@@ -177,6 +177,9 @@ export async function render(file: string, o: RenderOptions = {}): Promise<any> 
     }
   }
   if (o.compare_rev) {
+    if (!/^[0-9a-f]{12}$/.test(o.compare_rev)) {
+      return { ok: false, error: `invalid compare_rev '${o.compare_rev}': expected a 12-character hex revision` };
+    }
     const old = historyFile(file, id, o.compare_rev);
     if (!old) return { ok: false, error: `revision ${o.compare_rev} is not in the history of ${id}` };
     const before = await render(old, { ...o, compare_rev: undefined, out: join(out, "before") });
@@ -266,7 +269,10 @@ export function exportEffect(file: string, projectPath: string, o: { dry_run?: b
   }
   const destDir = join(proj, o.dir ?? "fx");
   const dest = join(destDir, basename(file));
-  if (!dest.startsWith(proj + "/")) return { ok: false, error: "destination escapes the project" };
+  const relDest = relative(proj, dest);
+  if (relDest === "" || relDest.startsWith("..") || isAbsolute(relDest)) {
+    return { ok: false, error: "destination escapes the project" };
+  }
   actions.push(existsSync(dest) ? `overwrite ${relative(proj, dest)}` : `create ${relative(proj, dest)}`);
   const doc = loadEffect(file).doc;
   for (const ref of JSON.stringify(doc).match(/"res:\/\/[^"]+"/g) ?? []) {

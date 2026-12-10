@@ -9,17 +9,7 @@ extends RefCounted
 ## duplicate materials (keeps batching): sw_tint, sw_intensity (parameters),
 ## sw_alpha, sw_gain, sw_color, sw_progress, sw_roll (timeline).
 
-const TEMPLATES := ["unlit_additive", "unlit_alpha", "flipbook", "dissolve", "scroll_distort", "fresnel", "sweep"]
-## Template inputs that exist as uniforms; used by lint and the timeline.
-const INPUTS := {
-	"unlit_additive": [],
-	"unlit_alpha": [],
-	"flipbook": ["flipbook"],
-	"dissolve": ["noise", "edge_color", "edge_width", "progress"],
-	"scroll_distort": ["noise", "scroll", "distortion"],
-	"fresnel": ["fresnel_power"],
-	"sweep": ["noise", "edge_color", "tail", "progress"],
-}
+const TEMPLATES := ["unlit_additive", "unlit_alpha", "flipbook", "dissolve", "scroll_distort", "fresnel", "sweep", "distortion"]
 
 static var _cache := {}
 
@@ -39,9 +29,12 @@ static func shader(opts: Dictionary) -> Shader:
 
 static func generate(opts: Dictionary) -> String:
 	var template: String = opts.get("template", "unlit_additive")
-	var blend: String = opts.get("blend", "alpha" if template == "unlit_alpha" else "add")
+	var default_blend := "alpha" if template in ["unlit_alpha", "dissolve", "distortion"] else "add"
+	var blend: String = opts.get("blend", default_blend)
 	if template == "unlit_additive":
 		blend = "add"
+	elif template in ["unlit_alpha", "distortion"]:
+		blend = "alpha"
 	var billboard: String = opts.get("billboard", "none")
 	var flip: bool = opts.get("flipbook", false) or template == "flipbook"
 	var particles: bool = opts.get("particles", false)
@@ -69,15 +62,19 @@ static func generate(opts: Dictionary) -> String:
 		L.append("uniform int fb_mode = 0; // 0 random/particle custom, 1 over life, 2 fixed")
 	if billboard == "velocity":
 		L.append("uniform float stretch = 4.0;")
-	if template in ["dissolve", "scroll_distort", "sweep"]:
+	if template in ["dissolve", "scroll_distort", "sweep", "distortion"]:
 		L.append("uniform sampler2D noise_tex : hint_default_white, repeat_enable, filter_linear_mipmap;")
 	if template in ["dissolve", "sweep"]:
 		L.append("uniform vec4 edge_color : source_color = vec4(1.0);")
+		L.append("instance uniform vec4 sw_edge_color : source_color = vec4(1.0);")
+		L.append("uniform float edge_intensity = 1.0;")
 	if template == "dissolve":
 		L.append("uniform float edge_width = 0.08;")
-	if template == "scroll_distort":
+	if template in ["scroll_distort", "distortion"]:
 		L.append("uniform vec2 scroll = vec2(0.0, 0.5);")
 		L.append("uniform float distortion = 0.15;")
+	if template == "distortion":
+		L.append("uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;")
 	if template == "fresnel":
 		L.append("uniform float fresnel_power = 3.0;")
 	if template == "sweep":
@@ -98,7 +95,8 @@ static func generate(opts: Dictionary) -> String:
 		"y_axis":
 			L.append("\tvec3 up = normalize(MODEL_MATRIX[1].xyz);")
 			L.append("\tvec3 to_cam = INV_VIEW_MATRIX[3].xyz - MODEL_MATRIX[3].xyz;")
-			L.append("\tvec3 side = normalize(cross(up, to_cam));")
+			L.append("\tvec3 raw_side = cross(up, to_cam);")
+			L.append("\tvec3 side = normalize(length(raw_side) < 1e-5 ? cross(up, abs(up.x) < 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0)) : raw_side);")
 			L.append("\tvec3 fwd = cross(side, up);")
 			L.append("\tmat4 bb = mat4(vec4(side, 0.0), vec4(up, 0.0), vec4(fwd, 0.0), MODEL_MATRIX[3]);")
 			L.append("\tMODELVIEW_MATRIX = VIEW_MATRIX * bb * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));")
@@ -115,7 +113,8 @@ static func generate(opts: Dictionary) -> String:
 			L.append("\tvec3 axis = normalize(MODEL_MATRIX[1].xyz);")
 			L.append("\tfloat s = length(MODEL_MATRIX[0].xyz);")
 			L.append("\tvec3 center = MODEL_MATRIX[3].xyz;")
-			L.append("\tvec3 side = normalize(cross(axis, INV_VIEW_MATRIX[3].xyz - center));")
+			L.append("\tvec3 raw_side = cross(axis, INV_VIEW_MATRIX[3].xyz - center);")
+			L.append("\tvec3 side = normalize(length(raw_side) < 1e-5 ? cross(axis, abs(axis.x) < 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0)) : raw_side);")
 			L.append("\tvec3 world = center + side * VERTEX.x * s + axis * VERTEX.y * s * stretch;")
 			L.append("\tPOSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);")
 	if flip:
@@ -147,7 +146,7 @@ static func generate(opts: Dictionary) -> String:
 			L.append("\tfloat cut = sw_progress * (1.0 + edge_width);")
 			L.append("\tfloat keep = smoothstep(cut - edge_width, cut, nz);")
 			L.append("\tfloat edge = keep * (1.0 - smoothstep(cut, cut + edge_width, nz));")
-			L.append("\trgb = mix(rgb, edge_color.rgb, edge);")
+			L.append("\trgb = mix(rgb, edge_color.rgb * sw_edge_color.rgb * edge_intensity, edge);")
 			L.append("\ta *= keep;")
 		"fresnel":
 			L.append("\tfloat rim = pow(1.0 - clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0), fresnel_power);")
@@ -159,12 +158,20 @@ static func generate(opts: Dictionary) -> String:
 			L.append("\tfloat edge = smoothstep(0.78, 0.93, UV.y) * (1.0 - smoothstep(0.95, 1.0, UV.y));")
 			L.append("\tfloat nz = texture(noise_tex, vec2(UV.x * 2.0 - sw_progress * 1.5, UV.y * 0.35)).r;")
 			L.append("\ta *= trail * across * mix(0.55, 1.0, nz);")
-			L.append("\trgb = mix(rgb, edge_color.rgb, edge * trail);")
+			L.append("\trgb = mix(rgb, edge_color.rgb * sw_edge_color.rgb * edge_intensity, edge * trail);")
+		"distortion":
+			L.append("\tvec2 n = texture(noise_tex, UV + TIME * scroll).rg * 2.0 - 1.0;")
+			L.append("\tvec2 uv_off = n * distortion * a;")
+			L.append("\tvec3 refracted = texture(screen_tex, clamp(SCREEN_UV + uv_off, vec2(0.001), vec2(0.999))).rgb;")
+			L.append("\trgb = refracted;")
 	if soft:
 		L.append("\tfloat scene_depth = texture(depth_tex, SCREEN_UV).r;")
 		L.append("\tvec4 sv = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, scene_depth, 1.0);")
 		L.append("\ta *= clamp((-sv.z / sv.w - (-VERTEX.z)) / soft_distance, 0.0, 1.0);")
-	L.append("\tALBEDO = rgb * intensity * sw_intensity * sw_gain;")
+	if template == "distortion":
+		L.append("\tALBEDO = rgb;")
+	else:
+		L.append("\tALBEDO = rgb * intensity * sw_intensity * sw_gain;")
 	L.append("\tALPHA = clamp(a, 0.0, 1.0);")
 	L.append("}")
 	return "\n".join(L) + "\n"

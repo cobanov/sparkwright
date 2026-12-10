@@ -49,7 +49,7 @@
       "size": 3.0,
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:sigil_ring",
+        "texture": "lib:rune_arcane_hd",
         "color": "$tint",
         "intensity": "$power"
       },
@@ -120,7 +120,7 @@
       "size": 1.2,
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:star_flare",
+        "texture": "lib:flare_starburst_hd",
         "color": "$accent",
         "intensity": 5.0
       },
@@ -185,7 +185,8 @@
           "min": 2,
           "max": 5
         },
-        "drag": 4
+        "drag": 4,
+        "orbit": 120
       },
       "size": {
         "base": {
@@ -246,9 +247,9 @@
       "size": 1.0,
       "material": {
         "shader": "unlit_additive",
-        "texture": "lib:shockwave",
+        "texture": "lib:shockwave_burst_hd",
         "color": "$tint",
-        "intensity": 2.0
+        "intensity": 2.2
       },
       "animate": {
         "scale": {

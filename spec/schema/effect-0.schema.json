@@ -269,6 +269,19 @@
       "minItems": 2,
       "maxItems": 2
     },
+    "key_vec3": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/time"
+        },
+        {
+          "$ref": "#/$defs/vec3"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
     "track": {
       "type": "object",
       "properties": {
@@ -316,6 +329,26 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/key_color"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
+        }
+      },
+      "required": [
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "vec3_track": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key_vec3"
           },
           "minItems": 1,
           "maxItems": 64
@@ -451,6 +484,7 @@
             "scroll_distort",
             "fresnel",
             "sweep",
+            "distortion",
             "custom"
           ]
         },
@@ -459,7 +493,7 @@
             "add",
             "alpha"
           ],
-          "description": "Only for templates without a fixed blend (flipbook, dissolve, scroll_distort, fresnel, sweep). Default add."
+          "description": "Only for templates without a fixed blend (flipbook, dissolve, scroll_distort, fresnel, sweep). Default alpha for dissolve, add for the rest."
         },
         "texture": {
           "$ref": "#/$defs/ref"
@@ -475,7 +509,7 @@
         },
         "noise": {
           "$ref": "#/$defs/ref",
-          "description": "Noise texture for dissolve, scroll_distort and sweep."
+          "description": "Noise texture for dissolve, scroll_distort, sweep and distortion."
         },
         "edge_color": {
           "$ref": "#/$defs/color"
@@ -485,6 +519,13 @@
           "minimum": 0,
           "maximum": 1
         },
+        "edge_intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "HDR brightness multiplier applied only to the dissolve or sweep edge, keeping the body unblown.",
+          "x-stability": "experimental"
+        },
         "scroll": {
           "type": "array",
           "items": {
@@ -492,7 +533,7 @@
           },
           "minItems": 2,
           "maxItems": 2,
-          "description": "UV scroll speed per second (scroll_distort)."
+          "description": "UV scroll speed per second (scroll_distort, distortion)."
         },
         "distortion": {
           "type": "number",
@@ -651,6 +692,39 @@
         "radial_speed": {
           "$ref": "#/$defs/scalar",
           "description": "Meters per second away from the emitter's center, added to the launch velocity. Negative values pull particles inward (gathering, charge-up)."
+        },
+        "orbit": {
+          "$ref": "#/$defs/scalar",
+          "description": "Orbital speed around the emitter's Y axis in degrees per second (portals, vortices, rising spirals).",
+          "x-stability": "experimental"
+        },
+        "turbulence": {
+          "type": "object",
+          "description": "3D curl-noise turbulence for organic smoke, embers and magical wisps.",
+          "properties": {
+            "strength": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 50
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "influence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false,
+          "x-stability": "experimental"
         },
         "inherit_velocity": {
           "type": "number",
@@ -817,6 +891,30 @@
           ],
           "additionalProperties": false,
           "x-stability": "experimental"
+        },
+        "collision": {
+          "type": "object",
+          "description": "GPU particle collision against GPUParticlesCollision3D nodes in the scene (Forward+ and Mobile).",
+          "properties": {
+            "mode": {
+              "enum": [
+                "bounce",
+                "hide"
+              ]
+            },
+            "bounce": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "friction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false,
+          "x-stability": "experimental"
         }
       },
       "required": [
@@ -892,6 +990,11 @@
       "properties": {
         "scale": {
           "$ref": "#/$defs/scale_track"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3_track",
+          "description": "Local position offset [x, y, z] in meters relative to the layer transform.",
+          "x-stability": "experimental"
         },
         "alpha": {
           "$ref": "#/$defs/track"

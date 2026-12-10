@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1005
+type="PackedScene"
+uid="uid://c3eiv4wi7onci"
+path="res://.godot/imported/buff_loop.vfx-dbe9ee9379bb355398d6d2229061e02f.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/buff_loop.vfx"
+dest_files=["res://.godot/imported/buff_loop.vfx-dbe9ee9379bb355398d6d2229061e02f.scn"]
+
+[params]
+

@@ -58,6 +58,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ steps.ver.outputs.tag }}" dist/* \
-            --title "Sparkwright ${{ steps.ver.outputs.tag }}" \
-            --generate-notes
+          if gh release view "${{ steps.ver.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Release ${{ steps.ver.outputs.tag }} already exists; skipping create"
+          else
+            gh release create "${{ steps.ver.outputs.tag }}" dist/* \
+              --title "Sparkwright ${{ steps.ver.outputs.tag }}" \
+              --generate-notes
+          fi

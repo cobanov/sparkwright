@@ -21,10 +21,12 @@ extends RefCounted
 ##   yaw         degrees around Y
 ##   solo        layer id: hide every other layer
 ##   mute        layer ids (array or comma list) to hide
+##   pass        rgb | grayscale | overdraw | alpha | diff               [rgb]
 ##   prewarm     seconds emitters run before capture   [one loop if looping, else 0]
 
 const CAMERAS := ["three_quarter", "top_down", "side", "gameplay_far"]
 const BACKGROUNDS := ["dark", "mid", "bright", "checker_ground"]
+const PASSES := ["rgb", "grayscale", "overdraw", "alpha", "diff"]
 
 
 ## Returns {job} or {error}.
@@ -43,6 +45,10 @@ static func normalize(a: Dictionary) -> Dictionary:
 	if not bg in BACKGROUNDS:
 		return {"error": "unknown background '%s'; use one of %s" % [bg, ", ".join(BACKGROUNDS)]}
 	job.background = bg
+	var pmode := String(a.get("pass", "rgb"))
+	if not pmode in PASSES:
+		return {"error": "unknown pass '%s'; use one of %s" % [pmode, ", ".join(PASSES)]}
+	job["pass"] = pmode
 	if a.has("duration"):
 		job.duration = float(a.duration)
 	if a.has("radius"):

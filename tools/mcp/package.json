@@ -1,6 +1,6 @@
 {
   "name": "sparkwright-godot-mcp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "MCP server for Sparkwright: eight vfx_* tools that let an agent create, patch, validate, render and export Godot VFX.",
   "license": "MIT",
   "type": "module",
@@ -16,7 +16,7 @@
   },
   "engines": { "node": ">=22.18" },
   "dependencies": {
-    "sparkwright-godot": "0.3.0"
+    "sparkwright-godot": "0.4.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

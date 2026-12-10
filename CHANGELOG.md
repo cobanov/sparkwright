@@ -3,6 +3,24 @@
 Releases of the addon, CLI, MCP server and skill. The `.vfx` format has its own
 changelog in [spec/CHANGELOG.md](spec/CHANGELOG.md).
 
+## 0.4.0 — 2026-12-11
+
+- **Nuke-grade shaders & compositing (`SwShaderGen`, format 0 experimental additions)**:
+  - Three new shader templates: `lit_alpha` (scene-lit volumetric smoke/clouds/debris with tangent-space normal map + backlight wrap), `flow_map` (dual-phase optical-flow / STMap UV advection), and `sdf` (signed-distance-field crisp vector runes/telegraphs with sharp glowing outline at any zoom).
+  - Universal shader modifiers: `gradient` (1D color-ramp / blackbody LUT), `erode` (stylized noise/depth erosion over particle life or `progress`), `polar_uv` (seamless radial shockwaves/vortexes), `packed` (channel-packed `R=shape, G=erosion, B=detail, A=alpha`), `near_fade` (camera-distance fade), `blend: "mul" | "sub"` (multiply dark wells & subtractive void/ink VFX), and smooth `flipbook.blend` with optional `flipbook.motion` RG optical-flow frame warping.
+  - PBR `decal` support: optional `normal`, `orm` (linear ARM/ORM), and `normal_fade`.
+- **Nuke-style AOV render diagnostics & zero-dependency asset CLI**:
+  - `sparkwright render --pass rgb|grayscale|overdraw|alpha|diff` (and MCP `vfx_render` `pass`): Rec. 709 grayscale value check, live GPU overdraw false-color heatmap, alpha silhouette matte, and amplified difference pass.
+  - `sparkwright pack` (Nuke `Shuffle`-style RGBA channel packer with straight-alpha premultiplication), `sparkwright svg-sdf` (exact 2-pass Felzenszwalb Euclidean SDF compiler from SVG geometry), and `sparkwright decompose` (scaffolds multi-layer `.vfx` files from Nano Banana 3 decomposed RGBA layers).
+- **Riot VFX Skill & `SwReadability` upgrades**:
+  - Fixed misleading `0-1` keyframe time unit in `05-edit-loop.md` / `SKILL.md` (layer clock is in seconds) and updated M7 timing/command tables + mandatory `gameplay_far` / `bright` / `grayscale` verification gate.
+  - Fixed `SwReadability` loudness math to use perceptual Rec. 709 luminance instead of `max(R,G,B)`.
+  - Added Shape Language psychology, AoE negative-space guidance, stylized erosion guidance, and static checks for red-green equal-luminance colorblind clashes, missing anticipation on `major`/`ultimate` effects, and opaque AoE interiors.
+- **Library (72 textures, 28 archetypes)**:
+  - 9 new CC0 textures: Nano Banana 3 PBR normal/ORM & stylized void maps (`smoke_cloud_normal`, `ground_crater_normal`, `ground_crater_orm`, `void_wisp_hd`), exact SVG-to-SDF vector maps (`rune_arcane_sdf`, `telegraph_ring_sdf`), channel-packed fire (`fire_packed_rgba`), and seamless RG curl flow maps (`flow_vortex_rg`, `flow_flame_rg`).
+  - 3 new flagship archetypes (`inferno_nova`, `void_singularity`, `arcane_telegraph`) + PBR normal/ORM upgrade on `ground_slam`; Showcase updated to tour all 28 archetypes.
+  - Compiler version bumped to 6.
+
 ## 0.3.0 — 2026-12-11
 
 - **Runtime hardening & production API**:

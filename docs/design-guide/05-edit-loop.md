@@ -40,8 +40,9 @@ cloud can move it late; read the flash from the sheet's first row in that case.
 The sheet frames the effect automatically, so read absolute size from `max_extent_m`
 (the 1 m capsule gives scale). Effects that leave world-space trails (projectiles,
 thrown debris) only show them when the emitter moves: render with
-`--position x,y,z --move-to x,y,z`. To judge one layer, use `--solo <layer>`; renders
-with different options go to different folders.
+`--position x,y,z --move-to x,y,z`. Use `--pass grayscale` to verify value-first
+hierarchy, `--pass overdraw` to spot fill-rate stacks, and `--solo <layer>` to
+isolate one layer; renders with different options go to different folders.
 
 ## 4. Critique
 
@@ -64,7 +65,7 @@ Paths are JSON Pointers with layers addressed by id:
 |---|---|
 | A layer field | `/layers/sparks/lifetime`, `/layers/flash/start` |
 | A nested field | `/layers/sparks/motion/speed`, `/layers/flash/material/color` |
-| An animated track's keys | `/layers/flash/animate/scale/keys` (an array of `[time, value]`, time 0-1 of the layer) |
+| An animated track's keys | `/layers/flash/animate/scale/keys` (`[[time, value], ...]`, time in **seconds** on the layer's clock; only `over_life`/`over_length` use 0–1) |
 | A param default | `/params/tint/default` |
 | Effect fields | `/duration`, `/bounds_radius`, `/description` |
 
@@ -74,8 +75,10 @@ them in the next patch.
 
 ## 6. Compare
 
-Render again with `--compare-rev <previous rev>` to get a before/after sheet. Keep
-the change if it moved toward the target, otherwise revert by patching back.
+Render again with `--compare-rev <previous rev>` (or `--pass diff`) to get a
+before/after sheet. Keep the change if it moved toward the target, otherwise revert
+by patching back. Before calling a gameplay effect done, run a final 3-way check:
+`--camera gameplay_far`, `--background bright`, and `--pass grayscale`.
 
 ## 7. Stop
 
@@ -93,8 +96,10 @@ small tweaks rarely converge.
 | Read with revision | `sparkwright get <file> [--layers a,b]` | `vfx_get` |
 | Edit | `sparkwright patch <file> --base-rev R --ops '[...]'` | `vfx_patch` |
 | Check | `sparkwright lint <file>` | `vfx_validate` |
-| Render | `sparkwright render <file> [--camera] [--background] [--compare-rev]` | `vfx_render` |
+| Render | `sparkwright render <file> [--camera] [--background] [--pass rgb\|grayscale\|overdraw\|alpha\|diff] [--compare-rev] [--solo] [--mute] [--position] [--move-to] [--yaw]` | `vfx_render` |
 | Cost | `sparkwright stats <file>` | (in `vfx_validate`) |
+| Pack channels | `sparkwright pack --r R --g G --b B [--a A] --out OUT.png` | — |
+| Vector SDF | `sparkwright svg-sdf <in.svg> --out OUT.png [--size 128]` | — |
 | Ship | `sparkwright export <file> --to <project>` | `vfx_export` |
 
 Patch operations: `set` and `remove` (JSON pointer `path`, layers addressable by id),

@@ -85,6 +85,8 @@ The eye reads brightness before hue. Plan the effect in grayscale.
 - Keep a dark or mid-value element (smoke, dust, a scorch) when the effect must read
   on bright backgrounds; additive light vanishes on the `bright` stage.
 - **Grayscale test:** if the primary does not win on value alone, it does not win.
+  Verify it directly with `sparkwright render --pass grayscale` (Rec. 709 luminance);
+  saturated blues look bright in HSV value (`max(R,G,B)`) yet read dark in grayscale.
 
 ## Color
 
@@ -123,6 +125,19 @@ palettes in that shape (original to Sparkwright, CC0):
 
 ## Shape
 
+- **Shape language carries gameplay intent.** Pick silhouettes that match the spell's
+  function before picking colors:
+
+| Silhouette family | Gameplay message | Examples |
+|---|---|---|
+| **Circles, arcs, soft curves** | Safe, friendly, healing, defensive | Heal aura, bubble shield, buff ring, water wave |
+| **Triangles, spikes, jagged streaks** | Aggressive, damage, danger, speed | Slash, lightning, fireburst, bleed, critical hit |
+| **Squares, hexes, heavy blocks** | Sturdy, tank, earth, stun, barrier | Ground slam debris, hex shield, rock pillar, stasis |
+
+- **Negative space keeps fights readable.** Never fill an AoE or particle mask with a
+  solid opaque wall; punch open space into silhouettes and keep AoE interiors soft
+  (peak alpha ≤ 0.45) while a crisp perimeter ring carries the true hitbox so
+  characters fighting inside stay legible.
 - **Concise detail, soft bodies with sharp edges.** Painted or procedural textures
   with a few clear forms; photo textures add noise. The library's textures follow
   this; prefer them to imported photos.
@@ -140,15 +155,21 @@ palettes in that shape (original to Sparkwright, CC0):
 
 - **Additive** (`unlit_additive`, or `blend: "add"`) brightens what is behind it. Use
   it for light, fire cores, sparks, magic. It disappears on white backgrounds.
-- **Alpha** (`unlit_alpha`, or `blend: "alpha"`) covers what is behind it. Use it for
-  smoke, dust, debris, scorch marks. It can darken, additive cannot.
-- An effect that only uses additive layers looks weightless. Add one alpha layer for
-  substance.
+- **Alpha** (`unlit_alpha`, `lit_alpha`, or `blend: "alpha"`) covers what is behind
+  it. Use it for smoke, dust, debris, scorch marks. `lit_alpha` reacts to scene and
+  explosion lights via a tangent-space normal map.
+- **Multiply / Subtractive** (`blend: "mul"` or `"sub"`) darkens what is behind it.
+  Use it for void/shadow corruption, ink effects, scorch halos and rare dark contrast
+  backplates behind bright cores.
+- An effect that only uses additive layers looks weightless. Add one alpha or multiply
+  layer for substance.
 
 ## Get off the screen
 
-- Every element **dissipates**: alpha to 0 or size to 0 at the end. Nothing pops off
-  at full strength (lint warns).
+- Every element **dissipates**: erode by noise/depth (`erode` or `dissolve`), fade
+  alpha to 0, or shrink size to 0 at the end. Nothing pops off at full strength (lint
+  warns). Stylized **erosion** dissolves fire, magic and smoke from jagged edges inward
+  instead of flat ghost-fading.
 - The **outro is secondary**: lower value, saturation and opacity than the main beat.
 - **Short linger.** A layer that holds full opacity for long hides everything near it;
   keep some transparency even at the peak of large, lasting elements.

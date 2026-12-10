@@ -7,14 +7,20 @@ extends RefCounted
 
 const SATURATED_INTENSITY := 3.0
 const TEMPLATE_ONLY := {
-	"noise": ["dissolve", "scroll_distort", "sweep", "distortion"],
-	"edge_color": ["dissolve", "sweep"],
-	"edge_width": ["dissolve"],
-	"edge_intensity": ["dissolve", "sweep"],
+	"edge_color": ["dissolve", "sweep", "sdf"],
+	"edge_width": ["dissolve", "sdf"],
+	"edge_intensity": ["dissolve", "sweep", "sdf"],
 	"scroll": ["scroll_distort", "distortion"],
-	"distortion": ["scroll_distort", "distortion"],
+	"distortion": ["scroll_distort", "distortion", "flow_map"],
 	"fresnel_power": ["fresnel"],
 	"tail": ["sweep"],
+	"normal": ["lit_alpha"],
+	"normal_scale": ["lit_alpha"],
+	"backlight": ["lit_alpha"],
+	"flow": ["flow_map"],
+	"flow_speed": ["flow_map"],
+	"sdf_threshold": ["sdf"],
+	"sdf_softness": ["sdf"],
 }
 
 
@@ -86,9 +92,11 @@ static func run(data: Dictionary, source_path: String = "", renderer: String = "
 					out.append(_m("warning", lid, lp + "/lifetime", "trail '%s' lives %ss, longer than the effect (%ss); the tail is cut off when the effect ends" % [lid, _n(float(L.lifetime)), _n(duration)],
 						"shorten lifetime or raise duration"))
 			"decal":
-				var tr := SwLibrary.texture(L.texture)
-				if tr.resource == null:
-					out.append(_m("error", lid, lp + "/texture", "layer '%s': %s" % [lid, tr.error], "pick an id from the catalog"))
+				for dk in ["texture", "normal", "orm"]:
+					if L.has(dk):
+						var tr := SwLibrary.texture(L[dk])
+						if tr.resource == null:
+							out.append(_m("error", lid, "%s/%s" % [lp, dk], "layer '%s': %s" % [lid, tr.error], "pick an id from the catalog"))
 				out.append(_m("info", lid, lp, "decal '%s' needs the Forward+ or Mobile renderer" % lid, "it does not draw on Compatibility"))
 			"cue":
 				if L.has("sound") and not ResourceLoader.exists(L.sound):
@@ -135,8 +143,8 @@ static func run(data: Dictionary, source_path: String = "", renderer: String = "
 		if L.get("type") in ["particles", "mesh", "beam", "trail"] and L.has("material") and String(L.material.get("shader", "")) != "custom":
 			drawn += 1
 			var shader := String(L.material.get("shader", "unlit_additive"))
-			var blend := String(L.material.get("blend", "alpha" if shader == "unlit_alpha" else "add"))
-			if shader == "unlit_additive" or blend == "add":
+			var blend := String(L.material.get("blend", "alpha" if shader in ["unlit_alpha", "dissolve", "distortion", "lit_alpha", "sdf"] else "add"))
+			if shader == "unlit_additive" or (blend == "add" and not (shader in ["unlit_alpha", "distortion"])):
 				additive += 1
 	if drawn > 0 and additive == drawn:
 		out.append(_m("info", "", "/layers", "every layer is additive; additive light washes out on bright backgrounds and can vanish there",
@@ -197,8 +205,8 @@ static func _check_mesh(L: Dictionary, lp: String, lid: String, out: Array[Dicti
 	for name in anim:
 		_check_keys(anim[name]["keys"], "%s/animate/%s/keys" % [lp, name], lid, float(L.get("duration", 1e9)), out)
 	var shader: String = L.material.get("shader", "")
-	if anim.has("progress") and not shader in ["dissolve", "sweep", "flipbook"]:
-		out.append(_m("warning", lid, lp + "/animate/progress", "layer '%s' animates progress but shader '%s' does not use it" % [lid, shader], "use dissolve, sweep or flipbook, or remove the track"))
+	if anim.has("progress") and not (shader in ["dissolve", "sweep", "flipbook"]) and float(L.material.get("erode", 0.0)) <= 0.0:
+		out.append(_m("warning", lid, lp + "/animate/progress", "layer '%s' animates progress but shader '%s' does not use it" % [lid, shader], "use dissolve, sweep, flipbook, or material.erode, or remove the track"))
 	var bb: String = L.get("billboard", "none")
 	if bb != "none" and String(L.get("mesh", "")) == "lib:plane":
 		out.append(_m("warning", lid, lp + "/billboard", "layer '%s': lib:plane lies flat, so billboard '%s' turns it edge-on to the camera" % [lid, bb],
@@ -225,11 +233,17 @@ static func _check_material(m: Dictionary, mp: String, lid: String, out: Array[D
 	for k in TEMPLATE_ONLY:
 		if m.has(k) and not shader in TEMPLATE_ONLY[k]:
 			out.append(_m("warning", lid, "%s/%s" % [mp, k], "layer '%s': %s is ignored by shader '%s'" % [lid, k, shader], "use one of %s or remove %s" % [", ".join(TEMPLATE_ONLY[k]), k]))
-	for k in ["texture", "noise"]:
+	if m.has("noise") and not (shader in ["dissolve", "scroll_distort", "sweep", "distortion"]) and float(m.get("erode", 0.0)) <= 0.0:
+		out.append(_m("warning", lid, mp + "/noise", "layer '%s': noise is ignored by shader '%s' without erode" % [lid, shader], "set material.erode or use dissolve, scroll_distort, sweep, or distortion"))
+	for k in ["texture", "noise", "normal", "flow"]:
 		if m.has(k):
 			var r := SwLibrary.texture(m[k])
 			if r.resource == null:
 				out.append(_m("error", lid, "%s/%s" % [mp, k], "layer '%s': %s" % [lid, r.error], "pick an id from the catalog"))
+	if m.has("flipbook") and m.flipbook is Dictionary and m.flipbook.has("motion"):
+		var mr := SwLibrary.texture(m.flipbook.motion)
+		if mr.resource == null:
+			out.append(_m("error", lid, mp + "/flipbook/motion", "layer '%s': %s" % [lid, mr.error], "pick an id from the catalog"))
 	if m.has("soft"):
 		out.append(_m("info", lid, mp + "/soft", "layer '%s': soft particles need the depth texture (Forward+ and Mobile only)" % lid, "they render hard-edged on Compatibility"))
 

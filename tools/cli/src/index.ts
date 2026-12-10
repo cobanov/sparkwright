@@ -11,12 +11,14 @@ import {
 import { bridge, daemonRequest, renderOnce, startDaemon, stopDaemon, DAEMON_PORT } from "./godot.ts";
 import { findProject, readJson } from "./paths.ts";
 import { getSchema, parseEffect, validateDocument, type Diagnostic } from "./schema.ts";
+import { packChannels, svgToSdf, decomposeToVfx, decodePng, encodePng, type PackOptions, type SdfOptions } from "./textures.ts";
 
 export { catalog, nearest, type Kind } from "./catalog.ts";
 export { applyOps, formatEffect, loadEffect, revOf, type PatchOp } from "./effect.ts";
 export { validateDocument, parseEffect, getSchema, type Diagnostic } from "./schema.ts";
 export { startDaemon, stopDaemon, daemonRequest, DAEMON_PORT } from "./godot.ts";
 export { findProject } from "./paths.ts";
+export { packChannels, svgToSdf, decomposeToVfx, decodePng, encodePng, type PackOptions, type SdfOptions } from "./textures.ts";
 
 export interface Options {
   project?: string;
@@ -119,6 +121,7 @@ export interface RenderOptions extends Options {
   out?: string;
   camera?: string;
   background?: string;
+  pass?: string;
   size?: string;
   duration?: number;
   frames?: boolean;
@@ -137,13 +140,16 @@ export async function render(file: string, o: RenderOptions = {}): Promise<any> 
   if (o.compare_rev && !/^[0-9a-f]{12}$/.test(o.compare_rev)) {
     return { ok: false, error: `invalid compare_rev '${o.compare_rev}': expected a 12-character hex revision` };
   }
+  if (o.pass && !["rgb", "grayscale", "overdraw", "alpha", "diff"].includes(o.pass)) {
+    return { ok: false, error: `unknown pass '${o.pass}'; use one of rgb, grayscale, overdraw, alpha, diff` };
+  }
   const v = validate(file);
   if (!v.ok) return { ok: false, diagnostics: v.diagnostics };
   const project = findProject(o.project, file);
   const doc = loadEffect(file).doc;
   const id = doc.id;
   const opts: Record<string, unknown> = {
-    camera: o.camera, background: o.background, size: o.size,
+    camera: o.camera, background: o.background, pass: o.pass, size: o.size,
     duration: o.duration, frames: o.frames || undefined, params: o.params, solo: o.solo,
     mute: o.mute?.join(","), position: o.position, move_to: o.move_to, yaw: o.yaw,
   };

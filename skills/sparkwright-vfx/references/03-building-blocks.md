@@ -11,7 +11,7 @@ Sparkwright effects are a list of layers. Each layer is one element with one job
 | `light` | The light pulse of an impact, the glow of a fire | Short; `energy` as a track |
 | `beam` | Lasers, rays, tethers between two points | `from`/`to` in meters; faces the camera around its axis; animate `width`, `alpha` |
 | `trail` | Ribbons behind a moving projectile or weapon | Draws only while the effect moves; `lifetime` is its length in seconds |
-| `decal` | Scorch marks, cracks, glowing runes on the ground | Projects down −Y; animate `alpha` to fade; Forward+ and Mobile only |
+| `decal` | Scorch marks, cracks, PBR craters, glowing runes on the ground | Projects down −Y; supports optional `normal` and `orm` PBR maps; animate `alpha` to fade; Forward+ and Mobile only |
 | `shake` | Camera shake on heavy impacts | Cameras need an `SwCameraShake` child; `strength` 0.2–0.4 for hits, 0.6+ for slams |
 | `cue` | Telling the game "the hit lands now" (sound, rumble) | `name` and `data` go to `effect_cue`; optional `sound` |
 
@@ -31,9 +31,19 @@ glow cards and extra particle layers, never on the layer that carries the read.
 | `fresnel` | Bright rim, clear center; shields, orbs | (no texture needed) |
 | `sweep` | Head-first reveal along UV; slashes and swipes; animate `progress` 0→1+tail | noise_streaks, noise_perlin, slash_energy_hd |
 | `distortion` | Screen-space heat haze / shockwave refraction (Forward+ & Mobile) | shockwave_burst_hd, glow_soft + noise_perlin |
+| `lit_alpha` | Scene-lit volumetric smoke, clouds & debris with tangent normal map + backlight wrap | smoke_cloud_hd + normal_tex |
+| `flow_map` | Dual-phase optical-flow / STMap UV advection with zero seam popping | fire_tongue_hd, smoke_cloud_hd + flow_tex |
+| `sdf` | Signed-distance-field crisp runes, sigils & telegraphs with sharp outline & glow at any zoom | rune_sdf, telegraph_sdf (from `sparkwright svg-sdf`) |
 
-Blend for `flipbook`, `dissolve`, `scroll_distort`, `fresnel` and `sweep` is set with
-`material.blend` (`alpha` by default for `dissolve`, `add` for the rest).
+Blend for non-fixed templates is set with `material.blend` (`add`, `alpha`, `mul`, or
+`sub`; default `alpha` for `dissolve`, `lit_alpha`, `sdf`, `add` for the rest).
+
+**Universal shader modifiers** (combinable on any template):
+- `gradient`: 1D color-ramp LUT (`[[0.0, "#180400"], [0.5, "#e84808"], [1.0, "#fff6d8"]]`) mapping monochrome density to multi-temperature fire/plasma in one draw call.
+- `erode`: threshold erosion (`0..1`) driven over particle life (`1 - COLOR.a`) or `sw_progress` so shapes dissolve organically from edges inward.
+- `polar_uv`: converts planar UVs to polar `(angle, radius)` for seamless radial rings, shockwaves and vortexes.
+- `flipbook.blend`: crossfades adjacent flipbook frames (`mix(f0, f1, fract)`) — add `motion_tex` for optical-flow frame warping without 4×4 stepping.
+- `near_fade`: smooth fade in meters near the camera lens so particles never slap the viewport.
 
 ## Recipes
 

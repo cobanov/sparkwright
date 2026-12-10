@@ -30,6 +30,7 @@ func render(job: Dictionary) -> Dictionary:
 	var size: Vector2i = _vec2i(job.get("size", [512, 512]))
 	var camera: String = job.get("camera", "three_quarter")
 	var background: String = job.get("background", "dark")
+	var pass_mode: String = job.get("pass", "rgb")
 	var out_dir: String = job.get("out_dir", "user://out")
 	var save_frames: bool = job.get("save_frames", true)
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -40,17 +41,30 @@ func render(job: Dictionary) -> Dictionary:
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
-	var stage := SwStage.build(camera, background, radius, float(size.x) / size.y)
+	var stage := SwStage.build(camera, "dark" if pass_mode == "overdraw" else background, radius, float(size.x) / size.y)
 	vp.add_child(stage)
 	var cam: Camera3D = stage.get_node("Camera")
 	cam.current = true
+	if pass_mode == "overdraw":
+		# Pure black backdrop so additive overdraw increments count cleanly from 0.
+		for c in stage.get_children():
+			if c is MeshInstance3D or c is DirectionalLight3D:
+				c.visible = false
+			elif c is WorldEnvironment and c.environment:
+				c.environment.background_mode = Environment.BG_COLOR
+				c.environment.background_color = Color.BLACK
+				c.environment.ambient_light_energy = 0.0
+				c.environment.glow_enabled = false
 
 	for i in int(job.get("warmup", 4)):
 		await _next_frame()
-	var baseline := _metric_image(vp.get_texture().get_image())
+	var baseline_full := vp.get_texture().get_image()
+	var baseline := _metric_image(baseline_full)
 
 	_make_deterministic(fx, fps)
 	_solo_mute(fx, job)
+	if pass_mode == "overdraw":
+		_apply_overdraw_override(fx)
 	if "autoplay" in fx:
 		fx.autoplay = false  # played once below, with the job's params
 	if "vary_seed" in fx:
@@ -85,9 +99,8 @@ func render(job: Dictionary) -> Dictionary:
 			# Preview choreography: carry the effect along a straight line, e.g. a projectile.
 			fx.position = start_pos.lerp(Vector3(move_to[0], move_to[1], move_to[2]), float(k) / n_frames)
 		await _next_frame()
-		var img := vp.get_texture().get_image()
-		images.append(img)
-		var m := _metrics(_metric_image(img), baseline, mpp * float(size.x) / METRIC_WIDTH)
+		var raw_img := vp.get_texture().get_image()
+		var m := _metrics(_metric_image(raw_img), baseline, mpp * float(size.x) / METRIC_WIDTH)
 		m["t"] = float(k) / fps
 		if loaded.has("series"):
 			# Analytic estimates (SwStats) sampled at 60 Hz.
@@ -95,9 +108,11 @@ func render(job: Dictionary) -> Dictionary:
 			m["particles_est"] = loaded.series[si].particles
 			m["overdraw_est"] = loaded.series[si].overdraw
 		metrics.append(m)
+		var out_img := _transform_pass(raw_img, baseline_full, pass_mode)
+		images.append(out_img)
 		if save_frames:
 			var p := out_dir.path_join("frame_%04d.png" % k)
-			img.save_png(p)
+			out_img.save_png(p)
 			frames.append(p)
 	var t_capture := Time.get_ticks_msec() - t0
 
@@ -108,6 +123,7 @@ func render(job: Dictionary) -> Dictionary:
 		"size": [size.x, size.y],
 		"camera": camera,
 		"background": background,
+		"pass": pass_mode,
 		"rendering_method": RenderingServer.get_current_rendering_method(),
 		"rendering_driver": RenderingServer.get_current_rendering_driver_name(),
 		"adapter": RenderingServer.get_video_adapter_name(),
@@ -121,7 +137,8 @@ func render(job: Dictionary) -> Dictionary:
 	if job.get("sheet", true):
 		var times := sheet_times(n_frames, fps)
 		var label: String = job.get("label", str(job.effect))
-		var sheet := await _contact_sheet(images, times, fps, "%s  |  %s, %s" % [label, camera, background])
+		var pass_tag := "" if pass_mode == "rgb" else ", %s" % pass_mode
+		var sheet := await _contact_sheet(images, times, fps, "%s  |  %s, %s%s" % [label, camera, background, pass_tag])
 		var sp := out_dir.path_join("sheet.png")
 		sheet.save_png(sp)
 		result["sheet"] = sp
@@ -161,6 +178,98 @@ static func _make_deterministic(node: Node, fps: int) -> void:
 		p.fixed_fps = fps
 	for c in node.get_children():
 		_make_deterministic(c, fps)
+
+
+## Replaces drawn layer materials with an additive flat counter shader so each
+## overlapping transparent pixel adds +0.14 luminance (colorized in _transform_pass).
+static func _apply_overdraw_override(node: Node) -> void:
+	if node is MeshInstance3D or node is GPUParticles3D:
+		var ov := ShaderMaterial.new()
+		var sh := Shader.new()
+		var is_particles := node is GPUParticles3D
+		if is_particles:
+			sh.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_add;\nvoid vertex() {\n\tmat4 bb = mat4(normalize(INV_VIEW_MATRIX[0]), normalize(INV_VIEW_MATRIX[1]), normalize(INV_VIEW_MATRIX[2]), MODEL_MATRIX[3]);\n\tMODELVIEW_MATRIX = VIEW_MATRIX * bb * mat4(vec4(length(MODEL_MATRIX[0].xyz),0,0,0), vec4(0,length(MODEL_MATRIX[1].xyz),0,0), vec4(0,0,length(MODEL_MATRIX[2].xyz),0), vec4(0,0,0,1));\n}\nvoid fragment() { ALBEDO = vec3(0.14); ALPHA = step(0.01, COLOR.a); }\n"
+		else:
+			sh.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_add;\nvoid fragment() { ALBEDO = vec3(0.14); ALPHA = 1.0; }\n"
+		ov.shader = sh
+		if node is MeshInstance3D:
+			(node as MeshInstance3D).material_override = ov
+		elif node is GPUParticles3D:
+			var gp := node as GPUParticles3D
+			if gp.draw_pass_1 != null:
+				gp.material_override = ov
+	for c in node.get_children():
+		_apply_overdraw_override(c)
+
+
+## Post-processes captured frames for Nuke-style AOV diagnostic passes:
+##   rgb       : unchanged
+##   grayscale : Rec. 709 perceptual luminance (Riot grayscale test)
+##   alpha     : matte derived from max channel delta against empty stage
+##   overdraw  : false-color heatmap of stacked transparent draws
+##   diff      : 3x amplified false-color difference against empty stage
+static func _transform_pass(img: Image, base: Image, mode: String) -> Image:
+	if mode == "rgb":
+		return img
+	var out := img.duplicate() as Image
+	out.convert(Image.FORMAT_RGB8)
+	var bimg := base.duplicate() as Image
+	bimg.convert(Image.FORMAT_RGB8)
+	var d := out.get_data()
+	var bd := bimg.get_data()
+	var n := d.size()
+	match mode:
+		"grayscale":
+			for i in range(0, n, 3):
+				var y := clampi(int(round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2])), 0, 255)
+				d[i] = y
+				d[i + 1] = y
+				d[i + 2] = y
+		"alpha":
+			for i in range(0, n, 3):
+				var m := maxi(absi(d[i] - bd[i]), maxi(absi(d[i + 1] - bd[i + 1]), absi(d[i + 2] - bd[i + 2])))
+				var v := clampi(m * 2, 0, 255)
+				d[i] = v
+				d[i + 1] = v
+				d[i + 2] = v
+		"overdraw":
+			for i in range(0, n, 3):
+				var t := clampf(float(d[i]) / 255.0, 0.0, 1.0)
+				var c := _heatmap(t)
+				d[i] = c[0]
+				d[i + 1] = c[1]
+				d[i + 2] = c[2]
+		"diff":
+			for i in range(0, n, 3):
+				var delta := (absi(d[i] - bd[i]) + absi(d[i + 1] - bd[i + 1]) + absi(d[i + 2] - bd[i + 2])) / 3.0
+				var c := _heatmap(clampf(delta * 3.0 / 255.0, 0.0, 1.0))
+				d[i] = c[0]
+				d[i + 1] = c[1]
+				d[i + 2] = c[2]
+	out.set_data(out.get_width(), out.get_height(), false, Image.FORMAT_RGB8, d)
+	return out
+
+
+static func _heatmap(t: float) -> PackedByteArray:
+	if t <= 0.005:
+		return PackedByteArray([0, 0, 0])
+	# 5-stop false-color ramp: dark blue -> cyan -> green -> yellow -> red/white.
+	var r := 0.0
+	var g := 0.0
+	var b := 0.0
+	if t < 0.25:
+		var u := t / 0.25
+		r = 0.0; g = u * 0.6; b = 0.4 + u * 0.6
+	elif t < 0.5:
+		var u := (t - 0.25) / 0.25
+		r = 0.0; g = 0.6 + u * 0.4; b = 1.0 - u
+	elif t < 0.75:
+		var u := (t - 0.5) / 0.25
+		r = u; g = 1.0; b = 0.0
+	else:
+		var u := (t - 0.75) / 0.25
+		r = 1.0; g = 1.0 - u * 0.75; b = u * 0.4
+	return PackedByteArray([clampi(int(r * 255.0), 0, 255), clampi(int(g * 255.0), 0, 255), clampi(int(b * 255.0), 0, 255)])
 
 
 static func _vec2i(v) -> Vector2i:

@@ -16,8 +16,11 @@ Go through this on every render. Report the single worst failure first.
       (first 100 ms for hits).
 - [ ] The silhouette reads on the `gameplay_far` camera.
 - [ ] It is visible on both `dark` and `bright` backgrounds.
+- [ ] In `--pass grayscale`, the `primary` still wins on value alone.
 
 **Shape and value**
+- [ ] Silhouette matches gameplay intent (circles = friendly/heal, spikes = damage, blocks = heavy/tank).
+- [ ] AoE interiors leave negative space (soft/open center, crisp perimeter ring).
 - [ ] Each layer has a distinct shape and job; no two layers merge into one blob.
 - [ ] The core is brighter than the edges; values fall off as it cools.
 - [ ] Directional elements point the right way (away from the surface, along the

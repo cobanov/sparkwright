@@ -1924,6 +1924,248 @@
         "license": "CC0-1.0",
         "date": "2026-12-11"
       }
+    },
+    {
+      "id": "smoke_cloud_normal",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/smoke_cloud_normal.png",
+      "description": "512px OpenGL tangent-space normal map for volumetric cumulus smoke clouds (lit_alpha).",
+      "tags": [
+        "smoke",
+        "normal",
+        "pbr",
+        "volumetric",
+        "lit"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "Nano Banana 3 generated normal map normalized to unit OpenGL tangent space",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "ground_crater_normal",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/ground_crater_normal.png",
+      "description": "512px OpenGL tangent-space normal map of a fractured radial stone crater for PBR ground decals.",
+      "tags": [
+        "crater",
+        "normal",
+        "pbr",
+        "decal",
+        "ground"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "Nano Banana 3 generated normal map normalized to unit OpenGL tangent space",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "ground_crater_orm",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/ground_crater_orm.png",
+      "description": "512px linear ARM/ORM packed crater map (R=AO, G=Roughness, B=Metallic) for PBR ground decals.",
+      "tags": [
+        "crater",
+        "orm",
+        "arm",
+        "pbr",
+        "decal",
+        "ao",
+        "roughness"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "Nano Banana 3 depth/AO map packed into linear ARM/ORM channels",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "void_wisp_hd",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/void_wisp_hd.png",
+      "description": "512px stylized painterly swirling void ink wisps with crisp negative-space cutouts (RGBA).",
+      "tags": [
+        "void",
+        "swirl",
+        "vortex",
+        "stylized",
+        "magic",
+        "ink"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "Nano Banana 3 stylized monochrome ink vortex converted to clean RGBA",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "rune_arcane_sdf",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/rune_arcane_sdf.png",
+      "description": "128px exact Euclidean Signed Distance Field of an 8-point arcane rune sigil (for sdf shader).",
+      "tags": [
+        "sdf",
+        "rune",
+        "sigil",
+        "arcane",
+        "vector",
+        "svg"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored geometric SVG compiled with sparkwright svg-sdf",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "telegraph_ring_sdf",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/telegraph_ring_sdf.png",
+      "description": "128px exact Euclidean Signed Distance Field of a tactical AoE telegraph perimeter ring with danger chevrons.",
+      "tags": [
+        "sdf",
+        "telegraph",
+        "ring",
+        "aoe",
+        "vector",
+        "svg"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored geometric SVG compiled with sparkwright svg-sdf",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "fire_packed_rgba",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/fire_packed_rgba.png",
+      "description": "256px Nuke-style channel-packed fire texture (R=flame density, G=fbm erosion, B=cellular detail, A=alpha).",
+      "tags": [
+        "fire",
+        "packed",
+        "erode",
+        "lut",
+        "channel"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "packed from CC0 library textures via sparkwright pack",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "flow_vortex_rg",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/flow_vortex_rg.png",
+      "description": "256px seamless swirling rotational + inward spiral RG optical-flow map for flow_map shader.",
+      "tags": [
+        "flow",
+        "flowmap",
+        "stmap",
+        "vortex",
+        "portal",
+        "swirl"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "procedural divergence-free rotational RG flow field",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "flow_flame_rg",
+      "kind": "texture",
+      "path": "addons/sparkwright/library/textures/flow_flame_rg.png",
+      "description": "256px seamless rising turbulent curl RG optical-flow map for continuous flame and smoke advection.",
+      "tags": [
+        "flow",
+        "flowmap",
+        "stmap",
+        "flame",
+        "fire",
+        "smoke"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "procedural periodic curl RG flow field",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "void_singularity",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/void_singularity.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/void_singularity.png",
+      "description": "Major void AoE with multiply dark well, flow-mapped swirling wisps, 1D LUT gradient, and SDF perimeter ring.",
+      "tags": [
+        "void",
+        "aoe",
+        "magic",
+        "dark",
+        "flow_map",
+        "sdf"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "inferno_nova",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/inferno_nova.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/inferno_nova.png",
+      "description": "Ultimate thermal nova with blackbody LUT channel-packed fire, volumetric lit_alpha normal-mapped smoke, and PBR crater decal.",
+      "tags": [
+        "fire",
+        "explosion",
+        "ultimate",
+        "pbr",
+        "lit_alpha",
+        "lut",
+        "crater"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
+    },
+    {
+      "id": "arcane_telegraph",
+      "kind": "archetype",
+      "path": "addons/sparkwright/library/archetypes/arcane_telegraph.vfx",
+      "preview": "addons/sparkwright/library/archetypes/previews/arcane_telegraph.png",
+      "description": "Crisp SVG-to-SDF arcane AoE telegraph with glowing vector outline, open negative space, and flow-mapped detonation pillar.",
+      "tags": [
+        "arcane",
+        "telegraph",
+        "sdf",
+        "rune",
+        "aoe",
+        "magic"
+      ],
+      "provenance": {
+        "author": "Sparkwright contributors",
+        "source": "authored in addons/sparkwright/library/archetypes/",
+        "license": "CC0-1.0",
+        "date": "2026-12-11"
+      }
     }
   ]
 }

@@ -46,8 +46,9 @@ cloud can move it late; read the flash from the sheet's first row in that case.
 The sheet frames the effect automatically, so read absolute size from `max_extent_m`
 (the 1 m capsule gives scale). Effects that leave world-space trails (projectiles,
 thrown debris) only show them when the emitter moves: render with
-`--position x,y,z --move-to x,y,z`. To judge one layer, use `--solo <layer>`; renders
-with different options go to different folders.
+`--position x,y,z --move-to x,y,z`. Use `--pass grayscale` to verify value-first
+hierarchy, `--pass overdraw` to spot fill-rate stacks, and `--solo <layer>` to
+isolate one layer; renders with different options go to different folders.
 
 Critique the render against the brief and the checklist (chapter 6), ideally in a
 separate pass that sees only the images, the metrics and the brief, not the file. Name
@@ -66,7 +67,7 @@ Paths are JSON Pointers with layers addressed by id:
 |---|---|
 | A layer field | `/layers/sparks/lifetime`, `/layers/flash/start` |
 | A nested field | `/layers/sparks/motion/speed`, `/layers/flash/material/color` |
-| An animated track's keys | `/layers/flash/animate/scale/keys` (an array of `[time, value]`, time 0-1 of the layer) |
+| An animated track's keys | `/layers/flash/animate/scale/keys` (`[[time, value], ...]`, time in **seconds** on the layer's clock; only `over_life`/`over_length` use 0–1) |
 | A param default | `/params/tint/default` |
 | Effect fields | `/duration`, `/bounds_radius`, `/description` |
 
@@ -74,8 +75,10 @@ Paths are JSON Pointers with layers addressed by id:
 `--base-rev`. Patches that leave warnings still apply: read the printed lint and fix
 them in the next patch.
 
-Render again with `--compare-rev <previous rev>` to get a before/after sheet. Keep
-the change if it moved toward the target, otherwise revert by patching back.
+Render again with `--compare-rev <previous rev>` (or `--pass diff`) to get a
+before/after sheet. Keep the change if it moved toward the target, otherwise revert
+by patching back. Before calling a gameplay effect done, run a final 3-way check:
+`--camera gameplay_far`, `--background bright`, and `--pass grayscale`.
 
 Stop when the render meets the target and passes the checklist, or after **five
 rounds**. Then report what is done and what is still off, and ask a person. Endless
@@ -91,8 +94,10 @@ small tweaks rarely converge.
 | Read with revision | `sparkwright get <file> [--layers a,b]` | `vfx_get` |
 | Edit | `sparkwright patch <file> --base-rev R --ops '[...]'` | `vfx_patch` |
 | Check | `sparkwright lint <file>` | `vfx_validate` |
-| Render | `sparkwright render <file> [--camera] [--background] [--compare-rev]` | `vfx_render` |
+| Render | `sparkwright render <file> [--camera] [--background] [--pass rgb\|grayscale\|overdraw\|alpha\|diff] [--compare-rev] [--solo] [--mute] [--position] [--move-to] [--yaw]` | `vfx_render` |
 | Cost | `sparkwright stats <file>` | (in `vfx_validate`) |
+| Pack channels | `sparkwright pack --r R --g G --b B [--a A] --out OUT.png` | — |
+| Vector SDF | `sparkwright svg-sdf <in.svg> --out OUT.png [--size 128]` | — |
 | Ship | `sparkwright export <file> --to <project>` | `vfx_export` |
 
 Patch operations: `set` and `remove` (JSON pointer `path`, layers addressable by id),
@@ -111,6 +116,10 @@ Patch operations: `set` and `remove` (JSON pointer `path`, layers addressable by
 | Large explosion | 0–150 ms | 80–200 ms | 2–4 s | 5–10 m |
 | Spell cast (burst) | 150–400 ms | right after anticipation | 0.6–1.2 s | 1–3 m |
 | Lightning strike | 0–50 ms | 0–50 ms, with 2–4 flickers | 0.4–0.8 s | tall: 3–6 m |
+| Ground slam / AoE telegraph | 250–600 ms ring | right on impact | 1.2–2.2 s | 2–5 m |
+| Beam / laser | 50–200 ms lock | 20 ms width snap, held | 0.2–0.5 s thin-out | length 4–12 m |
+| Projectile & trail | none | steady head in flight | 0.25–0.6 s trail | head 0.3–0.8 m |
+| Portal / vortex | 200–400 ms open | looping swirl | 0.3–0.6 s collapse | 1.5–3 m |
 | Pickup / collectible | — | looping, 1–2 s period | — | 0.3–0.8 m |
 | Buff / aura | 0–300 ms fade-in | looping, 1.5–3 s period | 0.3 s fade-out | 0.8–1.5 m |
 | Ambient (fire, smoke) | — | looping, 2–4 s period | — | 1–4 m |
@@ -134,8 +143,11 @@ Go through this on every render. Report the single worst failure first.
       (first 100 ms for hits).
 - [ ] The silhouette reads on the `gameplay_far` camera.
 - [ ] It is visible on both `dark` and `bright` backgrounds.
+- [ ] In `--pass grayscale`, the `primary` still wins on value alone.
 
 **Shape and value**
+- [ ] Silhouette matches gameplay intent (circles = friendly/heal, spikes = damage, blocks = heavy/tank).
+- [ ] AoE interiors leave negative space (soft/open center, crisp perimeter ring).
 - [ ] Each layer has a distinct shape and job; no two layers merge into one blob.
 - [ ] The core is brighter than the edges; values fall off as it cools.
 - [ ] Directional elements point the right way (away from the surface, along the

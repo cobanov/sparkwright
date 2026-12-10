@@ -24,6 +24,9 @@ export const SHADERS: Entry[] = [
   ["fresnel", "Bright at grazing angles, clear in the middle: shields, bubbles, rim glows.", ["shield", "rim"]],
   ["sweep", "A bright head travels along UV.x leaving a fading tail; for slash arcs and swipes.", ["slash", "swipe", "arc"]],
   ["distortion", "Screen-space refraction / heat-haze distortion driven by noise and mask alpha.", ["refract", "heat", "shockwave", "warp"]],
+  ["lit_alpha", "Scene-lit volumetric smoke, clouds and debris using a tangent-space normal map and backlight wrap.", ["lit", "pbr", "normal", "smoke", "volumetric"]],
+  ["flow_map", "Dual-phase optical-flow / STMap UV advection with seamless looping distortion.", ["flow", "stmap", "warp", "fluid", "fire"]],
+  ["sdf", "Signed-distance-field crisp runes, sigils and telegraphs with sharp edges and glow outline at any zoom.", ["sdf", "vector", "svg", "rune", "sigil", "telegraph"]],
 ].map(([id, description, tags]) => ({ id: id as string, kind: "shader" as Kind, description: description as string, tags: tags as string[], ref: id as string }));
 
 export function catalog(kind?: Kind, query?: string, project?: string): Entry[] {

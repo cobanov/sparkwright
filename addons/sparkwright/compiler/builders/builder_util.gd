@@ -37,11 +37,21 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 		flip = m.flipbook.duplicate()
 	if template == "flipbook" and flip.is_empty():
 		flip = {"columns": 1, "rows": 1}
-	var default_blend := "alpha" if template in ["unlit_alpha", "dissolve", "distortion"] else "add"
+	var default_blend := "alpha" if template in ["unlit_alpha", "dissolve", "distortion", "lit_alpha", "sdf"] else "add"
 	var blend: String = m.get("blend", default_blend)
+	var fb_blend: bool = not flip.is_empty() and bool(flip.get("blend", false))
+	var fb_motion: bool = fb_blend and flip.has("motion")
+	var has_grad: bool = m.has("gradient") and m.gradient is Array and m.gradient.size() >= 2
+	var has_erode: bool = float(m.get("erode", 0.0)) > 0.0
+	var has_normal: bool = template == "lit_alpha" and m.has("normal")
 	mat.shader = SwShaderGen.shader({
 		"template": template, "blend": blend, "billboard": billboard,
-		"flipbook": not flip.is_empty(), "particles": particles, "soft": float(m.get("soft", 0.0)) > 0.0,
+		"flipbook": not flip.is_empty(), "fb_blend": fb_blend, "fb_motion": fb_motion,
+		"particles": particles, "soft": float(m.get("soft", 0.0)) > 0.0,
+		"near_fade": float(m.get("near_fade", 0.0)) > 0.0,
+		"gradient": has_grad, "erode": has_erode, "has_noise": m.has("noise"),
+		"polar_uv": bool(m.get("polar_uv", false)), "packed": bool(m.get("packed", false)),
+		"has_normal": has_normal,
 	})
 	mat.resource_name = "%s_material" % layer_id
 	if tex:
@@ -56,6 +66,14 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 		mat.set_shader_parameter("fb_columns", int(flip.columns))
 		mat.set_shader_parameter("fb_rows", int(flip.rows))
 		mat.set_shader_parameter("fb_mode", {"random": 0, "over_life": 1, "fixed": 2}.get(flip.get("mode", "random"), 0))
+		if fb_motion:
+			var mr := SwLibrary.texture(flip.motion)
+			if mr.resource == null:
+				ctx.errors.append("layer %s: %s" % [layer_id, mr.error])
+			else:
+				mat.set_shader_parameter("motion_tex", mr.resource)
+			if flip.has("motion_strength"):
+				mat.set_shader_parameter("motion_strength", float(flip.motion_strength))
 	if m.has("noise"):
 		var nr := SwLibrary.texture(m.noise)
 		if nr.resource == null:
@@ -64,11 +82,28 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 			mat.set_shader_parameter("noise_tex", nr.resource)
 	elif template in ["dissolve", "scroll_distort", "sweep", "distortion"]:
 		mat.set_shader_parameter("noise_tex", SwLibrary.texture("lib:noise_perlin").resource)
+	if template == "flow_map":
+		var flr := SwLibrary.texture(m.get("flow", "lib:noise_perlin"))
+		if flr.resource == null:
+			ctx.errors.append("layer %s: %s" % [layer_id, flr.error])
+		else:
+			mat.set_shader_parameter("flow_tex", flr.resource)
+	if has_normal:
+		var nmr := SwLibrary.texture(m.normal)
+		if nmr.resource == null:
+			ctx.errors.append("layer %s: %s" % [layer_id, nmr.error])
+		else:
+			mat.set_shader_parameter("normal_tex", nmr.resource)
+	if has_grad:
+		var gt := gradient_texture(m.gradient, ctx.params)
+		mat.set_shader_parameter("gradient_tex", gt.texture)
 	if m.has("edge_color") and not SwValues.is_param(m.edge_color):
 		mat.set_shader_parameter("edge_color", Color.html(m.edge_color))
-	for k in ["edge_width", "edge_intensity", "distortion", "fresnel_power", "tail"]:
+	for k in ["edge_width", "edge_intensity", "distortion", "fresnel_power", "tail", "flow_speed", "normal_scale", "backlight", "sdf_threshold", "sdf_softness", "near_fade"]:
 		if m.has(k):
 			mat.set_shader_parameter(k, float(m[k]))
+	if has_erode:
+		mat.set_shader_parameter("erode_feather", float(m.erode))
 	if m.has("scroll"):
 		mat.set_shader_parameter("scroll", Vector2(m.scroll[0], m.scroll[1]))
 	if m.has("soft"):

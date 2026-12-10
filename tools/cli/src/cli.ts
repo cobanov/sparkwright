@@ -19,12 +19,16 @@ Commands
   migrate <file.vfx> [--write]        upgrade to the current format version
   catalog [texture|mesh|shader|archetype] [--query words]
   new <id> --archetype NAME [--dir DIR] [--params '<json>']
+  pack --r R.png [--g G.png] [--b B.png] [--a A.png] --out OUT.png [--size N]
+  svg-sdf <in.svg> --out OUT.png [--size 128] [--spread 16]
+  decompose <id> <layer1.png> [layer2.png...] --out FILE.vfx
   export <file.vfx> --to <godot project> [--dry-run]
   schema <layer type|effect>          schema of one layer type
   daemon start|stop|status            long-running render process
 
 Render options
   --camera three_quarter|top_down|side|gameplay_far   --background dark|mid|bright|checker_ground
+  --pass rgb|grayscale|overdraw|alpha|diff
   --size WxH  --duration S  --out DIR  --frames  --params '<json>'  --solo LAYER  --mute a,b
   --position x,y,z  --move-to x,y,z  --yaw DEG  --compare-rev REV  --no-daemon
 
@@ -37,12 +41,13 @@ const OPTIONS = {
   json: { type: "boolean" }, project: { type: "string" }, help: { type: "boolean", short: "h" },
   series: { type: "boolean" }, write: { type: "boolean" }, layers: { type: "string" },
   "base-rev": { type: "string" }, ops: { type: "string" }, "ops-file": { type: "string" }, "no-lint": { type: "boolean" },
-  camera: { type: "string" }, background: { type: "string" }, size: { type: "string" }, duration: { type: "string" },
+  camera: { type: "string" }, background: { type: "string" }, pass: { type: "string" }, size: { type: "string" }, duration: { type: "string" },
   out: { type: "string" }, frames: { type: "boolean" }, params: { type: "string" }, solo: { type: "string" },
   mute: { type: "string" }, position: { type: "string" }, "move-to": { type: "string" }, yaw: { type: "string" },
   "compare-rev": { type: "string" }, "no-daemon": { type: "boolean" },
   query: { type: "string" }, archetype: { type: "string" }, dir: { type: "string" },
   to: { type: "string" }, "dry-run": { type: "boolean" }, port: { type: "string" },
+  r: { type: "string" }, g: { type: "string" }, b: { type: "string" }, a: { type: "string" }, spread: { type: "string" },
 } as const;
 
 // parseArgs refuses "--position -2,0,0" (a value that starts with "-"), so join
@@ -118,7 +123,7 @@ async function main(): Promise<number> {
     case "render": {
       need(2, "render <file.vfx> [options]");
       const r = await api.render(args[0], {
-        ...p, out: o.out, camera: o.camera, background: o.background, size: o.size,
+        ...p, out: o.out, camera: o.camera, background: o.background, pass: o.pass, size: o.size,
         duration: o.duration ? Number(o.duration) : undefined, frames: o.frames, params: json(o.params, "--params"),
         solo: o.solo, mute: o.mute?.split(","), position: o.position, move_to: o["move-to"],
         yaw: o.yaw ? Number(o.yaw) : undefined, compare_rev: o["compare-rev"], daemon: !o["no-daemon"],
@@ -173,6 +178,42 @@ async function main(): Promise<number> {
       const r = api.create(args[0], o.archetype, o.dir ?? ".", json(o.params, "--params") ?? {}, p);
       out(r, () => (r.ok ? `created ${r.path} (rev ${r.rev})` : r.error));
       return r.ok ? 0 : 1;
+    }
+    case "pack": {
+      if (!o.out) {
+        console.error("usage: sparkwright pack --r R.png [--g G.png] [--b B.png] [--a A.png] --out OUT.png [--size N]");
+        return 2;
+      }
+      const r = api.packChannels({
+        r: o.r, g: o.g, b: o.b, a: o.a, out: o.out,
+        size: o.size ? Number(o.size) : undefined,
+      });
+      out(r, () => `packed ${r.out} (${r.width}x${r.height})`);
+      return 0;
+    }
+    case "svg-sdf": {
+      need(2, "svg-sdf <in.svg> --out OUT.png [--size 128] [--spread 16]");
+      if (!o.out) {
+        console.error("svg-sdf needs --out OUT.png");
+        return 2;
+      }
+      const r = api.svgToSdf({
+        svgPath: args[0], out: o.out,
+        size: o.size ? Number(o.size) : undefined,
+        spread: o.spread ? Number(o.spread) : undefined,
+      });
+      out(r, () => `sdf ${r.out} (${r.size}x${r.size}, spread=${r.spread}, shapes=${r.shapes})`);
+      return 0;
+    }
+    case "decompose": {
+      need(3, "decompose <id> <layer1.png> [layer2.png...] --out FILE.vfx");
+      if (!o.out) {
+        console.error("decompose needs --out FILE.vfx");
+        return 2;
+      }
+      const r = api.decomposeToVfx(args[0], args.slice(1), o.out, o.project);
+      out(r, () => `created ${r.path} with ${r.layers.length} layers (${r.layers.join(", ")})`);
+      return 0;
     }
     case "export": {
       need(2, "export <file.vfx> --to <project>");

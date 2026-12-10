@@ -27,6 +27,9 @@
       "type": "decal",
       "role": "primary",
       "texture": "lib:ground_crater_hd",
+      "normal": "lib:ground_crater_normal",
+      "orm": "lib:ground_crater_orm",
+      "normal_fade": 0.45,
       "size": [
         4.6,
         1.0,

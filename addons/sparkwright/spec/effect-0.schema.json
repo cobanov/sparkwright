@@ -463,6 +463,20 @@
             "fixed"
           ],
           "description": "random: a random frame per particle; over_life: play once over the particle's life; fixed: frame 0."
+        },
+        "blend": {
+          "type": "boolean",
+          "description": "Crossfade smoothly between adjacent flipbook frames instead of hard stepping."
+        },
+        "motion": {
+          "$ref": "#/$defs/ref",
+          "description": "Optional RG optical-flow motion-vector atlas (0-1 normalized) to warp between adjacent flipbook frames."
+        },
+        "motion_strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Optical-flow UV displacement scale for flipbook frame blending. Default 0.05."
         }
       },
       "required": [
@@ -471,6 +485,21 @@
       ],
       "additionalProperties": false,
       "x-stability": "experimental"
+    },
+    "gradient_stop": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "$ref": "#/$defs/color"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
     },
     "material": {
       "type": "object",
@@ -485,15 +514,20 @@
             "fresnel",
             "sweep",
             "distortion",
+            "lit_alpha",
+            "flow_map",
+            "sdf",
             "custom"
           ]
         },
         "blend": {
           "enum": [
             "add",
-            "alpha"
+            "alpha",
+            "mul",
+            "sub"
           ],
-          "description": "Only for templates without a fixed blend (flipbook, dissolve, scroll_distort, fresnel, sweep). Default alpha for dissolve, add for the rest."
+          "description": "Blend mode for templates without a fixed blend (add, alpha, mul, sub). Default alpha for dissolve/lit_alpha/sdf, add for the rest."
         },
         "texture": {
           "$ref": "#/$defs/ref"
@@ -504,12 +538,81 @@
         "intensity": {
           "$ref": "#/$defs/number_or_param"
         },
+        "gradient": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gradient_stop"
+          },
+          "minItems": 2,
+          "maxItems": 16,
+          "description": "1D color-ramp LUT remapping monochrome texture luminance [0..1] to multi-temperature color (fire, plasma, magic) in one draw call.",
+          "x-stability": "experimental"
+        },
+        "erode": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Stylized alpha erosion feather width (0 disables). Particles erode over life via 1 - COLOR.a; meshes erode via animate.progress.",
+          "x-stability": "experimental"
+        },
+        "polar_uv": {
+          "type": "boolean",
+          "description": "Remap planar UVs into polar (angle, radius) coordinates for seamless radial shockwaves, rings and vortexes.",
+          "x-stability": "experimental"
+        },
+        "packed": {
+          "type": "boolean",
+          "description": "Channel-packed VFX texture (R=shape/density, G=erosion mask, B=detail, A=alpha) produced by sparkwright pack.",
+          "x-stability": "experimental"
+        },
         "flipbook": {
           "$ref": "#/$defs/flipbook"
         },
         "noise": {
           "$ref": "#/$defs/ref",
-          "description": "Noise texture for dissolve, scroll_distort, sweep and distortion."
+          "description": "Noise or erosion mask texture for dissolve, scroll_distort, sweep, distortion, or erode."
+        },
+        "normal": {
+          "$ref": "#/$defs/ref",
+          "description": "Tangent-space normal map (OpenGL Y+) for lit_alpha volumetric smoke/clouds/debris.",
+          "x-stability": "experimental"
+        },
+        "normal_scale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Normal map depth multiplier for lit_alpha. Default 1.0."
+        },
+        "backlight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Subsurface/wrap lighting scatter for lit_alpha smoke/clouds. Default 0.35."
+        },
+        "flow": {
+          "$ref": "#/$defs/ref",
+          "description": "RG flowmap or STMap vector texture for flow_map UV advection.",
+          "x-stability": "experimental"
+        },
+        "flow_speed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Dual-phase advection speed in cycles/sec for flow_map. Default 0.6."
+        },
+        "sdf_threshold": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 0.99,
+          "description": "Signed-distance threshold (0.5 = exact glyph edge) for sdf.",
+          "x-stability": "experimental"
+        },
+        "sdf_softness": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 0.5,
+          "description": "Anti-aliased edge softness width for sdf. Default 0.04.",
+          "x-stability": "experimental"
         },
         "edge_color": {
           "$ref": "#/$defs/color"
@@ -523,7 +626,7 @@
           "type": "number",
           "minimum": 0,
           "maximum": 32,
-          "description": "HDR brightness multiplier applied only to the dissolve or sweep edge, keeping the body unblown.",
+          "description": "HDR brightness multiplier applied only to the dissolve, sweep, or sdf edge, keeping the body unblown.",
           "x-stability": "experimental"
         },
         "scroll": {
@@ -556,6 +659,13 @@
           "minimum": 0,
           "maximum": 4,
           "description": "Soft-particle fade distance in meters; 0 disables."
+        },
+        "near_fade": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Camera-distance fade in meters so close particles do not slap the lens; 0 disables.",
+          "x-stability": "experimental"
         },
         "path": {
           "type": "string",
@@ -1452,7 +1562,23 @@
         },
         "texture": {
           "$ref": "#/$defs/ref",
-          "description": "Projected texture (alpha is the mask)."
+          "description": "Projected albedo texture (alpha is the mask)."
+        },
+        "normal": {
+          "$ref": "#/$defs/ref",
+          "description": "Optional tangent-space normal map (OpenGL Y+) for PBR ground craters, cracks and relief.",
+          "x-stability": "experimental"
+        },
+        "orm": {
+          "$ref": "#/$defs/ref",
+          "description": "Optional packed ARM/ORM texture (R=AO, G=Roughness, B=Metallic) for PBR decal surface response.",
+          "x-stability": "experimental"
+        },
+        "normal_fade": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fades the decal on steep surfaces away from -Y (0 disables, 0.5 smooth falloff)."
         },
         "size": {
           "anyOf": [

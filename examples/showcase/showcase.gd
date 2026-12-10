@@ -1,5 +1,5 @@
 extends Node3D
-## Showcase: tours all 25 archetypes in the library on a studio stage with reflective
+## Showcase: tours all 28 archetypes in the library on a studio stage with reflective
 ## slate lighting, floor particle collisions, interactive orbit camera, slow-mo and
 ## live parameter tinting — built strictly on the public runtime API.
 ##
@@ -16,11 +16,12 @@ extends Node3D
 const ARCH_DIR := "res://addons/sparkwright/library/archetypes/"
 const MANIFEST := "res://addons/sparkwright/library/manifest.json"
 const ORDER := [
-	&"explosion_large", &"impact_spark", &"muzzle_flash", &"sword_slash", &"magic_burst",
-	&"explosion_small", &"ground_slam", &"lightning_strike", &"laser_beam", &"comet",
-	&"projectile_orb", &"heal_aura", &"buff_loop", &"shield_bubble", &"portal_swirl",
-	&"telegraph_circle", &"telegraph_cone", &"pickup_sparkle", &"dissolve_out",
-	&"hit_dirt", &"water_splash", &"impact_dust", &"campfire", &"smoke_column", &"smoke_plume",
+	&"inferno_nova", &"void_singularity", &"arcane_telegraph", &"explosion_large", &"impact_spark",
+	&"muzzle_flash", &"sword_slash", &"magic_burst", &"explosion_small", &"ground_slam",
+	&"lightning_strike", &"laser_beam", &"comet", &"projectile_orb", &"heal_aura",
+	&"buff_loop", &"shield_bubble", &"portal_swirl", &"telegraph_circle", &"telegraph_cone",
+	&"pickup_sparkle", &"dissolve_out", &"hit_dirt", &"water_splash", &"impact_dust",
+	&"campfire", &"smoke_column", &"smoke_plume",
 ]
 const SLOT := 3.4
 const QUALITY_NAMES := ["low", "medium", "high"]
@@ -33,6 +34,7 @@ const TINT_PRESETS := [
 	{"name": "violet", "color": Color("b868ff")},
 ]
 const CAPTURE_AT := {
+	&"inferno_nova": 0.45, &"void_singularity": 0.45, &"arcane_telegraph": 0.65,
 	&"explosion_large": 0.24, &"impact_spark": 0.05, &"muzzle_flash": 0.03,
 	&"sword_slash": 0.10, &"magic_burst": 0.36, &"explosion_small": 0.16,
 	&"ground_slam": 0.30, &"lightning_strike": 0.10, &"laser_beam": 0.12,

@@ -1,7 +1,7 @@
 [remap]
 
 importer="sparkwright.vfx"
-importer_version=1005
+importer_version=1006
 type="PackedScene"
 uid="uid://gbleje05iioe"
 path="res://.godot/imported/projectile_orb.vfx-c18457a9b3298db045d4622f3fcb7aaf.scn"

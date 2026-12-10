@@ -13,7 +13,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import * as sw from "sparkwright-godot";
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 function argRoot(): string {
@@ -57,6 +57,7 @@ const image = (path: string): Content => ({ type: "image", data: readFileSync(pa
 
 const CAMERAS = ["three_quarter", "top_down", "side", "gameplay_far"];
 const BACKGROUNDS = ["dark", "mid", "bright", "checker_ground"];
+const PASSES = ["rgb", "grayscale", "overdraw", "alpha", "diff"];
 
 interface Tool {
   name: string;
@@ -207,6 +208,7 @@ export const TOOLS: Tool[] = [
         mode: { enum: ["sheet", "peak_frame"], description: "default sheet" },
         camera: { enum: CAMERAS },
         background: { enum: BACKGROUNDS },
+        pass: { enum: PASSES, description: "AOV diagnostic pass: rgb (default), grayscale (Riot value check), overdraw (heatmap), alpha (matte), or diff" },
         solo: { type: "string", description: "layer id to show alone" },
         mute: { type: "array", items: { type: "string" }, description: "layer ids to hide" },
         position: { type: "string", description: "start position 'x,y,z' in meters" },
@@ -267,6 +269,7 @@ async function renderContent(file: string, a: any): Promise<Content[]> {
     project: project(),
     camera: a.camera,
     background: a.background,
+    pass: a.pass,
     solo: a.solo,
     mute: a.mute,
     position: a.position,

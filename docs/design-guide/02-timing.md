@@ -46,6 +46,10 @@ small effects, longer for rare or large ones.
 | Large explosion | 0–150 ms | 80–200 ms | 2–4 s | 5–10 m |
 | Spell cast (burst) | 150–400 ms | right after anticipation | 0.6–1.2 s | 1–3 m |
 | Lightning strike | 0–50 ms | 0–50 ms, with 2–4 flickers | 0.4–0.8 s | tall: 3–6 m |
+| Ground slam / AoE telegraph | 250–600 ms ring | right on impact | 1.2–2.2 s | 2–5 m |
+| Beam / laser | 50–200 ms lock | 20 ms width snap, held | 0.2–0.5 s thin-out | length 4–12 m |
+| Projectile & trail | none | steady head in flight | 0.25–0.6 s trail | head 0.3–0.8 m |
+| Portal / vortex | 200–400 ms open | looping swirl | 0.3–0.6 s collapse | 1.5–3 m |
 | Pickup / collectible | — | looping, 1–2 s period | — | 0.3–0.8 m |
 | Buff / aura | 0–300 ms fade-in | looping, 1.5–3 s period | 0.3 s fade-out | 0.8–1.5 m |
 | Ambient (fire, smoke) | — | looping, 2–4 s period | — | 1–4 m |

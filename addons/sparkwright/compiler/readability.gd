@@ -39,10 +39,14 @@ static func run(data: Dictionary, out: Array[Dictionary]) -> void:
 		_check_dynamic(L, i, out)
 	_check_roles(looks, out)
 	_check_complements(looks, out)
+	_check_colorblind(looks, out)
 	if data.has("importance"):
 		_check_importance(data, looks, out)
+		if not loop:
+			_check_anticipation(data, looks, out)
 	if data.has("area"):
 		_check_area(data, out)
+		_check_aoe_negative_space(data, looks, out)
 
 
 ## Peak appearance of a drawn layer: the color at its loudest moment, how bright it is
@@ -86,7 +90,10 @@ static func _look(L: Dictionary, params: Dictionary) -> Dictionary:
 	var max_sat := 0.0
 	for s in samples:
 		var col: Color = s[0]
-		var loud := maxf(col.r, maxf(col.g, col.b)) * float(s[2]) * float(s[1])
+		# Perceptual Rec. 709 luminance (not max(R,G,B)) so saturated blues do not
+		# tie yellows/whites in Riot's value-first grayscale hierarchy.
+		var lum := _luma(col)
+		var loud := lum * float(s[2]) * float(s[1])
 		peak_alpha = maxf(peak_alpha, float(s[1]))
 		if float(s[1]) > 0.2:
 			max_sat = maxf(max_sat, col.s)
@@ -95,8 +102,12 @@ static func _look(L: Dictionary, params: Dictionary) -> Dictionary:
 			best = s
 	var bc: Color = best[0]
 	return {"id": String(L.id), "color": bc, "alpha": peak_alpha, "loud": best_loud,
-		"sat": bc.s, "max_sat": max_sat, "role": String(L.get("role", "")),
-		"bright": maxf(bc.r, maxf(bc.g, bc.b)) * float(best[2]), "extent": _extent(L)}
+		"luma": _luma(bc), "sat": bc.s, "max_sat": max_sat, "role": String(L.get("role", "")),
+		"bright": _luma(bc) * float(best[2]), "extent": _extent(L)}
+
+
+static func _luma(c: Color) -> float:
+	return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
 
 
 ## Rough size in meters of one element of the layer at its largest: a particle, the
@@ -202,7 +213,7 @@ static func _check_extremes(L: Dictionary, look: Dictionary, i: int, out: Array[
 			"layer '%s' peaks at a fully saturated color (%s); 100%% saturation reads as UI or team colors rather than magic" % [look.id, c.to_html(false)],
 			"pull saturation to about 85-90% and let value carry the intensity"))
 	var mat: Dictionary = L.get("material", {})
-	var alpha_blend := String(mat.get("shader", "")) == "unlit_alpha" or String(mat.get("blend", "")) == "alpha"
+	var alpha_blend := String(mat.get("shader", "")) in ["unlit_alpha", "lit_alpha"] or String(mat.get("blend", "")) == "alpha"
 	if alpha_blend and c.v <= 0.02 and look.alpha > 0.3:
 		out.append(SwLint._m("info", look.id, lp,
 			"layer '%s' is pure black; 0%% value reads as a hole in the scene, not as smoke or shadow" % look.id,
@@ -371,3 +382,86 @@ static func _on_ground(L: Dictionary) -> bool:
 				return String(m.get("proc")) in ["ring", "disc", "plane", "arc"]
 			return String(m) == "lib:plane"
 	return false
+
+
+## Red-vs-green pairs with similar perceptual luminance collapse under
+## deuteranopia/protanopia; value separation rescues readability.
+static func _check_colorblind(looks: Array, out: Array[Dictionary]) -> void:
+	var strong := looks.filter(func(l): return l.sat >= STRONG_SAT and l.color.v >= STRONG_VAL and l.alpha > 0.3)
+	var reported := {}
+	for i in strong.size():
+		for j in range(i + 1, strong.size()):
+			var a: Dictionary = strong[i]
+			var b: Dictionary = strong[j]
+			var ca: Color = a.color
+			var cb: Color = b.color
+			var ha: float = ca.h * 360.0
+			var hb: float = cb.h * 360.0
+			var a_red: bool = ha <= 25.0 or ha >= 335.0
+			var b_red: bool = hb <= 25.0 or hb >= 335.0
+			var a_green: bool = ha >= 85.0 and ha <= 155.0
+			var b_green: bool = hb >= 85.0 and hb <= 155.0
+			if not ((a_red and b_green) or (b_red and a_green)):
+				continue
+			if absf(float(a.luma) - float(b.luma)) >= 0.22:
+				continue
+			var key := "%s|%s" % [a.id, b.id]
+			if reported.has(key):
+				continue
+			reported[key] = true
+			out.append(SwLint._m("warning", b.id, "/layers/%d" % b.index,
+				"'%s' and '%s' pair red and green at similar grayscale luminance (%s vs %s), which collapses under red-green colorblindness" % [a.id, b.id, SwLint._n(a.luma), SwLint._n(b.luma)],
+				"separate their value/brightness by at least 0.25 or shift one hue out of the red/green axis"))
+
+
+## Major and ultimate one-shots read stronger with a brief anticipation beat before
+## the primary lands (Riot timing rule).
+static func _check_anticipation(data: Dictionary, looks: Array, out: Array[Dictionary]) -> void:
+	var tier := String(data.importance)
+	if not (tier in ["major", "ultimate"]):
+		return
+	var primaries := looks.filter(func(l): return l.role == "primary")
+	if primaries.is_empty():
+		return
+	var earliest_primary := INF
+	for p in primaries:
+		earliest_primary = minf(earliest_primary, float(p.layer.get("start", 0.0)))
+	if earliest_primary >= 0.12:
+		return
+	# Also accept an animated primary whose alpha or scale ramps up from ~0 over >= 0.12s.
+	for p in primaries:
+		var anim: Dictionary = p.layer.get("animate", {})
+		for track in ["alpha", "scale"]:
+			if anim.has(track):
+				var keys: Array = anim[track]["keys"]
+				if keys.size() >= 2 and float(keys[1][0]) >= 0.12 and float(keys[0][1]) <= 0.25 and float(keys[1][1]) > float(keys[0][1]) * 2.0:
+					return
+	out.append(SwLint._m("info", String(primaries[0].id), "/importance",
+		"%s effect primary '%s' hits immediately at t=%ss with no anticipation beat" % [tier, primaries[0].id, SwLint._n(earliest_primary)],
+		"add a 0.15-0.35s wind-up or telegraph layer before the primary impact so players can react"))
+
+
+## Riot AoE negative space: keep the interior open/soft so characters inside stay legible,
+## while a crisp perimeter ring carries the true hitbox.
+static func _check_aoe_negative_space(data: Dictionary, looks: Array, out: Array[Dictionary]) -> void:
+	var has_ring := false
+	var opaque_fill := []
+	for l in looks:
+		var L: Dictionary = l.layer
+		var t := String(L.get("type", ""))
+		if t == "mesh" and String(L.get("billboard", "none")) == "none":
+			var m = L.get("mesh")
+			var tex := String(L.get("material", {}).get("texture", ""))
+			if (m is Dictionary and String(m.get("proc", "")) in ["ring", "arc"]) or "ring" in tex or "sigil" in tex or "telegraph" in tex or "shockwave" in tex or "rune" in tex:
+				has_ring = true
+			elif l.alpha >= 0.65 and ((m is Dictionary and String(m.get("proc", "")) in ["disc", "plane"]) or (m is String and String(m) == "lib:plane")):
+				opaque_fill.append(l)
+		elif t == "decal":
+			var tex := String(L.get("texture", ""))
+			if "ring" in tex or "sigil" in tex or "telegraph" in tex or "rune" in tex or "crack" in tex:
+				has_ring = true
+	if not has_ring and not opaque_fill.is_empty():
+		var f: Dictionary = opaque_fill[0]
+		out.append(SwLint._m("info", f.id, "/layers/%d" % f.index,
+			"AoE ground layer '%s' fills the center at alpha %s with no crisp perimeter ring; solid AoE interiors hide characters fighting inside" % [f.id, SwLint._n(f.alpha)],
+			"keep the interior transparent (alpha <= 0.45) and add a crisp perimeter ring at the true area radius"))

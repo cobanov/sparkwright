@@ -12,6 +12,20 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 		ctx.errors.append("layer %s: %s" % [layer.id, r.error])
 		return d
 	d.texture_albedo = r.resource
+	if layer.has("normal"):
+		var nr := SwLibrary.texture(layer.normal)
+		if nr.resource == null:
+			ctx.errors.append("layer %s: %s" % [layer.id, nr.error])
+		else:
+			d.texture_normal = nr.resource
+	if layer.has("orm"):
+		var ormr := SwLibrary.texture(layer.orm)
+		if ormr.resource == null:
+			ctx.errors.append("layer %s: %s" % [layer.id, ormr.error])
+		else:
+			d.texture_orm = ormr.resource
+	if layer.has("normal_fade"):
+		d.normal_fade = float(layer.normal_fade)
 	d.size = size_of(layer)
 	var c = layer.get("color", "#ffffff")
 	d.modulate = SwValues.color(c, ctx.params)

@@ -227,7 +227,7 @@ func test_v03_format_features_and_capabilities() -> void:
 	assert_true(compat_diags.any(func(d): return "distortion" in d.message and d.severity == "warning"), "compatibility warns on distortion")
 
 
-func test_all_25_archetypes_compile_without_errors_or_warnings() -> void:
+func test_all_shipped_archetypes_compile_without_errors_or_warnings() -> void:
 	var dir := DirAccess.open("res://addons/sparkwright/library/archetypes")
 	var count := 0
 	for f in dir.get_files():
@@ -240,4 +240,4 @@ func test_all_25_archetypes_compile_without_errors_or_warnings() -> void:
 			r.root.free()
 		assert_eq(r.errors, [], "%s errors" % f)
 		assert_eq(r.warnings, [], "%s warnings" % f)
-	assert_eq(count, 25, "expected 25 shipped archetypes")
+	assert_eq(count, 28, "expected 28 shipped archetypes")

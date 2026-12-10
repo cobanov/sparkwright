@@ -49,7 +49,7 @@ function effectPath(p: string): string {
   return abs;
 }
 
-const rel = (p?: string) => (p ? relative(ROOT, p) || "." : p);
+const rel = (p?: string) => (p ? relative(ROOT, p).replace(/\\/g, "/") || "." : p);
 
 type Content = { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
 const text = (v: unknown): Content => ({ type: "text", text: typeof v === "string" ? v : JSON.stringify(v, null, 2) });
@@ -350,7 +350,9 @@ function main() {
 
 function isMain(): boolean {
   try {
-    return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+    const a = realpathSync(process.argv[1]);
+    const b = realpathSync(fileURLToPath(import.meta.url));
+    return process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b;
   } catch {
     return false;
   }

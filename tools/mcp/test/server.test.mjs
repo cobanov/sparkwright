@@ -40,7 +40,7 @@ function project() {
   const dir = mkdtempSync(join(tmpdir(), "sw-mcp-"));
   writeFileSync(join(dir, "project.godot"), 'config_version=5\n[application]\nconfig/name="mcp test"\n');
   mkdirSync(join(dir, "addons"));
-  symlinkSync(join(repo, "addons/sparkwright"), join(dir, "addons/sparkwright"));
+  symlinkSync(join(repo, "addons/sparkwright"), join(dir, "addons/sparkwright"), "junction");
   return dir;
 }
 

@@ -1,131 +1,233 @@
 {
   "format": 0,
   "id": "shield_bubble",
-  "description": "Looping protective bubble: a fresnel sphere with a scrolling hex pattern and a ground ring.",
-  "duration": 2.0,
+  "description": "Hexagonal hemispherical energy dome shield: conformal analytical hex plates with per-cell shimmer, upward scan wave, dynamic impact ripples, Fresnel rim, ground anchor ring and orbiting hex shards.",
+  "duration": 3.4,
   "loop": true,
-  "bounds_radius": 1.8,
+  "bounds_radius": 2.6,
   "importance": "defensive",
   "area": {
-    "radius": 1.2
+    "radius": 1.8
   },
   "tags": [
-    "buff",
     "shield",
+    "hex",
+    "dome",
+    "scifi",
     "loop"
   ],
   "params": {
     "tint": {
       "type": "color",
-      "default": "#40c8ff",
-      "description": "Main color"
+      "default": "#3ec4f0",
+      "description": "Main shield energy color"
     },
     "power": {
       "type": "float",
-      "default": 2.0,
-      "min": 0.5,
-      "max": 6,
-      "description": "Brightness"
+      "default": 0.92,
+      "min": 0.3,
+      "max": 3.0,
+      "description": "Shield energy intensity"
     }
   },
   "layers": [
     {
-      "id": "rim",
+      "id": "hex_dome",
       "type": "mesh",
       "role": "primary",
       "transform": {
-        "position": [
-          0,
-          0.9,
-          0
-        ]
+        "position": [0, 0.02, 0]
       },
-      "mesh": "lib:sphere",
-      "size": 2.4,
+      "mesh": {
+        "proc": "hemisphere",
+        "radius": 1.75,
+        "segments": 64
+      },
       "material": {
-        "shader": "fresnel",
+        "shader": "hex_shield",
+        "blend": "add",
         "color": "$tint",
         "intensity": "$power",
-        "fresnel_power": 3.5
+        "fresnel_power": 3.4,
+        "hex_scale": 6.2,
+        "edge_color": "#b8f2ff",
+        "edge_intensity": 1.65,
+        "soft": 0.2
       },
       "animate": {
         "alpha": {
-          "keys": [
-            [
-              0,
-              0.8
-            ],
-            [
-              1,
-              1.0
-            ],
-            [
-              2,
-              0.8
-            ]
-          ],
+          "keys": [[0.0, 0.82], [1.7, 0.88], [3.4, 0.82]],
           "ease": "in_out_quad"
         }
       }
     },
     {
-      "id": "hex",
+      "id": "inner_shell",
       "type": "mesh",
       "role": "secondary",
       "transform": {
-        "position": [
-          0,
-          0.9,
-          0
-        ]
+        "position": [0, 0.02, 0]
       },
-      "mesh": "lib:sphere",
-      "size": 2.42,
-      "material": {
-        "shader": "scroll_distort",
-        "texture": "lib:hex_grid",
-        "noise": "lib:noise_fbm",
-        "scroll": [
-          0.05,
-          0.1
-        ],
-        "distortion": 0.02,
-        "color": "$tint",
-        "intensity": 0.6
-      }
-    },
-    {
-      "id": "ground",
-      "type": "mesh",
-      "role": "secondary",
-      "transform": {
-        "position": [
-          0,
-          0.03,
-          0
-        ]
+      "mesh": {
+        "proc": "hemisphere",
+        "radius": 1.71,
+        "segments": 48
       },
-      "mesh": "lib:plane",
-      "size": 2.6,
       "material": {
-        "shader": "unlit_additive",
-        "texture": "lib:ring_soft",
-        "color": "$tint",
-        "intensity": 1.5
+        "shader": "fresnel",
+        "blend": "alpha",
+        "color": "#092642",
+        "intensity": 1.0,
+        "fresnel_power": 1.6,
+        "soft": 0.3
       },
       "animate": {
         "alpha": {
-          "keys": [
-            [
-              0,
-              0.6
-            ],
-            [
-              2.0,
-              0.6
-            ]
-          ]
+          "keys": [[0.0, 0.42], [1.7, 0.48], [3.4, 0.42]],
+          "ease": "in_out_quad"
         }
+      }
+    },
+    {
+      "id": "ground_ring",
+      "type": "mesh",
+      "role": "primary",
+      "transform": {
+        "position": [0, 0.03, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 4.2,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:gauss_shock_ring",
+        "color": "$tint",
+        "intensity": 1.15
+      },
+      "animate": {
+        "rotation": {
+          "keys": [[0.0, 0.0], [3.4, 36.0]],
+          "ease": "linear"
+        },
+        "alpha": {
+          "keys": [[0.0, 0.75], [1.7, 0.95], [3.4, 0.75]],
+          "ease": "in_out_quad"
+        }
+      }
+    },
+    {
+      "id": "ground_sigil",
+      "type": "mesh",
+      "role": "secondary",
+      "transform": {
+        "position": [0, 0.025, 0]
+      },
+      "mesh": "lib:plane",
+      "size": 3.55,
+      "material": {
+        "shader": "unlit_additive",
+        "texture": "lib:arcane_sigil_hd",
+        "color": "$tint",
+        "intensity": 0.85
+      },
+      "animate": {
+        "rotation": {
+          "keys": [[0.0, 0.0], [3.4, -24.0]],
+          "ease": "linear"
+        },
+        "alpha": {
+          "keys": [[0.0, 0.35], [1.7, 0.5], [3.4, 0.35]],
+          "ease": "in_out_quad"
+        }
+      }
+    },
+    {
+      "id": "hex_shards",
+      "type": "particles",
+      "role": "secondary",
+      "transform": {
+        "position": [0, 0.12, 0]
+      },
+      "emit": {
+        "rate": 10,
+        "shape": {
+          "type": "ring",
+          "radius": 1.82,
+          "inner_radius": 1.65
+        },
+        "direction": [0, 1, 0],
+        "spread": 18
+      },
+      "lifetime": {
+        "min": 1.4,
+        "max": 2.2
+      },
+      "motion": {
+        "speed": {
+          "min": 0.45,
+          "max": 0.95
+        },
+        "drag": 0.8,
+        "drag_over_life": [[0.0, 0.2], [0.5, 1.0], [1.0, 1.6]],
+        "orbit": {
+          "min": 18,
+          "max": 34
+        },
+        "orbit_over_life": [[0.0, 0.4], [0.4, 1.1], [1.0, 0.3]],
+        "spin": {
+          "min": -35,
+          "max": 35
+        },
+        "spin_over_life": [[0.0, 1.0], [1.0, 0.15]],
+        "turbulence": {
+          "strength": 0.55,
+          "scale": 3.0,
+          "speed": 0.8,
+          "influence": 0.18,
+          "over_life": [[0.0, 0.0], [0.4, 0.5], [1.0, 1.0]]
+        }
+      },
+      "rotation": {
+        "min": 0,
+        "max": 360
+      },
+      "size": {
+        "base": {
+          "min": 0.10,
+          "max": 0.22
+        },
+        "over_life": [[0.0, 0.2], [0.2, 1.0], [0.75, 0.85], [1.0, 0.0]]
+      },
+      "color": {
+        "intensity": 2.2,
+        "over_life": [
+          [0.0, "#d8f8ff", 0.0],
+          [0.18, "$tint", 0.82],
+          [0.75, "$tint", 0.55],
+          [1.0, "#2458a8", 0.0]
+        ]
+      },
+      "material": {
+        "shader": "flipbook",
+        "blend": "add",
+        "texture": "lib:energy_shards_2x2",
+        "flipbook": {
+          "columns": 2,
+          "rows": 2,
+          "mode": "random"
+        }
+      }
+    },
+    {
+      "id": "dome_light",
+      "type": "light",
+      "transform": {
+        "position": [0, 1.1, 0]
+      },
+      "color": "$tint",
+      "range": 7.5,
+      "energy": {
+        "keys": [[0.0, 2.4], [0.25, 4.2], [0.85, 2.2], [1.7, 2.4], [1.95, 4.2], [2.55, 2.2], [3.4, 2.4]],
+        "ease": "out_quad"
       }
     }
   ]

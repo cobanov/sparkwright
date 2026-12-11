@@ -14,7 +14,7 @@
   "params": {
     "tint": {
       "type": "color",
-      "default": "#3c3836",
+      "default": "#726c68",
       "description": "Smoke color"
     }
   },
@@ -25,17 +25,17 @@
       "role": "primary",
       "space": "world",
       "emit": {
-        "rate": 6,
+        "rate": 9,
         "shape": {
           "type": "sphere",
-          "radius": 0.25
+          "radius": 0.28
         },
         "direction": [
           0,
           1,
           0
         ],
-        "spread": 12
+        "spread": 18
       },
       "lifetime": {
         "min": 2.6,
@@ -43,20 +43,27 @@
       },
       "motion": {
         "speed": {
-          "min": 0.6,
-          "max": 1.0
+          "min": 0.9,
+          "max": 1.45
         },
-        "drag": 0.4,
+        "drag": 0.85,
+        "drag_over_life": [[0.0, 0.15], [0.45, 1.0], [1.0, 1.8]],
         "gravity": [
-          0.35,
-          0.3,
+          0.42,
+          0.4,
           0
         ],
+        "spin": {
+          "min": -32,
+          "max": 32
+        },
+        "spin_over_life": [[0.0, 1.0], [0.4, 0.25], [1.0, 0.02]],
         "turbulence": {
-          "strength": 1.5,
-          "scale": 3.5,
-          "speed": 0.7,
-          "influence": 0.2
+          "strength": 1.45,
+          "scale": 3.0,
+          "speed": 0.65,
+          "influence": 0.22,
+          "over_life": [[0.0, 0.0], [0.3, 0.45], [1.0, 1.0]]
         }
       },
       "rotation": {
@@ -65,8 +72,8 @@
       },
       "size": {
         "base": {
-          "min": 0.6,
-          "max": 0.9
+          "min": 1.1,
+          "max": 1.55
         },
         "over_life": [
           [
@@ -74,8 +81,12 @@
             0.5
           ],
           [
+            0.4,
+            1.1
+          ],
+          [
             1,
-            2.4
+            1.95
           ]
         ]
       },
@@ -87,9 +98,14 @@
             0
           ],
           [
-            0.15,
+            0.14,
             "$tint",
-            0.7
+            0.58
+          ],
+          [
+            0.7,
+            "$tint",
+            0.44
           ],
           [
             1,
@@ -99,8 +115,21 @@
         ]
       },
       "material": {
-        "shader": "unlit_alpha",
-        "texture": "lib:smoke_cloud_hd"
+        "shader": "lit_alpha",
+        "texture": "lib:smoke_6way_rlt_8x8",
+        "six_way_back": "lib:smoke_6way_bfb_8x8",
+        "flipbook": {
+          "columns": 8,
+          "rows": 8,
+          "mode": "over_life",
+          "blend": true,
+          "motion": "lib:smoke_6way_mv_8x8",
+          "motion_strength": 0.05
+        },
+        "soft": 0.65,
+        "backlight": 0.75,
+        "six_way_ambient": 0.14,
+        "six_way_scatter": 3.0
       }
     },
     {

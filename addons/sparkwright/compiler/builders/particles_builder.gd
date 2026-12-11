@@ -60,21 +60,31 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 	var drag := SwValues.range_of(motion.get("drag"), 0.0)
 	pm.damping_min = drag.x
 	pm.damping_max = drag.y
+	if motion.has("drag_over_life"):
+		pm.damping_curve = SwBuilderUtil.curve_texture(motion.drag_over_life)
+	if motion.has("velocity_limit"):
+		pm.velocity_limit_curve = SwBuilderUtil.curve_texture(motion.velocity_limit)
 	var align_velocity: bool = motion.get("align", "none") == "velocity"
 	pm.particle_flag_align_y = align_velocity
 	if motion.has("spin"):
 		var spin := SwValues.range_of(motion.spin)
 		pm.angular_velocity_min = spin.x
 		pm.angular_velocity_max = spin.y
+	if motion.has("spin_over_life"):
+		pm.angular_velocity_curve = SwBuilderUtil.curve_texture(motion.spin_over_life)
 	if motion.has("radial_speed"):
 		var rs := SwValues.range_of(motion.radial_speed)
 		pm.radial_velocity_min = rs.x
 		pm.radial_velocity_max = rs.y
+	if motion.has("radial_over_life"):
+		pm.radial_velocity_curve = SwBuilderUtil.curve_texture(motion.radial_over_life)
 	if motion.has("orbit"):
 		# Format uses degrees/sec; Godot's orbit_velocity is rotations/sec.
 		var orb := SwValues.range_of(motion.orbit)
 		pm.orbit_velocity_min = orb.x / 360.0
 		pm.orbit_velocity_max = orb.y / 360.0
+	if motion.has("orbit_over_life"):
+		pm.orbit_velocity_curve = SwBuilderUtil.curve_texture(motion.orbit_over_life)
 	if motion.has("turbulence"):
 		var tb: Dictionary = motion.turbulence
 		pm.turbulence_enabled = true
@@ -84,6 +94,8 @@ static func build(layer: Dictionary, ctx: SwBuildContext) -> Node:
 		pm.turbulence_noise_speed = Vector3(0.0, spd, 0.0)
 		pm.turbulence_influence_min = float(tb.get("influence", 0.2))
 		pm.turbulence_influence_max = float(tb.get("influence", 0.2))
+		if tb.has("over_life"):
+			pm.turbulence_influence_over_life = SwBuilderUtil.curve_texture(tb.over_life)
 	if motion.has("inherit_velocity"):
 		pm.inherit_velocity_ratio = float(motion.inherit_velocity)
 	if layer.has("collision"):

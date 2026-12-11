@@ -517,6 +517,7 @@
             "lit_alpha",
             "flow_map",
             "sdf",
+            "hex_shield",
             "custom"
           ]
         },
@@ -588,6 +589,35 @@
           "minimum": 0,
           "maximum": 2,
           "description": "Subsurface/wrap lighting scatter for lit_alpha smoke/clouds. Default 0.35."
+        },
+        "six_way_back": {
+          "$ref": "#/$defs/ref",
+          "description": "6-way lightmap Back/Front/Bottom texture paired with Right/Left/Top+Alpha in tex for lit_alpha volumetric smoke.",
+          "x-stability": "experimental"
+        },
+        "six_way_ambient": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Hemisphere ambient fill strength for 6-way lit smoke. Default 0.24."
+        },
+        "six_way_scatter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Directional light scatter multiplier for 6-way lit smoke. Default 2.0."
+        },
+        "hex_scale": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 40,
+          "description": "Hexagonal cell density for hex_shield dome shader. Default 7.5."
+        },
+        "v_fade": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "Soft vertical UV.y fade at top and bottom of cylinders/beams."
         },
         "flow": {
           "$ref": "#/$defs/ref",
@@ -783,6 +813,12 @@
         "drag": {
           "$ref": "#/$defs/scalar"
         },
+        "drag_over_life": {
+          "$ref": "#/$defs/life_curve"
+        },
+        "velocity_limit": {
+          "$ref": "#/$defs/life_curve"
+        },
         "align": {
           "enum": [
             "none",
@@ -799,14 +835,23 @@
           "$ref": "#/$defs/scalar",
           "description": "Degrees per second around the view axis."
         },
+        "spin_over_life": {
+          "$ref": "#/$defs/life_curve"
+        },
         "radial_speed": {
           "$ref": "#/$defs/scalar",
           "description": "Meters per second away from the emitter's center, added to the launch velocity. Negative values pull particles inward (gathering, charge-up)."
+        },
+        "radial_over_life": {
+          "$ref": "#/$defs/life_curve"
         },
         "orbit": {
           "$ref": "#/$defs/scalar",
           "description": "Orbital speed around the emitter's Y axis in degrees per second (portals, vortices, rising spirals).",
           "x-stability": "experimental"
+        },
+        "orbit_over_life": {
+          "$ref": "#/$defs/life_curve"
         },
         "turbulence": {
           "type": "object",
@@ -831,6 +876,9 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1
+            },
+            "over_life": {
+              "$ref": "#/$defs/life_curve"
             }
           },
           "additionalProperties": false,

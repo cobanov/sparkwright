@@ -44,6 +44,8 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 	var has_grad: bool = m.has("gradient") and m.gradient is Array and m.gradient.size() >= 2
 	var has_erode: bool = float(m.get("erode", 0.0)) > 0.0
 	var has_normal: bool = template == "lit_alpha" and m.has("normal")
+	var has_six_way: bool = template == "lit_alpha" and m.has("six_way_back")
+	var has_v_fade: bool = float(m.get("v_fade", 0.0)) > 0.0
 	mat.shader = SwShaderGen.shader({
 		"template": template, "blend": blend, "billboard": billboard,
 		"flipbook": not flip.is_empty(), "fb_blend": fb_blend, "fb_motion": fb_motion,
@@ -51,7 +53,7 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 		"near_fade": float(m.get("near_fade", 0.0)) > 0.0,
 		"gradient": has_grad, "erode": has_erode, "has_noise": m.has("noise"),
 		"polar_uv": bool(m.get("polar_uv", false)), "packed": bool(m.get("packed", false)),
-		"has_normal": has_normal,
+		"has_normal": has_normal, "has_six_way": has_six_way, "v_fade": has_v_fade,
 	})
 	mat.resource_name = "%s_material" % layer_id
 	if tex:
@@ -94,12 +96,18 @@ static func material(m: Dictionary, ctx: SwBuildContext, layer_id: String, billb
 			ctx.errors.append("layer %s: %s" % [layer_id, nmr.error])
 		else:
 			mat.set_shader_parameter("normal_tex", nmr.resource)
+	if has_six_way:
+		var swr := SwLibrary.texture(m.six_way_back)
+		if swr.resource == null:
+			ctx.errors.append("layer %s: %s" % [layer_id, swr.error])
+		else:
+			mat.set_shader_parameter("six_way_back_tex", swr.resource)
 	if has_grad:
 		var gt := gradient_texture(m.gradient, ctx.params)
 		mat.set_shader_parameter("gradient_tex", gt.texture)
 	if m.has("edge_color") and not SwValues.is_param(m.edge_color):
 		mat.set_shader_parameter("edge_color", Color.html(m.edge_color))
-	for k in ["edge_width", "edge_intensity", "distortion", "fresnel_power", "tail", "flow_speed", "normal_scale", "backlight", "sdf_threshold", "sdf_softness", "near_fade"]:
+	for k in ["edge_width", "edge_intensity", "distortion", "fresnel_power", "tail", "flow_speed", "normal_scale", "backlight", "six_way_ambient", "six_way_scatter", "sdf_threshold", "sdf_softness", "near_fade", "v_fade", "hex_scale"]:
 		if m.has(k):
 			mat.set_shader_parameter(k, float(m[k]))
 	if has_erode:
@@ -129,9 +137,12 @@ static func bind_material_params(m: Dictionary, geom: GeometryInstance3D, ctx: S
 
 static func curve_texture(points: Array) -> CurveTexture:
 	var c := Curve.new()
+	var mn := 0.0
 	var mx := 1.0
 	for p in points:
+		mn = minf(mn, float(p[1]))
 		mx = maxf(mx, float(p[1]))
+	c.min_value = mn
 	c.max_value = mx
 	for p in points:
 		c.add_point(Vector2(p[0], p[1]), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)

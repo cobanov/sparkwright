@@ -7,16 +7,20 @@ extends RefCounted
 
 const SATURATED_INTENSITY := 3.0
 const TEMPLATE_ONLY := {
-	"edge_color": ["dissolve", "sweep", "sdf"],
+	"edge_color": ["dissolve", "sweep", "sdf", "hex_shield"],
 	"edge_width": ["dissolve", "sdf"],
-	"edge_intensity": ["dissolve", "sweep", "sdf"],
+	"edge_intensity": ["dissolve", "sweep", "sdf", "hex_shield"],
 	"scroll": ["scroll_distort", "distortion"],
 	"distortion": ["scroll_distort", "distortion", "flow_map"],
-	"fresnel_power": ["fresnel"],
+	"fresnel_power": ["fresnel", "hex_shield"],
+	"hex_scale": ["hex_shield"],
 	"tail": ["sweep"],
 	"normal": ["lit_alpha"],
 	"normal_scale": ["lit_alpha"],
 	"backlight": ["lit_alpha"],
+	"six_way_back": ["lit_alpha"],
+	"six_way_ambient": ["lit_alpha"],
+	"six_way_scatter": ["lit_alpha"],
 	"flow": ["flow_map"],
 	"flow_speed": ["flow_map"],
 	"sdf_threshold": ["sdf"],
@@ -235,7 +239,7 @@ static func _check_material(m: Dictionary, mp: String, lid: String, out: Array[D
 			out.append(_m("warning", lid, "%s/%s" % [mp, k], "layer '%s': %s is ignored by shader '%s'" % [lid, k, shader], "use one of %s or remove %s" % [", ".join(TEMPLATE_ONLY[k]), k]))
 	if m.has("noise") and not (shader in ["dissolve", "scroll_distort", "sweep", "distortion"]) and float(m.get("erode", 0.0)) <= 0.0:
 		out.append(_m("warning", lid, mp + "/noise", "layer '%s': noise is ignored by shader '%s' without erode" % [lid, shader], "set material.erode or use dissolve, scroll_distort, sweep, or distortion"))
-	for k in ["texture", "noise", "normal", "flow"]:
+	for k in ["texture", "noise", "normal", "flow", "six_way_back"]:
 		if m.has(k):
 			var r := SwLibrary.texture(m[k])
 			if r.resource == null:

@@ -1,0 +1,15 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1006
+type="PackedScene"
+uid="uid://biwt0txqvvn1t"
+path="res://.godot/imported/gauss_rail.vfx-c2b31b31be6ed167f9f112bbd3e739cd.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/library/archetypes/gauss_rail.vfx"
+dest_files=["res://.godot/imported/gauss_rail.vfx-c2b31b31be6ed167f9f112bbd3e739cd.scn"]
+
+[params]
+

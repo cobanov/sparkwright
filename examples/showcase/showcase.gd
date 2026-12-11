@@ -19,10 +19,11 @@ extends Node3D
 const ARCH_DIR := "res://addons/sparkwright/library/archetypes/"
 const MANIFEST := "res://addons/sparkwright/library/manifest.json"
 const ORDER := [
-	&"inferno_nova", &"void_singularity", &"arcane_telegraph", &"explosion_large", &"impact_spark",
+	&"shield_bubble", &"gauss_rail", &"arcane_telegraph", &"explosion_large",
+	&"inferno_nova", &"void_singularity", &"impact_spark",
 	&"muzzle_flash", &"sword_slash", &"magic_burst", &"explosion_small", &"ground_slam",
 	&"lightning_strike", &"laser_beam", &"comet", &"projectile_orb", &"heal_aura",
-	&"buff_loop", &"shield_bubble", &"portal_swirl", &"telegraph_circle", &"telegraph_cone",
+	&"buff_loop", &"portal_swirl", &"telegraph_circle", &"telegraph_cone",
 	&"pickup_sparkle", &"dissolve_out", &"hit_dirt", &"water_splash", &"impact_dust",
 	&"campfire", &"smoke_column", &"smoke_plume",
 ]

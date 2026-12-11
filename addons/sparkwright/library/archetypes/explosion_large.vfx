@@ -3,7 +3,7 @@
   "id": "explosion_large",
   "description": "Large cinematic explosion: starburst flash, rising turbulent fireball column, billowing smoke plume, kinetic ground shockwave, heat-haze distortion, glowing crater decal, bouncing sparks, camera shake and impact cue.",
   "duration": 2.4,
-  "bounds_radius": 7.5,
+  "bounds_radius": 11.5,
   "importance": "ultimate",
   "area": {
     "radius": 3.2
@@ -80,16 +80,24 @@
       },
       "motion": {
         "speed": {
-          "min": 1.8,
-          "max": 4.4
+          "min": 3.2,
+          "max": 6.8
         },
-        "drag": 4.0,
-        "gravity": [0, 2.4, 0],
+        "velocity_limit": [[0.0, 7.0], [0.22, 2.1], [0.55, 1.1], [1.0, 0.6]],
+        "drag": 3.6,
+        "drag_over_life": [[0.0, 0.18], [0.3, 1.5], [1.0, 2.4]],
+        "gravity": [0, 2.2, 0],
+        "spin": {
+          "min": -85,
+          "max": 85
+        },
+        "spin_over_life": [[0.0, 1.0], [0.32, 0.22], [1.0, 0.04]],
         "turbulence": {
-          "strength": 1.6,
-          "scale": 3.0,
-          "speed": 1.4,
-          "influence": 0.22
+          "strength": 1.8,
+          "scale": 2.8,
+          "speed": 1.3,
+          "influence": 0.24,
+          "over_life": [[0.0, 0.0], [0.28, 0.45], [1.0, 1.0]]
         }
       },
       "rotation": {
@@ -121,35 +129,43 @@
       "id": "plume",
       "type": "particles",
       "role": "secondary",
-      "start": 0.14,
+      "start": 0.1,
       "transform": {
-        "position": [0, 1.0, 0]
+        "position": [0, 0.9, 0]
       },
       "emit": {
-        "burst": 18,
+        "burst": 22,
         "shape": {
           "type": "sphere",
-          "radius": 0.7
+          "radius": 0.85
         },
         "direction": [0, 1, 0],
-        "spread": 55
+        "spread": 68
       },
       "lifetime": {
-        "min": 1.5,
-        "max": 2.2
+        "min": 1.6,
+        "max": 2.3
       },
       "motion": {
         "speed": {
-          "min": 1.0,
-          "max": 2.4
+          "min": 2.4,
+          "max": 5.0
         },
-        "drag": 1.4,
-        "gravity": [0, 1.3, 0],
+        "velocity_limit": [[0.0, 5.2], [0.26, 1.8], [0.6, 1.1], [1.0, 0.8]],
+        "drag": 2.2,
+        "drag_over_life": [[0.0, 0.15], [0.3, 1.6], [1.0, 2.4]],
+        "gravity": [0, 1.65, 0],
+        "spin": {
+          "min": -55,
+          "max": 55
+        },
+        "spin_over_life": [[0.0, 1.0], [0.3, 0.18], [1.0, 0.02]],
         "turbulence": {
-          "strength": 1.8,
-          "scale": 3.5,
+          "strength": 1.6,
+          "scale": 3.0,
           "speed": 0.8,
-          "influence": 0.22
+          "influence": 0.22,
+          "over_life": [[0.0, 0.0], [0.32, 0.45], [1.0, 1.0]]
         }
       },
       "rotation": {
@@ -158,22 +174,35 @@
       },
       "size": {
         "base": {
-          "min": 1.1,
-          "max": 1.6
+          "min": 1.45,
+          "max": 2.15
         },
-        "over_life": [[0, 0.7], [1, 2.2]]
+        "over_life": [[0, 0.55], [0.35, 1.05], [1, 1.65]]
       },
       "color": {
         "over_life": [
-          [0, "#383430", 0],
-          [0.14, "#383430", 0.65],
-          [0.7, "#4e4a46", 0.4],
-          [1, "#5c5854", 0]
+          [0, "#6e6660", 0],
+          [0.10, "#68605a", 0.88],
+          [0.65, "#5a5652", 0.68],
+          [1, "#4e4a46", 0]
         ]
       },
       "material": {
-        "shader": "unlit_alpha",
-        "texture": "lib:smoke_cloud_hd"
+        "shader": "lit_alpha",
+        "texture": "lib:smoke_6way_rlt_8x8",
+        "six_way_back": "lib:smoke_6way_bfb_8x8",
+        "flipbook": {
+          "columns": 8,
+          "rows": 8,
+          "mode": "over_life",
+          "blend": true,
+          "motion": "lib:smoke_6way_mv_8x8",
+          "motion_strength": 0.05
+        },
+        "soft": 0.65,
+        "backlight": 0.9,
+        "six_way_ambient": 0.12,
+        "six_way_scatter": 3.0
       }
     },
     {
@@ -194,13 +223,21 @@
       },
       "motion": {
         "speed": {
-          "min": 4.5,
-          "max": 9.0
+          "min": 5.5,
+          "max": 11.5
         },
         "gravity": [0, -14, 0],
-        "drag": 2.6,
+        "drag": 2.8,
+        "drag_over_life": [[0.0, 0.18], [0.4, 1.2], [1.0, 2.2]],
         "align": "velocity",
-        "stretch": 4.5
+        "stretch": 4.8,
+        "turbulence": {
+          "strength": 1.6,
+          "scale": 4.0,
+          "speed": 1.6,
+          "influence": 0.2,
+          "over_life": [[0.0, 0.0], [0.45, 0.55], [1.0, 1.0]]
+        }
       },
       "size": {
         "base": {

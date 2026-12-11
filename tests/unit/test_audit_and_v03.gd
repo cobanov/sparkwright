@@ -240,4 +240,4 @@ func test_all_shipped_archetypes_compile_without_errors_or_warnings() -> void:
 			r.root.free()
 		assert_eq(r.errors, [], "%s errors" % f)
 		assert_eq(r.warnings, [], "%s warnings" % f)
-	assert_eq(count, 28, "expected 28 shipped archetypes")
+	assert_eq(count, 29, "expected 29 shipped archetypes")

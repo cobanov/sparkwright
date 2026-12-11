@@ -34,7 +34,11 @@ var _recoil := 0.0
 var _hits := 0
 var _slowmo := false
 var _dummy: Node3D
-var _hud_label: Label
+var _hud_left: Label
+var _hud_right: Label
+var _aov_idx := 0
+var _aov_rect: ColorRect
+var _aov_mat: ShaderMaterial
 var _capture_dir := ""
 var _capture_times := [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
 var _time := 0.0
@@ -49,34 +53,36 @@ func _ready() -> void:
 		_capture_dir = args[ci + 1]
 		DirAccess.make_dir_recursive_absolute(_capture_dir)
 		Engine.max_fps = 60
-	for id in [&"explosion_large", &"laser_beam", &"lightning_strike", &"campfire", &"shield_bubble", &"ground_slam"]:
+	for id in [&"inferno_nova", &"void_singularity", &"arcane_telegraph", &"explosion_large", &"laser_beam", &"lightning_strike", &"campfire", &"shield_bubble", &"ground_slam"]:
 		Sparkwright.register(id, ARCH_DIR + String(id) + ".vfx")
 	_build_world()
+	_build_aov_overlay()
 	_build_hud()
-	await Sparkwright.prewarm([&"muzzle_flash", &"hit_spark", &"projectile_trail", &"explosion", &"melee_slash", &"explosion_large", &"laser_beam"], 2)
-	# Ambient brazier fire casting flickering warm light across the left arena wall.
+	await Sparkwright.prewarm([&"muzzle_flash", &"hit_spark", &"projectile_trail", &"explosion", &"melee_slash", &"inferno_nova", &"void_singularity", &"arcane_telegraph", &"laser_beam"], 2)
+	# Ambient brazier fire + initial arcane telegraph demonstration on the center target pad.
 	Sparkwright.spawn(&"campfire", Transform3D(Basis(), Vector3(-5.8, 0.42, -3.4)))
+	Sparkwright.spawn(&"arcane_telegraph", Transform3D(Basis(), Vector3(0.4, 0.0, 0.4)))
 
 
 func _build_world() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("0a0d14")
+	e.background_color = Color("0a0a0c")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("242c3e")
-	e.ambient_light_energy = 0.55
+	e.ambient_light_color = Color("1f2024")
+	e.ambient_light_energy = 0.52
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = 1.08
+	e.tonemap_exposure = 1.05
 	e.glow_enabled = true
-	e.glow_intensity = 0.85
-	e.glow_strength = 1.05
-	e.glow_bloom = 0.08
-	e.glow_hdr_threshold = 0.92
+	e.glow_intensity = 0.72
+	e.glow_strength = 0.96
+	e.glow_bloom = 0.06
+	e.glow_hdr_threshold = 0.96
 	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	e.fog_enabled = true
-	e.fog_light_color = Color("0a0d14")
-	e.fog_density = 0.016
+	e.fog_light_color = Color("0a0a0c")
+	e.fog_density = 0.014
 	env.environment = e
 	add_child(env)
 
@@ -122,8 +128,8 @@ void fragment() {
 	float zone = 1.0 - smoothstep(0.0, 0.05, abs(length(p - vec2(4.2, -0.5)) - 3.6));
 	float fade = clamp(1.0 - length(p) / 24.0, 0.0, 1.0);
 	float slate = 0.5 + 0.5 * sin(p.x * 1.7 + sin(p.y * 1.3)) * cos(p.y * 2.0 - cos(p.x * 1.5));
-	vec3 base = vec3(0.024, 0.029, 0.040) + vec3(0.005) * slate * fade;
-	vec3 marks = vec3(0.06, 0.08, 0.11) * grid * 0.65 + vec3(0.24, 0.17, 0.09) * zone * 0.8 + vec3(0.08, 0.14, 0.22) * lane * 0.4;
+	vec3 base = vec3(0.024, 0.024, 0.028) + vec3(0.003) * slate * fade;
+	vec3 marks = vec3(0.052, 0.052, 0.060) * grid * 0.55 + vec3(0.18, 0.13, 0.07) * zone * 0.7 + vec3(0.09, 0.09, 0.10) * lane * 0.35;
 	ALBEDO = base + marks * fade;
 	METALLIC = 0.15;
 	ROUGHNESS = clamp(0.32 + 0.10 * slate - zone * 0.08, 0.20, 0.48);
@@ -209,26 +215,70 @@ void fragment() {
 	_dummy.add_child(dcross)
 
 
-func _build_hud() -> void:
+func _build_aov_overlay() -> void:
 	var layer := CanvasLayer.new()
+	layer.layer = 1
 	add_child(layer)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(20, 18)
+	_aov_rect = ColorRect.new()
+	_aov_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_aov_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aov_rect.visible = false
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
+uniform int mode = 0;
+void fragment() {
+	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
+	float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	if (mode == 1) {
+		COLOR = vec4(vec3(y), 1.0);
+	} else if (mode == 2) {
+		float line = 1.0 - step(0.0012, abs(SCREEN_UV.x - 0.5));
+		COLOR = vec4(mix(SCREEN_UV.x < 0.5 ? c : vec3(y), vec3(0.92), line * 0.65), 1.0);
+	} else {
+		COLOR = vec4(c, 1.0);
+	}
+}
+"""
+	_aov_mat = ShaderMaterial.new()
+	_aov_mat.shader = sh
+	_aov_rect.material = _aov_mat
+	layer.add_child(_aov_rect)
+
+
+func _build_hud() -> void:
+	var font_mono := SystemFont.new()
+	font_mono.font_names = PackedStringArray(["SF Mono", "JetBrains Mono", "Menlo", "Consolas", "DejaVu Sans Mono"])
+	var layer := CanvasLayer.new()
+	layer.layer = 2
+	add_child(layer)
+	var bar := PanelContainer.new()
+	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_bottom = 34
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.06, 0.09, 0.72)
-	sb.border_color = Color(0.28, 0.36, 0.50, 0.45)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(8)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-	panel.add_theme_stylebox_override("panel", sb)
-	layer.add_child(panel)
-	_hud_label = Label.new()
-	_hud_label.add_theme_font_size_override("font_size", 14)
-	_hud_label.add_theme_color_override("font_color", Color("c8d4e8"))
-	panel.add_child(_hud_label)
+	sb.bg_color = Color(0.047, 0.047, 0.055, 0.88)
+	sb.border_color = Color(1.0, 1.0, 1.0, 0.085)
+	sb.border_width_bottom = 1
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
+	bar.add_theme_stylebox_override("panel", sb)
+	layer.add_child(bar)
+	var h := HBoxContainer.new()
+	bar.add_child(h)
+	_hud_left = Label.new()
+	_hud_left.add_theme_font_override("font", font_mono)
+	_hud_left.add_theme_font_size_override("font_size", 11)
+	_hud_left.add_theme_color_override("font_color", Color("94949d"))
+	_hud_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hud_left.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(_hud_left)
+	_hud_right = Label.new()
+	_hud_right.add_theme_font_override("font", font_mono)
+	_hud_right.add_theme_font_size_override("font_size", 11)
+	_hud_right.add_theme_color_override("font_color", Color("5c5c66"))
+	_hud_right.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(_hud_right)
 
 
 func _box(size: Vector3, color: Color, metallic: float = 0.2, roughness: float = 0.5) -> MeshInstance3D:
@@ -292,8 +342,11 @@ func _process(delta: float) -> void:
 	_move_bolts(sim_dt)
 	_cam.position.x = -0.4 + sin(_time * 0.25) * 0.7
 	_cam.look_at(Vector3(0.2, 0.75, -0.5), Vector3.UP)
-	_hud_label.text = "SPARKWRIGHT COMBAT RANGE  ·  LClick: explosion_large   RClick: lightning   Space: slow-mo %s  |  %d fps · %d live · %d pooled · %d hits" % [
-		"ON" if _slowmo else "off", Engine.get_frames_per_second(), Sparkwright.live_count(), Sparkwright.pooled_count(), _hits]
+	var aov_names := ["RGB", "Y", "Split"]
+	_hud_left.text = "Sparkwright Range   |   LClick inferno_nova   RClick void_singularity   E arcane_telegraph   V aov:%s   Space slow:%s" % [
+		aov_names[_aov_idx], "0.3x" if _slowmo else "1.0x"]
+	_hud_right.text = "%d fps  ·  %d live  ·  %d pooled  ·  %d hits" % [
+		Engine.get_frames_per_second(), Sparkwright.live_count(), Sparkwright.pooled_count(), _hits]
 	_capture()
 
 
@@ -376,7 +429,7 @@ func _hit(td: Dictionary, point: Vector3, normal: Vector3) -> void:
 		sp.speed_scale = 0.3
 	if _hits % 4 == 0:
 		var target: Node3D = td.node
-		var ex := Sparkwright.spawn(&"explosion_large" if _hits % 8 == 0 else &"explosion",
+		var ex := Sparkwright.spawn(&"inferno_nova" if _hits % 8 == 0 else &"ground_slam",
 			Transform3D(Basis(), Vector3(target.global_position.x, 0, target.global_position.z)))
 		if ex and _slowmo:
 			ex.speed_scale = 0.3
@@ -389,11 +442,21 @@ func _hit(td: Dictionary, point: Vector3, normal: Vector3) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_SPACE:
-		_slowmo = not _slowmo
-		for n in Sparkwright.get_node("Live").get_children():
-			if n is SwEffect:
-				n.speed_scale = 0.3 if _slowmo else 1.0
+	if event is InputEventKey and event.pressed and not event.echo:
+		match (event as InputEventKey).keycode:
+			KEY_SPACE:
+				_slowmo = not _slowmo
+				for n in Sparkwright.get_node("Live").get_children():
+					if n is SwEffect:
+						n.speed_scale = 0.3 if _slowmo else 1.0
+			KEY_V:
+				_aov_idx = (_aov_idx + 1) % 3
+				_aov_mat.set_shader_parameter("mode", _aov_idx)
+				_aov_rect.visible = _aov_idx > 0
+			KEY_E:
+				var fx := Sparkwright.spawn(&"arcane_telegraph", Transform3D(Basis(), Vector3(0.4, 0.0, 0.4)))
+				if fx and _slowmo:
+					fx.speed_scale = 0.3
 	elif event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
@@ -403,7 +466,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				var t := -orig.y / dir.y
 				if t > 0.0 and t < 60.0:
 					var hit := orig + dir * t
-					var id: StringName = &"explosion_large" if mb.button_index == MOUSE_BUTTON_LEFT else &"lightning_strike"
+					var id: StringName = &"inferno_nova" if mb.button_index == MOUSE_BUTTON_LEFT else &"void_singularity"
 					var fx := Sparkwright.spawn(id, Transform3D(Basis(), hit))
 					if fx and _slowmo:
 						fx.speed_scale = 0.3

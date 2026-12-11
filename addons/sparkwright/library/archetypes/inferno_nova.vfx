@@ -4,7 +4,7 @@
   "description": "Ultimate thermal nova: telegraph anticipation ring, 1D blackbody LUT fireburst with channel-packed erosion, volumetric normal-mapped lit smoke billows, PBR crater decal, and camera shake.",
   "tags": ["fire", "explosion", "ultimate", "pbr", "lit_alpha", "lut", "erode", "crater"],
   "duration": 2.8,
-  "bounds_radius": 4.2,
+  "bounds_radius": 4.8,
   "importance": "ultimate",
   "area": { "shape": "circle", "radius": 3.5 },
   "params": {
@@ -159,6 +159,24 @@
         "scale": { "keys": [[0.0, 0.5], [0.48, 7.2]], "ease": "out_cubic" },
         "alpha": { "keys": [[0.0, 0.8], [0.5, 0.0]], "ease": "out_quad" }
       }
+    },
+    {
+      "id": "hot_embers",
+      "type": "particles",
+      "role": "secondary",
+      "start": 0.24,
+      "duration": 1.4,
+      "emit": { "burst": 42, "shape": { "type": "sphere", "radius": 0.45 }, "direction": [0, 1, 0], "spread": 72 },
+      "lifetime": { "min": 0.5, "max": 0.95 },
+      "size": { "base": { "min": 0.06, "max": 0.13 }, "over_life": [[0.0, 1.0], [0.75, 0.7], [1.0, 0.0]] },
+      "motion": { "speed": { "min": 2.6, "max": 5.2 }, "drag": 2.6, "gravity": [0, -10.5, 0], "align": "velocity", "stretch": 4.2 },
+      "collision": { "mode": "bounce", "bounce": 0.45, "friction": 0.25 },
+      "color": {
+        "base": "#ffffff",
+        "intensity": 2.6,
+        "over_life": [[0.0, "#fff8d6", 1.0], [0.35, "$tint", 0.9], [0.8, "#a82408", 0.55], [1.0, "#3a0c04", 0.0]]
+      },
+      "material": { "shader": "unlit_additive", "texture": "lib:spark_streak", "near_fade": 0.5 }
     },
     {
       "id": "blast_light",

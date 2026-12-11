@@ -4,7 +4,7 @@
   "description": "Crisp SVG-to-SDF arcane AoE telegraph: razor-sharp rotating runic ring with glowing SDF outline, open center negative space, timed detonation burst, and flow-mapped energy pillar.",
   "tags": ["arcane", "telegraph", "sdf", "rune", "aoe", "magic", "damage"],
   "duration": 1.6,
-  "bounds_radius": 3.0,
+  "bounds_radius": 3.6,
   "importance": "damage",
   "area": { "shape": "circle", "radius": 2.5 },
   "params": {

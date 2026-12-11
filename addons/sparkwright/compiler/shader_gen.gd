@@ -177,7 +177,8 @@ static func generate(opts: Dictionary) -> String:
 	L.append("\tvec2 uv = UV;")
 	if polar_uv:
 		L.append("\tvec2 p_c = uv - vec2(0.5);")
-		L.append("\tuv = vec2(atan(p_c.y, p_c.x) / 6.2831853 + 0.5, length(p_c) * 2.0);")
+		L.append("\tfloat polar_r = length(p_c) * 2.0;")
+		L.append("\tuv = vec2(atan(p_c.y, p_c.x) / 6.2831853 + 0.5, min(polar_r, 0.999));")
 	if fb_blend:
 		L.append("\tfloat fb_total = float(fb_columns * fb_rows);")
 		L.append("\tfloat fb_raw = clamp(v_frame * max(fb_total - 1.0, 0.0), 0.0, max(fb_total - 1.0, 0.0));")
@@ -271,6 +272,8 @@ static func generate(opts: Dictionary) -> String:
 		L.append("\tfloat scene_depth = texture(depth_tex, SCREEN_UV).r;")
 		L.append("\tvec4 sv = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, scene_depth, 1.0);")
 		L.append("\ta *= clamp((-sv.z / sv.w - (-VERTEX.z)) / soft_distance, 0.0, 1.0);")
+	if polar_uv:
+		L.append("\ta *= 1.0 - smoothstep(0.90, 1.0, polar_r);")
 	if near_fade:
 		L.append("\ta *= smoothstep(0.0, near_fade, -VERTEX.z);")
 	if template == "distortion":

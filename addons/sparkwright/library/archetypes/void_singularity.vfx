@@ -135,6 +135,29 @@
       "material": { "shader": "unlit_additive", "texture": "lib:spark_streak", "near_fade": 0.5 }
     },
     {
+      "id": "gravity_lens",
+      "type": "mesh",
+      "role": "secondary",
+      "start": 0.22,
+      "duration": 0.65,
+      "min_quality": "medium",
+      "mesh": "lib:quad",
+      "billboard": "camera",
+      "transform": { "position": [0, 0.75, 0] },
+      "size": 3.2,
+      "material": {
+        "shader": "distortion",
+        "texture": "lib:shockwave_burst_hd",
+        "noise": "lib:noise_perlin",
+        "scroll": [0.3, -0.4],
+        "distortion": 0.045
+      },
+      "animate": {
+        "scale": { "keys": [[0.0, 0.25], [0.22, 1.15], [0.62, 1.5]], "ease": "out_expo" },
+        "alpha": { "keys": [[0.0, 0.0], [0.06, 0.9], [0.62, 0.0]], "ease": "out_quad" }
+      }
+    },
+    {
       "id": "void_light",
       "type": "light",
       "start": 0.22,

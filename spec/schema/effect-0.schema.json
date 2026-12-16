@@ -119,6 +119,38 @@
     },
     "ext": {
       "$ref": "#/$defs/ext"
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "after": {
+            "$ref": "#/$defs/id"
+          },
+          "offset": {
+            "type": "number",
+            "minimum": -60,
+            "maximum": 60
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "id",
+          "duration"
+        ],
+        "additionalProperties": false
+      },
+      "x-stability": "experimental"
     }
   },
   "required": [
@@ -1073,6 +1105,9 @@
           },
           "additionalProperties": false,
           "x-stability": "experimental"
+        },
+        "phase": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -1259,6 +1294,9 @@
           ],
           "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
           "x-stability": "experimental"
+        },
+        "phase": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -1351,6 +1389,9 @@
           ],
           "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
           "x-stability": "experimental"
+        },
+        "phase": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -1449,6 +1490,9 @@
             }
           },
           "additionalProperties": false
+        },
+        "phase": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -1545,6 +1589,9 @@
           "type": "integer",
           "minimum": 4,
           "maximum": 256
+        },
+        "phase": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -1663,6 +1710,9 @@
             }
           },
           "additionalProperties": false
+        },
+        "phase": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -1741,6 +1791,9 @@
           "exclusiveMinimum": 0,
           "maximum": 60,
           "description": "Shake frequency in Hz. Default 18."
+        },
+        "phase": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -1821,6 +1874,9 @@
           "type": "number",
           "minimum": -80,
           "maximum": 24
+        },
+        "phase": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -1877,6 +1933,9 @@
           "$ref": "#/$defs/layer_cue"
         },
         {
+          "$ref": "#/$defs/layer_form"
+        },
+        {
           "$ref": "#/$defs/layer_vendor"
         }
       ]
@@ -1917,6 +1976,127 @@
       ],
       "additionalProperties": false,
       "x-stability": "stable"
+    },
+    "layer_form": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "form"
+        },
+        "shape": {
+          "enum": [
+            "petals",
+            "pollen",
+            "shield",
+            "storm_floor"
+          ]
+        },
+        "motion": {
+          "type": "object",
+          "properties": {
+            "grow": {
+              "$ref": "#/$defs/id"
+            },
+            "open": {
+              "$ref": "#/$defs/id"
+            },
+            "pulse": {
+              "$ref": "#/$defs/id"
+            },
+            "release": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "grow",
+            "open",
+            "pulse",
+            "release"
+          ],
+          "additionalProperties": false
+        },
+        "curl": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1.5
+        },
+        "taper": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2
+        },
+        "gravity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "rings": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 40
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "min_quality": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "Lowest runtime quality level that shows this layer (Sparkwright.set_budget). Default low: always shown."
+        },
+        "role": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "primary: the element that carries the gameplay message (where, how big, when); it gets the highest value, opacity and the clearest shape. secondary: theme and richness; darker, more transparent, softer and calmer than the primary. Lint compares them.",
+          "x-stability": "experimental"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "hit_y": {
+          "$ref": "#/$defs/number_or_param"
+        },
+        "hit_x": {
+          "$ref": "#/$defs/number_or_param"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "shape",
+        "motion"
+      ],
+      "additionalProperties": false,
+      "x-stability": "experimental"
     }
   }
 }

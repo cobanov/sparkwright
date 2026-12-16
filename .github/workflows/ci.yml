@@ -15,6 +15,13 @@ env:
   GODOT_VERSION: 4.7.2
 
 jobs:
+  form-math:
+    name: Validate WGSL and generated Godot math
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: cargo run --locked --manifest-path tools/form-math/Cargo.toml -- --check
+
   unit:
     name: GDScript unit tests (headless)
     runs-on: ubuntu-24.04
@@ -28,6 +35,14 @@ jobs:
         run: godot --headless --path tests --import
       - name: Run unit tests
         run: godot --headless --path tests -s res://runner/run_tests.gd
+      - name: Verify standalone Arcana playback and cleanup
+        run: |
+          godot --headless --path examples --import
+          godot --headless --path examples --quit-after 30 -s res://arcana/instance_check.gd 2>&1 | tee arcana.log
+          grep -q '30 standalone effects and replay passed' arcana.log
+          ! grep -q 'ERROR:' arcana.log
+      - name: Check shield timing across frame rates
+        run: godot --headless --path examples -s res://guard/test_guard.gd
 
   cli:
     name: CLI and MCP (Node, ${{ matrix.os }})

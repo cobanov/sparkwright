@@ -1,0 +1,25 @@
+{
+  "format": 0,
+  "id": "eclipse_bloom",
+  "duration": 6,
+  "loop": true,
+  "bounds_radius": 5,
+  "phases": [
+    {"id": "bud", "offset": 0.08, "duration": 1.16},
+    {"id": "unfurl", "after": "bud", "offset": -0.22, "duration": 1.78},
+    {"id": "flare", "after": "unfurl", "offset": -0.61, "duration": 0.6},
+    {"id": "shed", "after": "flare", "offset": 1.06, "duration": 2.15}
+  ],
+  "layers": [
+    {
+      "id": "corolla", "type": "form", "shape": "petals", "role": "primary",
+      "motion": {"grow":"bud", "open":"unfurl", "pulse":"flare", "release":"shed"},
+      "rings": 6, "segments": 22, "curl": 0.48, "taper": 0.56, "gravity": 5.2
+    },
+    {
+      "id": "sparks", "type": "form", "shape": "pollen", "role": "secondary",
+      "motion": {"grow":"bud", "open":"unfurl", "pulse":"flare", "release":"shed"},
+      "count": 360, "strength": 0.82, "min_quality": "medium"
+    }
+  ]
+}

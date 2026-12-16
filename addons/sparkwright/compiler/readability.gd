@@ -9,7 +9,7 @@ extends RefCounted
 ## and every element dissipates instead of popping off or lingering at full opacity.
 ## Called by SwLint.run; uses the same message format.
 
-const DRAWN := ["particles", "mesh", "beam", "trail", "decal"]
+const DRAWN := ["form", "particles", "mesh", "beam", "trail", "decal"]
 const IMPORTANCE := ["ambient", "basic", "defensive", "damage", "major", "ultimate"]
 ## Hue distance (HSV degrees) from which two hues count as complementary. The guide's
 ## pairs red/green, yellow/violet and orange/blue are 126-156 degrees apart.
@@ -57,6 +57,8 @@ static func _look(L: Dictionary, params: Dictionary) -> Dictionary:
 	var mcol := SwValues.color(mat.get("color"), params)
 	var minten := SwValues.number(mat.get("intensity", 1.0), params, 1.0)
 	match String(L.type):
+		"form":
+			samples.append([Color.WHITE, 1.0, float(L.get("strength",1.0))])
 		"particles":
 			var c: Dictionary = L.get("color", {})
 			var base := SwValues.color(c.get("base"), params)

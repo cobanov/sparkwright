@@ -1,0 +1,14 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1007
+type="PackedScene"
+uid="uid://bcw1r1wt57sqq"
+path="res://.godot/imported/prism_ward.vfx-6757499bd8fa55cb50ed43dc0749f478.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/forms/prism_ward.vfx"
+dest_files=["res://.godot/imported/prism_ward.vfx-6757499bd8fa55cb50ed43dc0749f478.scn"]
+
+[params]

@@ -8,6 +8,7 @@ extends RefCounted
 ## `static func timeline(layer, node, ctx) -> void`.
 
 const CORE := {
+	"form": preload("res://addons/sparkwright/compiler/builders/form_builder.gd"),
 	"particles": preload("res://addons/sparkwright/compiler/builders/particles_builder.gd"),
 	"mesh": preload("res://addons/sparkwright/compiler/builders/mesh_builder.gd"),
 	"light": preload("res://addons/sparkwright/compiler/builders/light_builder.gd"),

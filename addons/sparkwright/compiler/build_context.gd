@@ -4,6 +4,7 @@ extends RefCounted
 ## State shared by layer builders while compiling one effect.
 
 var effect: Dictionary
+var phases := {}
 var params: Dictionary
 var root: Node3D
 var anim: Animation

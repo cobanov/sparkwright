@@ -1,0 +1,60 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+#include "res://addons/sparkwright/forms/motion.gdshaderinc"
+uniform float curl;
+uniform float taper;
+varying float depth;
+varying float seed;
+varying float charge;
+varying vec3 pos;
+void vertex(){
+	vec4 phase = motion_age();
+	float t = sw_clock;
+	float d=UV2.x;
+	depth=d;
+	float n=fract(sin(UV2.y*73.7+1.4)*451.78);
+	seed=n;
+	float x=UV.x*2.-1.;
+	float u=UV.y;
+	float g=smoothstep(0.,1.,phase.x);
+	float a=sw_unfold(phase.y,d*.40+n*.09);
+	float fall=clamp(phase.w*2.15-.57*d-.19*n,0.,1.36);
+	float f=smoothstep(0.,1.15,fall);
+	float theta=UV2.y+.32*t+.7*g+.33*u+.32*x*u+fall*.85;
+	float len=(1.67-.97*d)*(.94+.12*n);
+	float bend=sw_bend(u,x,d,a,curl);
+	float r=sw_radius(u,d,len,bend);
+	float h=sw_height(u,x,n,len,bend);
+	float width=sw_width(u,d,taper);
+	vec3 p=vec3(r,h,x*width);
+	float roll=fall*(3.+5.*n);
+	p.yz=mat2(vec2(cos(roll),sin(roll)),vec2(-sin(roll),cos(roll)))*p.yz;
+	p.x+=fall*(.30+.6*n);
+	p.y+=sw_fall(fall,1.2+1.3*n,gravity);
+	p.xz=mat2(vec2(cos(theta),sin(theta)),vec2(-sin(theta),cos(theta)))*p.xz;
+	float axis=theta-.33*u-.32*x*u;
+	vec3 pivot=vec3(cos(axis)*(.72+fall),sw_fall(fall,1.2+1.3*n,gravity),sin(axis)*(.72+fall));
+	p=g*mix(p,pivot,smoothstep(.76,1.35,fall));
+	p.y+=.11*sin(2.5*t)+.3*g-.45;
+	pos=p;
+	VERTEX=p;
+	charge=sw_pulse(phase.z)+.55*f;
+}
+void fragment(){
+	vec4 phase=motion_age();
+	float x=UV.x*2.-1.;
+	float u=UV.y;
+	vec3 N=normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
+	float light=abs(dot(N,normalize(vec3(-.55,.78,.35))));
+	float rim=pow(clamp(1.-abs(dot(N,VIEW)),0.,1.),3.);
+	float edge=min((1.-abs(x))*.52,1.-u);
+	float vein=pow(.5+.5*cos(63.*x+5.*sin(5.*x+u*2.)-u*6.),8.);
+	float wave=exp(-abs(u-(phase.y*1.78-.21-depth*.69)*1.18)*16.);
+	vec3 velvet=mix(vec3(.018,.002,.05),vec3(.32,.003,.062),u*u);
+	vec3 col=velvet*(.055+1.12*light*light+.2*vein+.45*depth);
+	col+=vec3(.21,.004,.11)*(rim+.56*wave+charge*.55);
+	col+=vec3(1.,.064,.15)*exp(-edge*32.)*(.12+seed*.42);
+	col+=vec3(1.,.45,.13)*exp(-edge*205.)*(.85+2.*wave+charge*3.);
+	col+=vec3(1.,.24,.04)*exp(-length(pos-vec3(0.,.24,0.))*3.)*(.65+charge*3.);
+	ALBEDO=sw_alpha*strength*col*mix(.2,1.,smoothstep(-.92,.32,pos.y))*(1.-smoothstep(.70,.97,phase.w));
+}

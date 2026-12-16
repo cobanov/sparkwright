@@ -7,10 +7,24 @@ and an agent can both edit. It compiles to plain Godot nodes (`GPUParticles3D`,
 `MeshInstance3D`, `OmniLight3D`, `Decal`, `AnimationPlayer`), and a render service turns it into
 images and numbers so an agent can see and measure what it made.
 
-> **Status:** 0.3. The format is version 0 and may change, always with a migration. Tested on Godot 4.7 (Forward+ and Mobile).
+> **Status:** 0.4.0. The format is version 0 and may change, always with a migration. Tested on Godot 4.7 (Forward+ and Mobile).
 > See the [documentation](docs/index.md) and [PLAN.md](PLAN.md) for scope and roadmap.
 
-![The showcase demo touring the archetypes](docs/images/showcase.gif)
+[![Eight Arcana effects in Godot, including Glacier Choir, Prism Aegis, Moon Lotus and Twin Comets](docs/images/showcase.gif)](docs/arcana.md)
+
+**[Arcana](docs/arcana.md)** · Explore 30 procedural effects in Godot 4.7 Forward+.
+Run the gallery from a checkout of this branch. Use ←/→ to switch effects,
+S for slow motion and B to toggle balanced rendering.
+
+```sh
+godot --headless --path examples --import
+godot --path examples res://arcana/gallery.tscn
+```
+
+The gallery uses standalone 3D scenes. For phase timing in a `.vfx` file,
+see [Eclipse Bloom and Prism Ward](docs/procedural-forms.md).
+The [Thunderfall](docs/procedural-forms.md#thunderfall) and
+[Four Forms](docs/element-forms.md) demos pair animated characters with effects.
 
 **Try it without Godot:** the [latest release](https://github.com/cobanov/sparkwright/releases/latest)
 has a showcase build for macOS (signed and notarized), Windows and Linux that tours

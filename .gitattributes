@@ -15,6 +15,7 @@
 *.jpg  binary
 *.webp binary
 *.exr  binary
+*.hdr  binary
 *.glb  binary
 *.gif  binary
 *.webm binary

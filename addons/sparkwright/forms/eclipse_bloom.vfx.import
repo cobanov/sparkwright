@@ -1,0 +1,14 @@
+[remap]
+
+importer="sparkwright.vfx"
+importer_version=1007
+type="PackedScene"
+uid="uid://1kmh30l5tx57"
+path="res://.godot/imported/eclipse_bloom.vfx-5afd7e59aed85417f45d2667ff10cd00.scn"
+
+[deps]
+
+source_file="res://addons/sparkwright/forms/eclipse_bloom.vfx"
+dest_files=["res://.godot/imported/eclipse_bloom.vfx-5afd7e59aed85417f45d2667ff10cd00.scn"]
+
+[params]

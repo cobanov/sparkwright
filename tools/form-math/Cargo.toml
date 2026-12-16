@@ -1,0 +1,8 @@
+[package]
+name = "sw-form-math"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+naga = { version = "30.0.2", features = ["wgsl-in"] }

@@ -1,0 +1,14 @@
+{
+  "format":0, "id":"thunderfall", "duration":5.5, "loop":false,
+  "importance":"ultimate", "bounds_radius":5,
+  "phases":[
+    {"id":"descent","duration":1.2},
+    {"id":"surge","after":"descent","duration":1.05},
+    {"id":"constrict","after":"surge","duration":1.75},
+    {"id":"afterglow","after":"constrict","duration":1.5}
+  ],
+  "layers":[{
+    "id":"scar","type":"form","role":"primary","shape":"storm_floor",
+    "motion":{"grow":"descent","open":"surge","pulse":"constrict","release":"afterglow"}
+  }]
+}

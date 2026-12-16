@@ -15,6 +15,12 @@ const SAMPLES := 24  # per axis for birth time x lifetime integration
 
 
 static func analyze(doc: Dictionary, step: float = 1.0 / 30.0) -> Dictionary:
+	if doc.has("phases"):
+		var phases := preload("res://addons/sparkwright/compiler/phases.gd")
+		var issues: Array[Dictionary] = []
+		var spans := phases.resolve(doc, issues)
+		if issues.is_empty():
+			doc = phases.schedule(doc, spans)
 	var duration := float(doc.duration)
 	var end_t := duration
 	var emitters := 0
@@ -34,6 +40,9 @@ static func analyze(doc: Dictionary, step: float = 1.0 / 30.0) -> Dictionary:
 				max_particles += em.amount
 				end_t = maxf(end_t, em.birth_end + em.lt_max)
 				layers.append(em)
+			"form":
+				# GPU deformation has no static projected area.
+				meshes += 1
 			"mesh":
 				meshes += 1
 				layers.append(_mesh_model(L, duration))

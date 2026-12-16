@@ -6,7 +6,8 @@ extends RefCounted
 ## A compile is a pure function of the file, the library and the engine version.
 
 ## Bump when compiled output changes, so the editor reimports effects.
-const VERSION := 6
+const VERSION := 7
+const Phases := preload("res://addons/sparkwright/compiler/phases.gd")
 const SCHEMA_PATH := "res://addons/sparkwright/spec/effect-0.schema.json"
 const EFFECT_SCRIPT := "res://addons/sparkwright/runtime/sw_effect.gd"
 
@@ -48,7 +49,10 @@ static func check(data: Variant, source_path: String = "") -> Dictionary:
 		e["severity"] = "error"
 		diags.append(e)
 	if diags.is_empty():
-		for d in SwLint.run(doc, source_path):
+		var spans := Phases.resolve(doc, diags)
+		if not diags.is_empty():
+			return _finish(doc, diags, source_path)
+		for d in SwLint.run(Phases.schedule(doc, spans), source_path):
 			d["keyword"] = "lint"
 			diags.append(d)
 	return _finish(doc, diags, source_path)
@@ -89,8 +93,10 @@ static func _build(c: Dictionary, source_path: String) -> Dictionary:
 			warnings.append(format_diagnostic(d, source_path))
 	if not c.errors.is_empty():
 		return {"root": null, "errors": c.errors, "warnings": warnings, "diagnostics": c.diagnostics}
-	var doc: Dictionary = c.data
+	var spans := Phases.resolve(c.data, [])
+	var doc := Phases.schedule(c.data, spans)
 	var ctx := SwBuildContext.new(doc)
+	ctx.phases = spans
 	var root := Node3D.new()
 	root.name = doc.id
 	root.set_script(load(EFFECT_SCRIPT))

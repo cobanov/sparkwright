@@ -1,0 +1,4 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://addons/sparkwright/forms/arcana/effect.gd" id="1"]
+[node name="ArcanaEffect" type="MeshInstance3D"]
+script=ExtResource("1")
